@@ -31,19 +31,10 @@ issue's link and when it was reported.
   the application should set the parent.
 - **Real fix:** each application sets the dialog's parent. GTK also warns:
   "GtkDialog mapped without a transient parent. This is discouraged".
-- **To report:** Thunar, at https://gitlab.xfce.org/xfce/thunar/-/issues
-  (needs an Xfce GitLab account). Not reported yet. Draft:
-
-  > **Rename dialog has no transient parent**
-  >
-  > The Rename dialog (F2) is created without a transient parent
-  > (`xdg_toplevel.set_parent(nil)`, `WAYLAND_DEBUG=1 thunar` shows it), so
-  > Wayland compositors can't place it over the Thunar window and place it
-  > like a new window, usually away from the file being renamed. Under X it
-  > has no `WM_TRANSIENT_FOR` either; window managers center it only
-  > because of its dialog window type, which Wayland doesn't have. Setting
-  > the parent window, as #1439 asks for other dialogs, fixes both.
-  > Thunar 4.20.10, GTK 3.24.52.
+- **Fixed in:** Thunar 4.21.6 (a development release, so 4.22): its
+  Rename dialog gets the topmost Thunar window as its parent
+  (`thunar_util_find_associated_window()`). 4.20.10 still sends
+  `set_parent(nil)`.
 - **Remove when:** not soon: other GTK 3 applications have the same
   omission, and the workaround costs one extra configure event per new
   window.
@@ -81,10 +72,12 @@ issue's link and when it was reported.
 - **Workaround:** owbox Settings, where the preference is changed, uses
   Adwaita, which follows the preference without reloading a gresource
   (most GTK 4 applications, made with libadwaita, look like it anyway).
-- **Real fix:** in GTK (gtk_css_provider_load_named and the theme reload),
-  https://gitlab.gnome.org/GNOME/gtk/-/issues. Not reported yet.
-- **Remove when:** a GTK release reloads such themes correctly (check with
-  the Python reproduction).
+- **Fixed in:** GTK 4.25.0 (so 4.26), commit 65986a3d, for
+  [gtk#8499](https://gitlab.gnome.org/GNOME/gtk/-/issues/8499).
+  `maybe_rerender_style_sheet()` reparsed the theme after a reset that had
+  unregistered its gresource.
+- **Remove when:** Arch has GTK 4.26 (check with the Python
+  reproduction).
 
 ### Screen sharing something that doesn't change
 
@@ -146,8 +139,11 @@ around in the user's own setup (2026-10-21):
     `export COWORK_SCREENSHOT_CMD='grim -g "{X},{Y} {W}x{H}" {FILE}'`;
     grim reads any format.
   - **Real fix:** `wlroots-bridge` converts the 24-bit formats.
-- **To report:** both at
-  https://github.com/patrickjaja/claude-desktop-extra/issues. Not reported
+- **To report:** the first at
+  https://github.com/patrickjaja/claude-desktop-extra/issues (`_isWlroots()`
+  in `js/cu_linux_executor.js`), the second at
+  https://github.com/patrickjaja/wlroots-bridge/issues (`src/capture.rs`).
+  Both still there on 2026-12-09. Not reported
   yet.
 
 ## Not worked around yet
@@ -195,16 +191,19 @@ Bugs that need a workaround, or a report, which haven't been decided on.
 - **Real fix:** in GTK 3, request
   `ORG_KDE_KWIN_SERVER_DECORATION_MODE_NONE` for an undecorated window, as
   SDL does for borderless ones. owbox already leaves windows in `NONE`
-  mode undecorated (`kde_wants_server()` in `src/xdg.c`). Report at
-  https://gitlab.gnome.org/GNOME/gtk/-/issues, with a merge request (a few
-  lines in `gtk_window_realize()`). No existing issue was found. Not
-  reported yet.
+  mode undecorated (`kde_wants_server()` in `src/xdg.c`). Reported as
+  [gtk#5479](https://gitlab.gnome.org/GNOME/gtk/-/issues/5479) (open since
+  2022). What's left is a merge request (a few lines in
+  `gtk_window_realize()`), which under GTK's AI policy the user would send.
 
 ## Reporting
 
-GitHub issues can be filed with `gh issue create -R <owner>/<repo>`, as
-the user's account, after the user has seen and approved the text.
-GitLab instances (Xfce, GNOME, freedesktop) need the user to file them.
+Reports and contributions go through Daneel, the user's AI developer
+(`daneel --help`), after the user has approved the text and told Daneel
+to file it. Before drafting one, check that the bug is still in the
+project's latest code, that it isn't reported or fixed already, and that
+the project's contributing guide allows AI-written reports (GTK's AI
+policy expects a human author: there the user files it).
 Include the versions, the shortest reproduction (owbox's headless backend
 and `WAYLAND_DEBUG=1` traces are good for that), and what other compositors
 do.
