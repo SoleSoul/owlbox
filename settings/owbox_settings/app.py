@@ -17,7 +17,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
-from .rcxml import (RcXml, find_config, running_config,  # noqa: E402
+from .rcxml import (RcXml, SaveConflict, find_config, running_config,  # noqa: E402
                     owbox_config_path, reconfigure)
 from .keybinds import KeyBindings  # noqa: E402
 from . import desktop  # noqa: E402
@@ -38,10 +38,10 @@ APP_ID = "org.owbox.Settings"
 class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                      SoundPages, AutostartPages, DefaultsPages, OtherPages,
                      Gtk.ApplicationWindow):
-    def __init__(self, app, path):
+    def __init__(self, app, rc):
         super().__init__(application=app, title=_("owbox Settings"))
         self.set_default_size(820, 620)
-        self.rc = RcXml(path)
+        self.rc = rc
         self.keys = KeyBindings(self.rc)
         self.save_id = 0
         self.desktop = desktop.DesktopSettings()
@@ -52,6 +52,18 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.set_child(outer)
         outer.append(self.notice())
+        self.conflict = Gtk.Box(spacing=12, visible=False)
+        for side in ("start", "end", "bottom"):
+            getattr(self.conflict, "set_margin_" + side)(8)
+        self.conflict.append(Gtk.Image(icon_name="dialog-warning-symbolic"))
+        self.conflict_text = label("")
+        self.conflict_text.set_hexpand(True)
+        self.conflict.append(self.conflict_text)
+        reload_button = Gtk.Button(label=_("Reload from Disk"),
+                                   valign=Gtk.Align.CENTER)
+        reload_button.connect("clicked", self.reload_from_disk)
+        self.conflict.append(reload_button)
+        outer.append(self.conflict)
 
         body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         body.set_vexpand(True)
@@ -95,35 +107,74 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
             GLib.source_remove(self.save_id)
         self.save_id = GLib.timeout_add(SAVE_DELAY, self.save_now)
 
-    def on_close_request(self, window):
+    def flush(self):
         if self.desktop_id:
             GLib.source_remove(self.desktop_id)
             self.desktop_done()
         if self.save_id:
             GLib.source_remove(self.save_id)
+            self.save_id = 0
         if self.unsaved:
-            self.save_now(closing=True)
-        return self.unsaved
+            self.save_changes()
 
-    def save_now(self, closing=False):
-        self.save_id = 0
+    def on_close_request(self, window):
         try:
-            self.rc.save()
+            self.flush()
         except OSError as e:
             message = _("Unable to save %s: %s") % (self.rc.path, e)
-            if closing:
-                dialog = Gtk.AlertDialog(message=message)
-                dialog.set_buttons([_("Keep Editing"), _("Discard Changes")])
-                dialog.set_cancel_button(0)
-                dialog.set_default_button(0)
-                dialog.choose(self, None, self.close_choice)
-            else:
-                self.error(message)
-            return False
-        self.unsaved = False
-        reconfigure()
-        self.sync_titlebars()
+        else:
+            if not self.unsaved:
+                return False
+            message = self.conflict_text.get_label()
+        dialog = Gtk.AlertDialog(message=message)
+        dialog.set_buttons([_("Keep Editing"), _("Discard Changes")])
+        dialog.set_cancel_button(0)
+        dialog.set_default_button(0)
+        dialog.choose(self, None, self.close_choice)
+        return True
+
+    def save_now(self):
+        self.save_id = 0
+        try:
+            self.save_changes()
+        except OSError as e:
+            self.error(_("Unable to save %s: %s") % (self.rc.path, e))
         return False
+
+    def save_changes(self):
+        try:
+            self.rc.save()
+        except SaveConflict as e:
+            self.conflict_text.set_label(
+                _("Another editor changed %s. Your other edits are saved. "
+                  "Reload to use the file’s version of these settings.") %
+                ", ".join(e.paths))
+            self.conflict.set_visible(True)
+            if not e.written:
+                return
+        else:
+            self.unsaved = False
+            self.conflict.set_visible(False)
+        reconfigure()
+        # GTK should follow the file, including changes from another editor.
+        self.sync_titlebars(RcXml(self.rc.path))
+
+    def reload_from_disk(self, button):
+        try:
+            self.flush()
+            rc = RcXml(self.rc.path)
+        except OSError as e:
+            self.error(_("Unable to reload %s: %s") % (self.rc.path, e))
+            return
+        # Page callbacks hold references to XML elements. Rebuild them
+        # together and keep the user on the same page.
+        win = SettingsWindow(self.get_application(), rc)
+        win.stack.set_visible_child_name(self.stack.get_visible_child_name())
+        win.set_default_size(self.get_width(), self.get_height())
+        if self.is_maximized():
+            win.maximize()
+        win.present()
+        self.destroy()
 
     def close_choice(self, dialog, result):
         if dialog.choose_finish(result) == 1:
@@ -279,11 +330,19 @@ class SettingsApp(Gtk.Application):
         if not win:
             path = self.path or running_config() or find_config()
             if path is None:
-                d = Gtk.AlertDialog(message=_("No rc.xml found, is owbox "
-                                              "installed?"))
-                d.show(None)
+                message = _("No rc.xml found, is owbox installed?")
+            else:
+                try:
+                    rc = RcXml(path)
+                except OSError as e:
+                    message = _("Unable to open %s: %s") % (path, e)
+                else:
+                    win = SettingsWindow(self, rc)
+            if not win:
+                self.hold()
+                d = Gtk.AlertDialog(message=message)
+                d.choose(None, None, lambda *args: self.release())
                 return
-            win = SettingsWindow(self, path)
         win.present()
 
 

@@ -170,10 +170,10 @@ class LookPages:
         box.append(self.qt_row())
         return scroll
 
-    def sync_titlebars(self):
+    def sync_titlebars(self, rc=None):
         """Make the title bars of applications like owbox's, when they
         follow them"""
-        values = desktop.titlebar_settings(self.rc)
+        values = desktop.titlebar_settings(rc or self.rc)
         follow = desktop.titlebars_follow()
         if follow:
             desktop.set_titlebar_settings(values)

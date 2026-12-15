@@ -14,9 +14,6 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   hand: output management that fails halfway, pointer constraints,
   decoration mode changes, removing a workspace and its coordinates,
   paired `_NET_WM_STATE` changes, and a decimal-comma locale.
-- **Conflicts in owbox Settings**: after a setting was also changed in
-  another editor, nothing is saved until Settings is reopened. Save the
-  other settings, and offer to load the file again.
 - **Messages at run time**: `g_message()` while owbox runs is queued for a
   dialog that is never shown, or logged (Openbox calls
   `ob_debug_show_prompts()` in its event loop).

@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "settings"))
 
-from owbox_settings.rcxml import RcXml  # noqa: E402
+from owbox_settings.rcxml import RcXml, SaveConflict  # noqa: E402
 from owbox_settings.keybinds import (KeyBindings, key_label,  # noqa: E402
                                     tap_from_keys)
 
@@ -126,13 +126,24 @@ def main():
           merged.get("theme/name") == "Clearlooks" and
           merged.get("owbox/keyboard/repeatRate") == "33")
     editor.set("theme/name", "Bear2")
-    try:
-        editor.save()
-    except OSError:
-        check("a concurrent theme edit is protected",
-              RcXml(path).get("theme/name") == "Clearlooks")
-    else:
-        check("a conflicting save fails", False)
+    previous = os.stat(path).st_ino
+    for rate in (33, 34, 35):
+        editor.set("owbox/keyboard/repeatRate", str(rate))
+        try:
+            editor.save()
+        except SaveConflict as e:
+            disk = RcXml(path)
+            check("a theme conflict protects the file and allows rate %d" % rate,
+                  e.paths == ["theme/name"] and e.written == (rate != 33) and
+                  (rate != 33 or os.stat(path).st_ino == previous) and
+                  disk.get("theme/name") == "Clearlooks" and
+                  disk.get_int("owbox/keyboard/repeatRate") == rate)
+        else:
+            check("a conflicting save warns", False)
+    editor.set("theme/name", "Clearlooks")
+    editor.save()
+    check("choosing the external value resolves the conflict",
+          RcXml(path).get("theme/name") == "Clearlooks")
     merged.set("theme/name", "Onyx")
     merged.save()
 
@@ -826,8 +837,28 @@ def window_main():
         d = BindingDialog(win, win.panels_binding())
         print("the panels key keeps its launcher:", d.option())
         d.destroy()
-        win.set("owbox/keyboard/repeatRate", "38")
-        win.close()
+        # A second editor changes the theme during the session. The
+        # conflicting edit stays visible until the user chooses reload.
+        win.set("owbox/keyboard/repeatRate", "36")
+        win.flush()
+        other = RcXml(win.rc.path)
+        other.set("theme/name", "Clearlooks")
+        other.save()
+        win.stack.set_visible_child_name("keyboard")
+        win.set("theme/name", "Bear2")
+        win.flush()
+        assert win.conflict.get_visible() and win.unsaved
+        assert "theme/name" in win.conflict_text.get_label()
+        win.set("owbox/keyboard/repeatRate", "37")
+        win.reload_from_disk(None)
+        updated = next(w for w in a.get_windows()
+                       if isinstance(w, app.SettingsWindow))
+        assert updated.stack.get_visible_child_name() == "keyboard"
+        assert not updated.conflict.get_visible()
+        assert updated.rc.get("theme/name") == "Clearlooks"
+        assert updated.rc.get_int("owbox/keyboard/repeatRate") == 37
+        updated.set("owbox/keyboard/repeatRate", "38")
+        updated.close()
 
     a.connect("activate", lambda *args: GLib.idle_add(show_pages))
     return a.run([sys.argv[0]])

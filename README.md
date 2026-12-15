@@ -121,7 +121,11 @@ in `/usr/share/owbox/examples`.
 ## Configuration
 
 Run **owbox Settings** (`owbox-settings`, also in owbox's menu). Changes
-apply as they are made. If you come from Openbox, it uses your Openbox
+apply as they are made. If you edit the same setting in another editor,
+Settings keeps the value on disk and saves your other edits. **Reload
+from Disk** reads the file again and discards the conflicting edits.
+
+If you come from Openbox, it uses your Openbox
 rc.xml and offers to keep a separate copy for owbox, and its Autostart page
 shows what your Openbox autostart ran and what replaces the X programs.
 

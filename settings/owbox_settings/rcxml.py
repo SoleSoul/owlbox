@@ -74,32 +74,51 @@ def reconfigure():
         pass
 
 
-def _merge(base, edited, disk):
-    """Keep the live editor's element references. Merge into the disk tree."""
-    def value(old, new, current):
-        if old == new:
-            return current
-        if current == old or current == new:
-            return new
-        raise OSError("Conflicting changes. Reopen Settings to load rc.xml "
-                      "before editing this setting again.")
+class SaveConflict(OSError):
+    """The listed edits were skipped. Other changes may have been saved."""
+    def __init__(self, paths, written):
+        self.paths = sorted(set(paths))
+        self.written = written
+        super().__init__(", ".join(self.paths))
 
-    # If children were inserted, deleted or reordered on either side,
-    # only replace a whole subtree when the other side left it alone.
+
+def _merge(base, edited, disk, conflicts, path=""):
+    """Merge into the disk tree and advance only the saved editor values.
+
+    Both edited and disk are private copies. Leave the live GTK bindings
+    alone and keep the previous baseline for each unresolved conflict.
+    """
+    def value(old, new, current):
+        if new == old:
+            return new, current
+        if current == old or current == new:
+            return new, new
+        conflicts.append(path or "rc.xml")
+        return old, current
+
+    # Avoid pairing the wrong entries after an insertion or reordering.
     def children(e):
-        return [(c.tag, c.get("name"), c.get("key"), c.get("place"))
-                for c in e]
+        return [(c.tag, c.get("name"), c.get("key"), c.get("place"),
+                 c.get("match")) for c in e]
 
     if edited.tag != disk.tag or children(base) != children(edited) or \
             children(base) != children(disk):
         old, new, current = (ET.tostring(e) for e in (base, edited, disk))
-        return disk if value(old, new, current) == current else deepcopy(edited)
+        if new == old or new == current:
+            return edited, disk
+        if current == old:
+            return edited, edited
+        conflicts.append(path or "rc.xml")
+        return base, disk
 
-    disk.attrib = value(base.attrib, edited.attrib, disk.attrib).copy()
-    disk.text = value(base.text, edited.text, disk.text)
-    disk.tail = value(base.tail, edited.tail, disk.tail)
-    disk[:] = [_merge(a, b, c) for a, b, c in zip(base, edited, disk)]
-    return disk
+    edited.attrib, disk.attrib = value(base.attrib, edited.attrib, disk.attrib)
+    edited.text, disk.text = value(base.text, edited.text, disk.text)
+    edited.tail, disk.tail = value(base.tail, edited.tail, disk.tail)
+    for i, child in enumerate(edited):
+        tag = child.tag.split("}")[-1] if isinstance(child.tag, str) else "#comment"
+        name = "/".join(filter(None, (path, tag)))
+        edited[i], disk[i] = _merge(base[i], child, disk[i], conflicts, name)
+    return edited, disk
 
 
 class RcXml:
@@ -109,7 +128,12 @@ class RcXml:
         ET.register_namespace("xi", XI)
         with open(path, "rb") as f:
             data = f.read()
-        self.root, self.prolog, self.plain = self._parse(data)
+        try:
+            self.root, self.prolog, self.plain = self._parse(data)
+        except (ET.ParseError, UnicodeError, LookupError) as e:
+            raise OSError(str(e)) from e
+        if self.root.tag != q("openbox_config"):
+            raise OSError("Unsupported rc.xml root or namespace")
         self.tree = ET.ElementTree(self.root)
         self._original = deepcopy(self.root)
         self._path = path
@@ -136,11 +160,15 @@ class RcXml:
     def save(self, path=None):
         path = path or self.path
         file = Gio.File.new_for_path(path)
+        conflicts = []
+        saved = deepcopy(self.root)
         try:
             if path == self._path:
                 _, data, etag = file.load_contents(None)
                 disk, prolog, plain = self._parse(data)
-                root = _merge(self._original, self.root, disk)
+                saved, root = _merge(self._original, saved, disk, conflicts)
+                if conflicts and ET.tostring(saved) == ET.tostring(self._original):
+                    raise SaveConflict(conflicts, written=False)
             else:
                 root, prolog, plain = self.root, self.prolog, self.plain
             if root.tag != q("openbox_config"):
@@ -159,11 +187,13 @@ class RcXml:
             else:
                 with open(path, "xb") as f:
                     f.write(data)
-        except (GLib.Error, ET.ParseError, UnicodeError) as e:
+        except (GLib.Error, ET.ParseError, UnicodeError, LookupError) as e:
             raise OSError(str(e)) from e
-        self._original = deepcopy(self.root)
+        self._original = saved
         self.plain = plain
         self._path = self.path = path
+        if conflicts:
+            raise SaveConflict(conflicts, written=True)
 
     def is_user_file(self):
         return os.path.realpath(self.path).startswith(

@@ -40,8 +40,9 @@
 
 - Panels reserve space on their own monitor, including between stacked monitors.
 
-- Settings keeps independent edits made in another editor and warns
-  about conflicting changes.
+- Settings saves independent edits even when one setting conflicts with
+  another editor. Reload from Disk keeps the other editor's value and
+  returns to the same page.
 
 - Removing the current last desktop selects its predecessor.
 
