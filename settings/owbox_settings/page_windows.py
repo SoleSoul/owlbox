@@ -8,6 +8,7 @@
 
 """The Windows, Displays and Desktops pages."""
 
+import math
 import shutil
 import subprocess
 from gettext import gettext as _
@@ -170,32 +171,17 @@ class WindowsPages:
                 dd.connect("notify::selected", lambda w, p, b=base, v=values:
                            self.set(b + "mode", v[w.get_selected()]))
                 box.append(row(_("Resolution"), dd))
-            scales = [("1", "100%"), ("1.25", "125%"), ("1.5", "150%"),
-                      ("1.75", "175%"), ("2", "200%"), ("2.5", "250%"),
-                      ("3", "300%")]
-            cur_scale = "%g" % o.get("scale", 1)
-            if self.rc.get(base + "scale") is None and \
-                    cur_scale in [s[0] for s in scales]:
-                pass
-            dd = Gtk.DropDown.new_from_strings([s[1] for s in scales])
-            svalues = [s[0] for s in scales]
-            sc = self.rc.get(base + "scale", cur_scale)
-            if sc in svalues:
-                dd.set_selected(svalues.index(sc))
-            dd.connect("notify::selected", lambda w, p, b=base, v=svalues:
-                       self.set(b + "scale", v[w.get_selected()]))
-            box.append(row(_("Scale"), dd, _("Bigger text and pictures on "
-                                             "high resolution screens")))
-            rots = [("normal", _("None")), ("90", _("90°")),
-                    ("180", _("180°")), ("270", _("270°"))]
-            dd = Gtk.DropDown.new_from_strings([r[1] for r in rots])
-            rvalues = [r[0] for r in rots]
-            tr = self.rc.get(base + "transform", o.get("transform", "normal"))
-            if tr in rvalues:
-                dd.set_selected(rvalues.index(tr))
-            dd.connect("notify::selected", lambda w, p, b=base, v=rvalues:
-                       self.set(b + "transform", v[w.get_selected()]))
-            box.append(row(_("Rotation"), dd))
+            scale = self.output_scale(base + "scale", o.get("scale", 1))
+            box.append(row(_("Scale"), scale, _("Bigger text and pictures on "
+                                               "high resolution screens")))
+            rotations = [("normal", _("None")), ("90", _("90°")),
+                         ("180", _("180°")), ("270", _("270°")),
+                         ("flipped", _("Mirrored")),
+                         ("flipped-90", _("Mirrored, 90°")),
+                         ("flipped-180", _("Mirrored, 180°")),
+                         ("flipped-270", _("Mirrored, 270°"))]
+            box.append(row(_("Rotation"), self.dropdown(
+                base + "transform", rotations, o.get("transform", "normal"))))
 
             pos = Gtk.Box(spacing=6)
             xs = Gtk.SpinButton.new_with_range(-32768, 32768, 1)
@@ -219,6 +205,24 @@ class WindowsPages:
                              "monitors")))
         self.idle_section(box)
         return scroll
+
+    def output_scale(self, path, current):
+        """Include a scale set by hand or by another display tool."""
+        scales = [1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+        try:
+            scale = float(self.rc.get(path, current))
+        except ValueError:
+            scale = current
+        if not math.isfinite(scale) or scale <= 0:
+            scale = current
+        if scale not in scales:
+            scales.append(scale)
+            scales.sort()
+        dd = Gtk.DropDown.new_from_strings(["%g%%" % (s * 100) for s in scales])
+        dd.set_selected(scales.index(scale))
+        dd.connect("notify::selected", lambda w, p: self.set(
+            path, str(scales[w.get_selected()])))
+        return dd
 
     def idle_section(self, box):
         """<owbox><idle>: the monitors off when idle, and locking"""

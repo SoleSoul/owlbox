@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings shows custom monitor scales and all mirrored rotations.
+
 - Brightness keys still succeed when a notification cannot be shown.
 
 - Removing a monitor rule restores the default mode, scale and rotation.

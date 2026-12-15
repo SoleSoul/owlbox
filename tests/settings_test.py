@@ -843,8 +843,11 @@ def window_main():
         win.flush()
         other = RcXml(win.rc.path)
         other.set("theme/name", "Clearlooks")
+        display = "owbox/outputs/output[name=HEADLESS-1]/"
+        other.set(display + "scale", "1.200")
+        other.set(display + "transform", "flipped-90")
         other.save()
-        win.stack.set_visible_child_name("keyboard")
+        win.stack.set_visible_child_name("displays")
         win.set("theme/name", "Bear2")
         win.flush()
         assert win.conflict.get_visible() and win.unsaved
@@ -853,7 +856,18 @@ def window_main():
         win.reload_from_disk(None)
         updated = next(w for w in a.get_windows()
                        if isinstance(w, app.SettingsWindow))
-        assert updated.stack.get_visible_child_name() == "keyboard"
+        assert updated.stack.get_visible_child_name() == "displays"
+
+        def choices(widget):
+            if isinstance(widget, app.Gtk.DropDown):
+                yield widget.get_selected_item().get_string()
+                return
+            child = widget.get_first_child()
+            while child:
+                yield from choices(child)
+                child = child.get_next_sibling()
+        selected = list(choices(updated.stack.get_visible_child()))
+        assert "120%" in selected and "Mirrored, 90°" in selected, selected
         assert not updated.conflict.get_visible()
         assert updated.rc.get("theme/name") == "Clearlooks"
         assert updated.rc.get_int("owbox/keyboard/repeatRate") == 37
