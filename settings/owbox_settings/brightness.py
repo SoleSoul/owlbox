@@ -72,16 +72,22 @@ class BrightnessRow(Gtk.Box):
     def run(self, args, done):
         path = script()
         if not path:
-            self.unavailable(None)
+            self.start_failed()
             return
         try:
             p = Gio.Subprocess.new([path] + args,
                                    Gio.SubprocessFlags.STDOUT_PIPE |
                                    Gio.SubprocessFlags.STDERR_SILENCE)
         except GLib.Error:
-            self.unavailable(None)
+            self.start_failed()
             return
         p.communicate_utf8_async(None, None, done)
+
+    def start_failed(self):
+        if self.setting is None:
+            self.unavailable(None)
+        else:
+            self.set_done(False)
 
     def got(self, p, res):
         try:
@@ -116,8 +122,15 @@ class BrightnessRow(Gtk.Box):
     def was_set(self, p, res):
         try:
             p.communicate_utf8_finish(res)
+            success = p.get_successful()
         except GLib.Error:
-            pass
+            success = False
+        self.set_done(success)
+
+    def set_done(self, success):
+        self.note.set_visible(not success)
+        if not success:
+            self.note.set_label(_("The brightness couldn't be changed."))
         self.setting = None
         if self.pending is not None:
             value, self.pending = self.pending, None

@@ -147,12 +147,22 @@ ddc_get() {
     cur=$4 max=$5
 }
 
+# Check the device command before parsing its machine-readable output.
+backlight_percent() {
+    result=$(brightnessctl -m "$@") || return 1
+    printf '%s\n' "$result" | awk -F, '
+        NR == 1 {
+            if ($4 !~ /^[0-9]+%$/ || $4 + 0 > 100) exit 1
+            print $4 + 0
+        }'
+}
+
 # Get the brightness of an output in percent, finding its monitor again when
 # DDC/CI fails, in case it has moved
 get_percent() {
     find_device "$1"
     if [ -n "$dev" ]; then
-        brightnessctl -m -d "$dev" info | head -n1 | cut -d, -f4 | tr -d %
+        backlight_percent -d "$dev" info
         return
     fi
     if ! ddc_get; then
@@ -172,8 +182,7 @@ set_percent() {
     esac
     find_device "$1"
     if [ -n "$dev" ]; then
-        p=$(brightnessctl -m -d "$dev" --min-value=1 set "$bl" |
-            head -n1 | cut -d, -f4 | tr -d %)
+        p=$(backlight_percent -d "$dev" --min-value=1 set "$bl")
         return
     fi
     if ! ddc_get; then
@@ -222,9 +231,8 @@ case $1 in
         output=${2:-$(current_output)}
         if [ -z "$output" ]; then
             # without owbox (or an older one): the first backlight device
-            out=$(brightnessctl -m --min-value=1 set "${change#[+-]}%${change%%[0-9]*}") ||
-                exit 1
-            p=$(echo "$out" | head -n1 | cut -d, -f4 | tr -d %)
+            p=$(backlight_percent --min-value=1 set \
+                "${change#[+-]}%${change%%[0-9]*}") || exit 1
         else
             set_percent "$output" "$change" || exit 1
         fi

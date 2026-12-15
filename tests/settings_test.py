@@ -367,6 +367,17 @@ def check_brightness(tmp):
     r = brightness("get", "eDP-1")
     check("a laptop's screen uses its connector's backlight",
           r[:2] == (0, "50") and r[2].startswith("intel_backlight "), r)
+    ctl = os.path.join(bindir, "brightnessctl")
+    for problem, command in (("device failure", "echo x,y,1,50%,2; exit 1"),
+                             ("empty response", "exit 0"),
+                             ("invalid percentage", "echo x,y,1,150%,2")):
+        with open(ctl, "w") as f:
+            f.write("#!/bin/sh\n" + command + "\n")
+        check("brightness rejects " + problem,
+              brightness("get", "eDP-1")[0] == 1 and
+              brightness("set", "eDP-1", "25")[0] == 1)
+    with open(ctl, "w") as f:
+        f.write(BRIGHTNESSCTL)
     r = brightness("up")
     check("the keys change the current monitor",
           r[0] == 0 and r[2] == "intel_backlight set 5%+\n", r)

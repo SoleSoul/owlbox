@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Backlight command failures reach Settings and the brightness keys.
+
 - Settings preserves rc.xml files that omit the Openbox namespace.
 
 - Reloading rc.xml leaves sleeping monitors off until they wake.
