@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-15)
 
 - **The project is now called owlbox.** It was owbox until 0.9.0 (the
   entries below use the new name). The programs, the `<owlbox>` section of
