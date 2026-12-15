@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Output management tests all monitors together and restores the previous
+  configuration if a commit fails.
+
 - Panels reserve space on their own monitor, including between stacked monitors.
 
 - Settings keeps independent edits made in another editor and warns

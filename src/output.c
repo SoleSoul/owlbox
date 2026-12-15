@@ -25,7 +25,9 @@
 #include "seat.h"
 #include "debug.h"
 
+#include <stdlib.h>
 #include <time.h>
+#include <wlr/types/wlr_output_swapchain_manager.h>
 #include <wlr/backend.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_output_layout.h>
@@ -34,6 +36,7 @@
 #include <wlr/types/wlr_scene.h>
 #include <wlr/util/log.h>
 
+static gboolean applying_config;
 static struct wl_listener new_output;
 static struct wl_listener layout_change;
 static struct wl_listener manager_apply;
@@ -117,6 +120,7 @@ static void update_output_manager(void)
 
 static void handle_layout_change(struct wl_listener *listener, void *data)
 {
+    if (applying_config) return;
     update_monitors();
     update_output_manager();
 
@@ -346,25 +350,74 @@ void output_reconfigure(void)
         configure_output(o);
 }
 
-/* Apply (or test) a configuration from an output management client */
+/* Prepare all the buffers and test the whole configuration, including
+   shared backend limits, before changing any output. */
+static gboolean commit_heads(struct wlr_output_configuration_v1 *config,
+                             gboolean test, gboolean *attempted)
+{
+    struct wlr_output_swapchain_manager manager;
+    struct wlr_backend_output_state *states;
+    size_t i, len;
+    gboolean ok = FALSE;
+
+    states = wlr_output_configuration_v1_build_state(config, &len);
+    if (!states) return FALSE;
+    wlr_output_swapchain_manager_init(&manager, server.backend);
+    if (!wlr_output_swapchain_manager_prepare(&manager, states, len))
+        goto done;
+    if (test) {
+        ok = TRUE;
+        goto done;
+    }
+    for (i = 0; i < len; ++i) {
+        struct wlr_output_state *state = &states[i].base;
+        ObOutput *o = output_from_wlr(states[i].output);
+        struct wlr_scene_output_state_options options = {0};
+
+        if (!state->enabled) continue;
+        if (!o) goto done;
+        if (!o->scene_output)
+            o->scene_output = wlr_scene_output_create(server.scene,
+                                                       o->wlr_output);
+        options.swapchain = wlr_output_swapchain_manager_get_swapchain(
+            &manager, o->wlr_output);
+        if (!o->scene_output ||
+            !wlr_scene_output_build_state(o->scene_output, state, &options))
+            goto done;
+    }
+    *attempted = TRUE;
+    ok = wlr_backend_commit(server.backend, states, len);
+    if (ok) wlr_output_swapchain_manager_apply(&manager);
+
+done:
+    for (i = 0; i < len; ++i)
+        wlr_output_state_finish(&states[i].base);
+    free(states);
+    wlr_output_swapchain_manager_finish(&manager);
+    return ok;
+}
+
+/* Backends spanning several devices can still fail partway through. Keep
+   the old states until the commit succeeds. Layout positions change last. */
 static void apply_manager_config(struct wlr_output_configuration_v1 *config,
                                  gboolean test)
 {
     struct wlr_output_configuration_head_v1 *head;
-    gboolean ok = TRUE;
+    struct wlr_output_configuration_v1 *saved = NULL;
+    gboolean attempted = FALSE, ok = FALSE;
 
-    wl_list_for_each(head, &config->heads, link) {
-        struct wlr_output *o = head->state.output;
-        struct wlr_output_state state;
-
-        wlr_output_state_init(&state);
-        wlr_output_head_v1_state_apply(&head->state, &state);
-        if (test)
-            ok = ok && wlr_output_test_state(o, &state);
-        else
-            ok = ok && wlr_output_commit_state(o, &state);
-        wlr_output_state_finish(&state);
+    if (!test) {
+        saved = wlr_output_configuration_v1_create();
+        if (!saved) goto reply;
+        wl_list_for_each(head, &config->heads, link)
+            if (!wlr_output_configuration_head_v1_create(saved,
+                                                          head->state.output))
+                goto reply;
+        applying_config = TRUE;
     }
+    ok = commit_heads(config, test, &attempted);
+    if (!ok && attempted && !commit_heads(saved, FALSE, &attempted))
+        g_warning("Could not restore the previous output configuration");
 
     if (!test && ok) {
         wl_list_for_each(head, &config->heads, link) {
@@ -391,14 +444,26 @@ static void apply_manager_config(struct wlr_output_configuration_v1 *config,
         }
     }
 
+    if (!test) {
+        ObOutput *o;
+
+        applying_config = FALSE;
+        wl_list_for_each(o, &server.outputs, link) {
+            if (o->scene_output && !wlr_output_layout_get(server.output_layout,
+                                                         o->wlr_output)) {
+                wlr_scene_output_destroy(o->scene_output);
+                o->scene_output = NULL;
+            }
+        }
+        if (attempted) handle_layout_change(NULL, NULL);
+    }
+reply:
+    if (saved) wlr_output_configuration_v1_destroy(saved);
     if (ok)
         wlr_output_configuration_v1_send_succeeded(config);
     else
         wlr_output_configuration_v1_send_failed(config);
     wlr_output_configuration_v1_destroy(config);
-
-    if (!test)
-        update_output_manager();
 }
 
 static void handle_manager_apply(struct wl_listener *listener, void *data)
