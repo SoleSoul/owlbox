@@ -821,7 +821,8 @@ TITLEBAR_RC = """<?xml version="1.0"?>
 def window_main():
     """Open owbox Settings on an rc.xml, show each page, print their names"""
     from gi.repository import Gio, GLib
-    from owbox_settings import app
+    from unittest.mock import patch
+    from owbox_settings import app, sound
     a = app.SettingsApp(sys.argv[2])
     # not the user's running owbox Settings
     a.set_flags(a.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
@@ -829,12 +830,15 @@ def window_main():
 
     def show_pages():
         win = a.props.active_window
+        assert not devices.called and win.sound_events is None
         child = win.stack.get_first_child() if win else None
         while child:
             win.stack.set_visible_child(child)
             while GLib.MainContext.default().iteration(False):
                 pass
             shown.append(win.stack.get_page(child).get_name())
+            if shown[-1] == "sound":
+                assert devices.called
             child = child.get_next_sibling()
         print("pages:", " ".join(shown))
         win.sidebar.pages.select_row(win.sidebar.rows["keyboard"])
@@ -859,6 +863,7 @@ def window_main():
             GLib.usleep(10000)
         assert scroll.get_value() > 0
         assert not win.unsaved
+        assert win.sound_events is None and not win.sound_refresh_id
         assert not win.keys_list.get_activate_on_single_click()
         first = win.keys_list.get_row_at_index(0)
         search.set_text(first.get_child().get_first_child().get_text())
@@ -921,7 +926,8 @@ def window_main():
         updated.close()
 
     a.connect("activate", lambda *args: GLib.idle_add(show_pages))
-    return a.run([sys.argv[0]])
+    with patch.object(sound, "devices", side_effect=sound.Unavailable) as devices:
+        return a.run([sys.argv[0]])
 
 
 if __name__ == "__main__":

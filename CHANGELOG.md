@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings contacts the sound server only while the Sound page is open.
+
 - In Key Bindings, click once to select a binding. Double-click or
   press Enter to edit it.
 

@@ -152,10 +152,10 @@ class SoundPages:
         self.sound_refresh_id = 0
         self.sound_meter = None
         self.sound_meter_device = None
-        self.sound_refresh()
-        self.sound_subscribe()
+        # A slow sound server must not delay opening Settings. Keep the
+        # subscription and the input meter only while this page is visible.
         scroll.connect("map", lambda w: self.sound_shown())
-        scroll.connect("unmap", lambda w: self.sound_meter_stop())
+        scroll.connect("unmap", lambda w: self.sound_stop())
         self.connect("destroy", lambda w: self.sound_stop())
         return scroll
 
@@ -217,13 +217,16 @@ class SoundPages:
             return
         stream = Gio.DataInputStream.new(self.sound_events.get_stdout_pipe())
         stream.read_line_async(GLib.PRIORITY_DEFAULT, None,
-                               self.sound_event, None)
+                               self.sound_event, self.sound_events)
 
-    def sound_event(self, stream, res, data):
+    def sound_event(self, stream, res, proc):
         try:
             line, length = stream.read_line_finish_utf8(res)
         except GLib.Error:
             line = None
+        # A stopped subscription can finish after we open the page again.
+        if proc is not self.sound_events:
+            return
         if line is None:
             # the server went away: show it, and listen when it's back
             self.sound_events = None
@@ -236,7 +239,7 @@ class SoundPages:
                 " on source-output" not in line:
             self.sound_queue_refresh()
         stream.read_line_async(GLib.PRIORITY_DEFAULT, None,
-                               self.sound_event, None)
+                               self.sound_event, self.sound_events)
 
     # ---- the input's level, while the page shows ----
 
@@ -283,6 +286,9 @@ class SoundPages:
         self.sound_in.level.set_value(0)
 
     def sound_stop(self):
+        if self.sound_refresh_id:
+            GLib.source_remove(self.sound_refresh_id)
+            self.sound_refresh_id = 0
         self.sound_meter_stop()
         if self.sound_events:
             self.sound_events.force_exit()
