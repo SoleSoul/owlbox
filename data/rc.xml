@@ -876,7 +876,7 @@
   <cursor>
     <!-- left out, owbox uses the applications' cursor (XCURSOR_THEME and
          XCURSOR_SIZE, or GNOME's settings, which owbox Settings'
-         Applications page sets), so it doesn't change between windows -->
+         Application Style page sets), so it stays the same across windows -->
     <!-- <theme>Adwaita</theme> -->
     <!-- <size>24</size> -->
   </cursor>

@@ -109,8 +109,8 @@ The cursor theme defaults to `XCURSOR_THEME`/`XCURSOR_SIZE`, then GNOME's
 defaults to GNOME's `icon-theme` setting, then GTK 3's settings.ini, then
 Adwaita. owbox exports `XCURSOR_THEME` and `XCURSOR_SIZE` so that
 applications draw the same cursor. Usually these are left out, and owbox
-Settings' Applications page sets the themes for owbox and the applications
-together.
+Settings' Application Style page sets the themes for owbox and the
+applications together.
 
 ```xml
   <decorations>auto</decorations>
