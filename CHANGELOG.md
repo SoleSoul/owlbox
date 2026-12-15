@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removing the current last desktop selects its predecessor.
+
 - Locking waits for a protected frame on every active monitor before
   reporting success and releasing the suspend delay.
 

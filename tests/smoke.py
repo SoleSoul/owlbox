@@ -188,6 +188,16 @@ def test_window_capture(out):
     wait_windows(out, 0)
 
 
+def test_remove_desktop(out):
+    action(out, '<action name="GoToDesktop"><to>4</to></action>')
+    action(out, '<action name="RemoveDesktopLast"/>')
+    d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+    check("removing the active last desktop selects its predecessor",
+          d["current"] == 2 and len(d["names"]) == 3, d)
+    action(out, '<action name="AddDesktopLast"/>')
+    action(out, '<action name="GoToDesktop"><to>1</to></action>')
+
+
 def test_scale(out):
     """<owbox><scale> makes the frame larger and keeps the window's size"""
     rc = os.path.join(out, "rc.xml")
@@ -962,6 +972,7 @@ def main():
     pid = int(open(os.path.join(out, "pid")).read())
     try:
         test_xdg(out)
+        test_remove_desktop(out)
         test_scale(out)
         test_window_capture(out)
         test_lock(out)

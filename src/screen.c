@@ -214,7 +214,7 @@ void screen_set_num_desktops(guint num)
     screen_update_desktop_names();
 
     /* change our desktop if we're on one that no longer exists! */
-    if (screen_desktop >= screen_num_desktops && screen_desktop != num)
+    if (screen_desktop >= screen_num_desktops)
         screen_set_desktop(num - 1, TRUE);
 
     toplevel_update_desktops();
@@ -854,7 +854,8 @@ void screen_update_desktop_names(void)
                                           screen_num_desktops);
     }
 
-    toplevel_update_desktops();
+    if (screen_desktop < screen_num_desktops)
+        toplevel_update_desktops();
 }
 
 void screen_set_desktop_name(guint desktop, const gchar *name)
