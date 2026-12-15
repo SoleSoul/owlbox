@@ -294,8 +294,17 @@ static void update_workspace_outputs(void)
             ws_group, output_nth(i)->wlr_output);
 }
 
+void toplevel_remove_desktop(guint desktop)
+{
+    if (workspaces && desktop < workspaces->len) {
+        gpointer ws = g_ptr_array_remove_index(workspaces, desktop);
+        g_ptr_array_add(workspaces, ws);
+    }
+}
+
 void toplevel_update_desktops(void)
 {
+    static guint next_id = 1;
     guint i;
 
     if (!workspaces) return;
@@ -307,7 +316,7 @@ void toplevel_update_desktops(void)
         g_ptr_array_set_size(workspaces, workspaces->len - 1);
     }
     while (workspaces->len < screen_num_desktops) {
-        gchar *id = g_strdup_printf("desktop-%u", workspaces->len + 1);
+        gchar *id = g_strdup_printf("desktop-%u", next_id++);
         struct wlr_ext_workspace_handle_v1 *ws =
             wlr_ext_workspace_handle_v1_create(
                 server.ext_workspace, id,
@@ -383,14 +392,8 @@ static void handle_ws_commit(struct wl_listener *l, void *data)
             break;
         case WLR_EXT_WORKSPACE_V1_REQUEST_REMOVE:
             d = workspace_index(req->remove.workspace);
-            if (d >= 0 && screen_num_desktops > 1) {
-                guint cur = screen_desktop;
-                screen_set_desktop(d, FALSE);
-                screen_remove_desktop(TRUE);
-                if (cur < screen_num_desktops && cur != (guint)d)
-                    screen_set_desktop(cur > (guint)d ? cur - 1 : cur,
-                                       TRUE);
-            }
+            if (d >= 0)
+                screen_remove_desktop_at(d);
             break;
         default:
             break;

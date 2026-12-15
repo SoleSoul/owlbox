@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removing a workspace keeps the other workspaces, names and windows together.
+
 - X windows can change two states in one request, including both maximize axes.
 
 - Pointer locks and confinement respect pointer focus, committed regions

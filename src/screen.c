@@ -432,20 +432,20 @@ void screen_add_desktop(gboolean current)
 
 void screen_remove_desktop(gboolean current)
 {
-    guint rmdesktop, movedesktop;
+    screen_remove_desktop_at(current ? screen_desktop : screen_num_desktops - 1);
+}
+
+void screen_remove_desktop_at(guint rmdesktop)
+{
+    guint movedesktop, previous = screen_desktop;
     GList *it, *stacking_copy;
     gulong ignore_start;
 
-    if (screen_num_desktops <= 1) return;
+    if (screen_num_desktops <= 1 || rmdesktop >= screen_num_desktops) return;
 
     /* ignore enter events caused by this */
     ignore_start = event_start_ignore_all_enters();
 
-    /* what desktop are we removing and moving to? */
-    if (current)
-        rmdesktop = screen_desktop;
-    else
-        rmdesktop = screen_num_desktops - 1;
     if (rmdesktop < screen_num_desktops - 1)
         movedesktop = rmdesktop + 1;
     else
@@ -479,12 +479,23 @@ void screen_remove_desktop(gboolean current)
     g_list_free(stacking_copy);
 
     /* fallback focus like we're changing desktops */
-    if (screen_desktop < screen_num_desktops - 1) {
+    if (previous <= rmdesktop && previous < screen_num_desktops - 1) {
         screen_fallback_focus();
         ob_debug("fake desktop change");
     }
 
+    /* Move the removed name and handle to the end before truncation.
+       Surviving workspaces keep their identity as their indices change. */
+    if (rmdesktop + 1 < screen_num_desktops) {
+        gchar *name = screen_desktop_names[rmdesktop];
+        for (guint i = rmdesktop; i + 1 < screen_num_desktops; ++i)
+            screen_desktop_names[i] = screen_desktop_names[i + 1];
+        screen_desktop_names[screen_num_desktops - 1] = name;
+        toplevel_remove_desktop(rmdesktop);
+    }
     screen_set_num_desktops(screen_num_desktops-1);
+    if (previous > rmdesktop && screen_desktop != previous - 1)
+        screen_set_desktop(previous - 1, TRUE);
 
     event_end_ignore_all_enters(ignore_start);
 }

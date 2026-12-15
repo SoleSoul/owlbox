@@ -73,6 +73,7 @@ void screen_set_desktop(guint num, gboolean dofocus);
 void screen_add_desktop(gboolean current);
 /*! Remove a desktop, either at the end or the current desktop */
 void screen_remove_desktop(gboolean current);
+void screen_remove_desktop_at(guint desktop);
 
 guint screen_find_desktop(guint from, ObDirection dir,
                           gboolean wrap, gboolean linear);

@@ -44,6 +44,7 @@ void toplevel_update_desktop(struct _ObClient *c);
 void toplevel_update_focus(struct _ObClient *old, struct _ObClient *new_);
 void toplevel_update_stacking(void);
 /*! The number, names or current desktop changed */
+void toplevel_remove_desktop(guint desktop);
 void toplevel_update_desktops(void);
 
 /*! The time the client's launch was requested, from its xdg-activation
