@@ -2,7 +2,7 @@
 
    ping.c for the Openbox window manager
    Copyright (c) 2008        Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by

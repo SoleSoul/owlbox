@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   obt/keyboard.c for owbox
+   obt/keyboard.c for owlbox
    Copyright (c) 2007        Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by

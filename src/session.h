@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   session.h for owbox
-   Copyright (c) 2026        owbox contributors
+   session.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
 
 /*! Set up the environment for the programs started in the session */
 void session_environment(void);
-/*! Run ~/.config/owbox/autostart and the XDG autostart programs */
+/*! Run ~/.config/owlbox/autostart and the XDG autostart programs */
 void session_autostart(void);
 /*! Stop the session's systemd services, while the display is there */
 void session_stop_services(void);

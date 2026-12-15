@@ -1,9 +1,9 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   event.c for owbox (ported from the Openbox window manager)
+   event.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -18,7 +18,7 @@
    See the COPYING file for a copy of the GNU General Public License.
 */
 
-/* Openbox's event.c dispatches X events.  In owbox seat.c turns Wayland
+/* Openbox's event.c dispatches X events.  In owlbox seat.c turns Wayland
    input into ObEvents and calls in here, and the X focus events become
    event_focus_changed().  The handling of the user input itself is kept
    from Openbox. */
@@ -413,7 +413,7 @@ gboolean event_key(ObEvent *e)
     event_curtime = e->time;
     event_sourcetime = 0;
 
-    /* owbox's own dialogs get the keys when they are focused */
+    /* owlbox's own dialogs get the keys when they are focused */
     if (focus_client && focus_client->prompt && !grab_on_keyboard() &&
         e->type == OB_EVENT_KEY_PRESS)
     {
@@ -445,7 +445,7 @@ gboolean event_pointer(ObEvent *e)
     if (menu_frame_visible && e->type == OB_EVENT_MOTION)
         event_handle_menu(e);
 
-    /* clicks on the buttons of owbox's dialogs */
+    /* clicks on the buttons of owlbox's dialogs */
     if (event_prompt(e) && !grab_on_pointer() && !menu_frame_visible &&
         prompt_mouse_event(event_prompt(e), e))
         return TRUE;
@@ -737,7 +737,7 @@ static gboolean event_handle_user_input(ObClient *client, ObEvent *e)
              e->type == OB_EVENT_KEY_RELEASE);
 
     if (e->type == OB_EVENT_BUTTON_PRESS)
-        keyboard_cancel_tap(); /* owbox: Super and a click isn't a tap */
+        keyboard_cancel_tap(); /* owlbox: Super and a click isn't a tap */
 
     if (menu_frame_visible) {
         if (e->type == OB_EVENT_MOTION)

@@ -1,9 +1,9 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   openbox.h for owbox (ported from the Openbox window manager)
+   openbox.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -29,12 +29,12 @@
 #include <glib.h>
 
 extern RrInstance *ob_rr_inst;
-/*! owbox: a size in pixels at owbox's scale (<owbox><scale>) */
+/*! owlbox: a size in pixels at owlbox's scale (<owlbox><scale>) */
 #define ob_scaled(x) RrScaleInt(ob_rr_inst, (x))
 extern RrImageCache *ob_rr_icons;
 
 /*! The config directories' subdirectories looked in for rc.xml and the
-  menus, ~/.config/owbox before ~/.config/openbox, and so on */
+  menus, ~/.config/owlbox before ~/.config/openbox, and so on */
 extern const gchar *const ob_config_domains[];
 extern RrTheme    *ob_rr_theme;
 

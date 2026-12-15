@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   render.c for owbox (ported from the Openbox window manager)
+   render.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
    Copyright (c) 2003        Derek Foreman
@@ -116,7 +116,7 @@ static void draw_line(cairo_t *cr, RrTextureLineArt *l, gint lw,
     cairo_set_source_rgb(cr, l->color->r / 255.0, l->color->g / 255.0,
                          l->color->b / 255.0);
     if (x1 == x2 || y1 == y2) {
-        /* owbox: lines lw wide at a scale, growing toward the middle, as
+        /* owlbox: lines lw wide at a scale, growing toward the middle, as
            they are drawn at the edges */
         if (y1 == y2 && y1 >= h / 2) y1 -= lw - 1;
         else if (y1 == y2) y2 += lw - 1;
@@ -394,7 +394,7 @@ void RrMargins (RrAppearance *a, gint *l, gint *t, gint *r, gint *b)
             *l = *t = *r = *b = 1;
         }
     }
-    /* owbox: the lines are wider at a scale */
+    /* owlbox: the lines are wider at a scale */
     *l *= RrLineWidth(a->inst);
     *t *= RrLineWidth(a->inst);
     *r *= RrLineWidth(a->inst);

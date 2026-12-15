@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   server.h for owbox
-   Copyright (c) 2026        owbox contributors
+   server.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
    See the COPYING file for a copy of the GNU General Public License.
 */
 
-/* The Wayland side of owbox: the wlroots objects that stand in for the X
+/* The Wayland side of owlbox: the wlroots objects that stand in for the X
    server Openbox talks to.  Openbox's own modules (client, frame, focus,
    stacking, ...) keep their structure and use these through the helpers in
    the other Wayland-specific modules (output, seat, xdg, xwayland, layers). */
@@ -166,9 +166,9 @@ extern ObServer server;
 void server_init(void);
 /*! Start the backend (outputs and input devices appear) and listen on a
   Wayland socket */
-/*! Is owbox the session, running on the hardware (not nested or headless) */
+/*! Is owlbox the session, running on the hardware (not nested or headless) */
 gboolean server_is_session(void);
-/*! Is owbox running in a window of another Wayland or X session */
+/*! Is owlbox running in a window of another Wayland or X session */
 gboolean server_is_nested(void);
 void server_start(void);
 void server_finish(void);

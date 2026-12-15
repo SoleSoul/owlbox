@@ -40,7 +40,7 @@ void action_all_startup(void)
     action_growtoedge_startup();
     action_if_startup();
     action_focustobottom_startup();
-    /* owbox */
+    /* owlbox */
     action_snap_startup();
     action_togglepanels_startup();
     /* 3.4-compatibility */

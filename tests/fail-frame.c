@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   tests/fail-frame.c for owbox
-   Copyright (c) 2026        owbox contributors
+   tests/fail-frame.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@ bool __real_wlr_scene_output_commit(struct wlr_scene_output *output,
 bool __wrap_wlr_scene_output_commit(struct wlr_scene_output *output,
     const struct wlr_scene_output_state_options *options)
 {
-    const gchar *flag = g_getenv("OWBOX_TEST_FAIL_FRAME");
+    const gchar *flag = g_getenv("OWLBOX_TEST_FAIL_FRAME");
     static guint failures;
 
     /* Bound the failure even if the compositor spins in its idle loop. */

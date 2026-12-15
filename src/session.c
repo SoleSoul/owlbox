@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   session.c for owbox
-   Copyright (c) 2026        owbox contributors
+   session.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
 #include <string.h>
 #include <unistd.h>
 
-/* owbox is the session (on the hardware), and started its systemd target */
+/* owlbox is the session (on the hardware), and started its systemd target */
 static gboolean in_session = FALSE;
 
 static void spawn(gchar **argv)
@@ -40,11 +40,11 @@ static void spawn(gchar **argv)
     }
 }
 
-/*! The programs owbox runs write their messages where owbox does, which is
-  the console when owbox-session was run on one.  Send them, and owbox's own
-  (they are in owbox.log too), to the journal, as a display manager does,
+/*! The programs owlbox runs write their messages where owlbox does, which is
+  the console when owlbox-session was run on one.  Send them, and owlbox's own
+  (they are in owlbox.log too), to the journal, as a display manager does,
   so the console doesn't fill with them, nor with the clients' complaints
-  when owbox exits. */
+  when owlbox exits. */
 static void own_session(gpointer data)
 {
     /* outlive the console's hangup, to log the clients' last messages */
@@ -53,7 +53,7 @@ static void own_session(gpointer data)
 
 static void output_to_journal(void)
 {
-    gchar *argv[] = { NULL, "--identifier=owbox", NULL };
+    gchar *argv[] = { NULL, "--identifier=owlbox", NULL };
     GError *e = NULL;
     gint in;
 
@@ -82,9 +82,9 @@ void session_environment(void)
     gchar *exe;
 
     if (!g_getenv("XDG_CURRENT_DESKTOP"))
-        g_setenv("XDG_CURRENT_DESKTOP", "owbox", TRUE);
+        g_setenv("XDG_CURRENT_DESKTOP", "owlbox", TRUE);
     if (!g_getenv("XDG_SESSION_DESKTOP"))
-        g_setenv("XDG_SESSION_DESKTOP", "owbox", TRUE);
+        g_setenv("XDG_SESSION_DESKTOP", "owlbox", TRUE);
     g_setenv("XDG_SESSION_TYPE", "wayland", TRUE);
     /* Java's toolkit needs this with window managers that don't reparent,
        which Xwayland's window manager doesn't */
@@ -96,7 +96,7 @@ void session_environment(void)
     g_setenv("QT_QPA_PLATFORMTHEME", "gtk3", FALSE);
 
     /* let D-Bus activated services (portals, notification daemons) and
-       systemd user services find the session.  Not for an owbox running
+       systemd user services find the session.  Not for an owlbox running
        nested or headless, the services belong to the real session. */
     if (!server_is_session())
         return;
@@ -106,7 +106,7 @@ void session_environment(void)
         gchar *script = g_strdup_printf(
             "%s --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP "
             "XDG_SESSION_TYPE XDG_SESSION_DESKTOP XCURSOR_THEME XCURSOR_SIZE "
-            "OWBOX_SOCK SSH_AUTH_SOCK QT_QPA_PLATFORMTHEME; "
+            "OWLBOX_SOCK SSH_AUTH_SOCK QT_QPA_PLATFORMTHEME; "
             /* portals left running by an earlier session (the systemd user
                instance outlives it) serve that session's desktop, restart
                them for this one */
@@ -115,9 +115,9 @@ void session_environment(void)
             ">/dev/null 2>&1; "
             /* graphical-session.target, for the services that come and go
                with the session.  Ones that failed before (when an earlier
-               owbox crashed) start again. */
+               owlbox crashed) start again. */
             "systemctl --user reset-failed >/dev/null 2>&1; "
-            "systemctl --user start owbox-session.target >/dev/null 2>&1",
+            "systemctl --user start owlbox-session.target >/dev/null 2>&1",
             exe);
         gchar *argv[] = { "/bin/sh", "-c", script, NULL };
         spawn(argv);
@@ -273,13 +273,13 @@ void session_autostart(void)
         if (strcmp(it->data, obt_paths_config_home(paths)))
             dirs = g_slist_prepend(dirs, it->data);
     for (it = dirs; it; it = g_slist_next(it)) {
-        gchar *path = g_build_filename(it->data, "owbox", "autostart", NULL);
+        gchar *path = g_build_filename(it->data, "owlbox", "autostart", NULL);
         run_autostart_script(path);
         g_free(path);
     }
     g_slist_free(dirs);
 
-    user = g_build_filename(obt_paths_config_home(paths), "owbox",
+    user = g_build_filename(obt_paths_config_home(paths), "owlbox",
                             "autostart", NULL);
     run_autostart_script(user);
     g_free(user);
@@ -297,9 +297,9 @@ void session_stop_services(void)
        a session that is gone until it gives up on it. */
     if (in_session) {
         gchar *argv[] = { "/bin/sh", "-c",
-            "timeout 5 systemctl --user stop owbox-session.target; "
+            "timeout 5 systemctl --user stop owlbox-session.target; "
             "systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY "
-            "OWBOX_SOCK", NULL };
+            "OWLBOX_SOCK", NULL };
         g_spawn_sync(NULL, argv, NULL,
                      G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
                      NULL, NULL, NULL, NULL, NULL, NULL);

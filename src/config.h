@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   config.h for owbox (ported from the Openbox window manager)
+   config.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -222,7 +222,7 @@ extern GSList *config_menu_files;
 /*! Per app settings */
 extern GSList *config_per_app_settings;
 
-/* owbox extensions, the <owbox> section of rc.xml, which Openbox ignores */
+/* owlbox extensions, the <owlbox> section of rc.xml, which Openbox ignores */
 
 /*! Settings for libinput devices */
 typedef struct _ObLibinputConfig {
@@ -260,7 +260,7 @@ typedef struct _ObOutputConfig {
 typedef enum {
     /*! Decorate windows unless they insist on drawing their own */
     OB_DECORATION_POLICY_AUTO,
-    /*! Ask all windows to let owbox decorate them */
+    /*! Ask all windows to let owlbox decorate them */
     OB_DECORATION_POLICY_SERVER,
     /*! Let windows decorate themselves */
     OB_DECORATION_POLICY_CLIENT
@@ -269,7 +269,7 @@ typedef enum {
 typedef enum {
     /*! Start Xwayland when the first X client connects */
     OB_XWAYLAND_LAZY,
-    /*! Start Xwayland with owbox */
+    /*! Start Xwayland with owlbox */
     OB_XWAYLAND_ON,
     /*! No X clients */
     OB_XWAYLAND_OFF
@@ -308,7 +308,7 @@ gchar* config_desktop_setting(const gchar *key);
 
 /*! How to run X applications, read only at startup */
 extern ObXwaylandMode config_xwayland;
-/*! How much larger than the theme's sizes owbox draws its frames, menus
+/*! How much larger than the theme's sizes owlbox draws its frames, menus
   and popups, and its fonts */
 extern gdouble config_scale;
 /*! Minutes without input before the monitors turn off, 0 for never */

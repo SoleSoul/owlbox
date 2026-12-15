@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   keyboard.c for owbox (ported from the Openbox window manager)
+   keyboard.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -48,14 +48,14 @@ static guint chain_timer = 0;
 static void grab_keys(gboolean grab)
 {
     /* the compositor sees all keys, there is nothing to grab.  while in a
-       key chain all keys go to owbox though, see keyboard_in_chain() */
+       key chain all keys go to owlbox though, see keyboard_in_chain() */
 }
 
-/* owbox: the tap binding whose key is down, and the key */
+/* owlbox: the tap binding whose key is down, and the key */
 static KeyBindingTree *tap_binding = NULL;
 static guint tap_keycode = 0;
 
-/* owbox: the modifier a modifier key sets, for taps of two modifiers */
+/* owlbox: the modifier a modifier key sets, for taps of two modifiers */
 static guint keysym_modmask(guint sym)
 {
     switch (sym) {
@@ -75,7 +75,7 @@ static guint keysym_modmask(guint sym)
     return 0;
 }
 
-/* owbox: a tap of modifiers is the same in any order: C-Super_L also
+/* owlbox: a tap of modifiers is the same in any order: C-Super_L also
    taps when Super is pressed first and then Ctrl */
 static KeyBindingTree* tap_other_order(const ObEvent *e, guint mods)
 {
@@ -252,7 +252,7 @@ gboolean keyboard_event(ObClient *client, const ObEvent *e)
 
     if (e->type == OB_EVENT_KEY_RELEASE) {
         repeat_key = 0;
-        /* owbox: the key of a tap binding, released alone */
+        /* owlbox: the key of a tap binding, released alone */
         if (tap_binding && e->keycode == tap_keycode) {
             p = tap_binding;
             tap_binding = NULL;
@@ -273,7 +273,7 @@ gboolean keyboard_event(ObClient *client, const ObEvent *e)
     else
         repeat_key = e->keycode;
 
-    /* owbox: another key pressed, it's not a tap */
+    /* owlbox: another key pressed, it's not a tap */
     if (!repeating)
         tap_binding = NULL;
 
@@ -303,7 +303,7 @@ gboolean keyboard_event(ObClient *client, const ObEvent *e)
                 menu_frame_hide_all();
 
             if (p->tap && p->first_child == NULL) {
-                /* owbox: run on the release, and let the key do what it
+                /* owlbox: run on the release, and let the key do what it
                    does (a modifier) until then */
                 tap_binding = p;
                 tap_keycode = e->keycode;
@@ -345,7 +345,7 @@ gboolean keyboard_event(ObClient *client, const ObEvent *e)
         tap_keycode = e->keycode;
     }
 
-    /* in a key chain all keys are grabbed by owbox */
+    /* in a key chain all keys are grabbed by owlbox */
     if (curpos && !used)
         used = TRUE;
     return used;

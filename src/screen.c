@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   screen.c for owbox (ported from the Openbox window manager)
+   screen.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -822,7 +822,7 @@ void screen_update_layout(void)
     screen_desktop_layout.rows = 1;
     screen_desktop_layout.columns = screen_num_desktops;
 
-    /* X pagers set _NET_DESKTOP_LAYOUT, in owbox it comes from rc.xml */
+    /* X pagers set _NET_DESKTOP_LAYOUT, in owlbox it comes from rc.xml */
     if (config_desktops_rows > 0) {
         l.orientation = config_desktops_orientation;
         l.start_corner = config_desktops_start_corner;
@@ -1477,7 +1477,7 @@ guint screen_monitor_active(void)
         return screen_monitor_pointer();
 }
 
-/* owbox: which of the pointer and the focus moved last */
+/* owlbox: which of the pointer and the focus moved last */
 static gboolean pointer_moved_last = TRUE;
 
 guint screen_monitor_current(void)

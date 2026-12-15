@@ -1,5 +1,5 @@
-# Environment variables for owbox sessions, read by owbox-session.  Copy
-# this to ~/.config/owbox/environment to set your own.
+# Environment variables for owlbox sessions, read by owlbox-session.  Copy
+# this to ~/.config/owlbox/environment to set your own.
 #
 # Run applications natively on Wayland where they can.
 #export MOZ_ENABLE_WAYLAND=1
@@ -7,9 +7,9 @@
 #export SDL_VIDEODRIVER="wayland,x11"
 #export ELECTRON_OZONE_PLATFORM_HINT=auto
 #
-# The keyboard layout can also be set in rc.xml's <owbox><keyboard>.
+# The keyboard layout can also be set in rc.xml's <owlbox><keyboard>.
 #export XKB_DEFAULT_LAYOUT=us
 #
-# The terminal emulator the menu and applications run (owbox-terminal),
-# instead of the one chosen in owbox Settings' Default Applications page.
+# The terminal emulator the menu and applications run (owlbox-terminal),
+# instead of the one chosen in owlbox Settings' Default Applications page.
 #export TERMINAL=alacritty

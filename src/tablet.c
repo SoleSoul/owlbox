@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   tablet.c for owbox
-   Copyright (c) 2026        owbox contributors
+   tablet.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -205,7 +205,7 @@ static void handle_tool_tip(struct wl_listener *l, void *data)
                      ev->state == WLR_TABLET_TOOL_TIP_DOWN);
 }
 
-/* the stylus buttons are middle and right for owbox and clients without
+/* the stylus buttons are middle and right for owlbox and clients without
    the tablet protocol, as in X */
 static void handle_tool_button(struct wl_listener *l, void *data)
 {

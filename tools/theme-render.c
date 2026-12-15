@@ -1,7 +1,7 @@
-/* owbox-theme-render: render pieces of an Openbox theme to a PNG, used to
+/* owlbox-theme-render: render pieces of an Openbox theme to a PNG, used to
    verify the obrender port without a running compositor.
 
-   usage: owbox-theme-render THEME OUT.png [WIDTH] */
+   usage: owlbox-theme-render THEME OUT.png [WIDTH] */
 
 #include "render.h"
 #include "theme.h"

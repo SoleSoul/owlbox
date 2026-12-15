@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   layers.c for owbox
-   Copyright (c) 2026        owbox contributors
+   layers.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -59,7 +59,7 @@ static void arrange_layer(ObOutput *o, enum zwlr_layer_shell_v1_layer layer,
         if ((ls->current.exclusive_zone > 0) != exclusive_only) continue;
 
         if (config_panels_autohide && layers_is_panel(s)) {
-            /* owbox: hidden panels don't take space, they show over the
+            /* owlbox: hidden panels don't take space, they show over the
                windows */
             struct wlr_box scratch = *usable;
             wlr_scene_layer_surface_v1_configure(s->scene, full, &scratch);
@@ -95,7 +95,7 @@ static void arrange_output(ObOutput *o)
              MAX(1, usable.height));
 }
 
-/* ---- panels (owbox) ---- */
+/* ---- panels (owlbox) ---- */
 
 gboolean layers_is_panel(ObLayerSurface *s)
 {

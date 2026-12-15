@@ -29,9 +29,9 @@ jobs:
           meson setup build
           ninja -C build
 
-      # the Python code's names (owbox Settings' callbacks have no tests)
+      # the Python code's names (owlbox Settings' callbacks have no tests)
       - name: Python check
-        run: pyflakes settings/owbox_settings settings/owbox-settings tests tools
+        run: pyflakes settings/owlbox_settings settings/owlbox-settings tests tools
 
       - name: Smoke test
         run: |
@@ -57,4 +57,4 @@ jobs:
           ninja -C build-asan
           export XDG_RUNTIME_DIR=$(mktemp -d)
           chmod 700 "$XDG_RUNTIME_DIR"
-          OWBOX_BUILD=build-asan dbus-run-session -- tests/smoke.py --keep
+          OWLBOX_BUILD=build-asan dbus-run-session -- tests/smoke.py --keep

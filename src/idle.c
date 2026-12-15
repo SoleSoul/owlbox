@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   idle.c for owbox
-   Copyright (c) 2026        owbox contributors
+   idle.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -279,7 +279,7 @@ static void on_session_signal(GDBusConnection *bus, const gchar *sender,
         idle_lock();
     } else {
         /* asked for, so say why nothing happens */
-        gchar *argv[] = { "notify-send", "-a", "owbox",
+        gchar *argv[] = { "notify-send", "-a", "owlbox",
                           "-i", "system-lock-screen",
                           "No screen locker",
                           "Install swaylock to lock the screen.", NULL };
@@ -316,7 +316,7 @@ static void take_sleep_inhibitor(void)
     if (!system_bus || !config_idle_lock || sleep_fd >= 0) return;
     g_dbus_connection_call_with_unix_fd_list(
         system_bus, LOGIND, LOGIND_PATH, LOGIND_MANAGER, "Inhibit",
-        g_variant_new("(ssss)", "sleep", "owbox",
+        g_variant_new("(ssss)", "sleep", "owlbox",
                       "Locking the screen before suspending", "delay"),
         G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL, cancel,
         got_sleep_inhibitor, NULL);
@@ -336,7 +336,7 @@ static void got_session(GObject *src, GAsyncResult *res, gpointer data)
     }
     g_variant_get(r, "(o)", &session_path);
     g_variant_unref(r);
-    /* not what an owbox that crashed left */
+    /* not what an owlbox that crashed left */
     set_idle_hint(screens_off);
     set_locked_hint(lock_presented);
     session_signal = g_dbus_connection_signal_subscribe(
@@ -379,7 +379,7 @@ static void logind_startup(void)
     sleep_signal = g_dbus_connection_signal_subscribe(
         system_bus, LOGIND, LOGIND_MANAGER, "PrepareForSleep", LOGIND_PATH,
         NULL, G_DBUS_SIGNAL_FLAGS_NONE, on_prepare_for_sleep, NULL, NULL);
-    /* the session owbox runs in */
+    /* the session owlbox runs in */
     g_dbus_connection_call(system_bus, LOGIND, LOGIND_PATH, LOGIND_MANAGER,
                            "GetSession", g_variant_new("(s)", "auto"),
                            G_VARIANT_TYPE("(o)"), G_DBUS_CALL_FLAGS_NONE, -1,
@@ -593,13 +593,13 @@ static void screensaver_shutdown(void)
 
 void idle_startup(void)
 {
-    /* the monitors of a nested owbox are windows of another session */
+    /* the monitors of a nested owlbox are windows of another session */
     enabled = !server_is_nested();
     last_activity = g_get_monotonic_time();
     restart_timer();
     /* locking, suspending and keeping awake are the session's, not a
        test's, unless the test has its own buses and asks */
-    if (server_is_session() || g_getenv("OWBOX_TEST_BUSES")) {
+    if (server_is_session() || g_getenv("OWLBOX_TEST_BUSES")) {
         logind_startup();
         screensaver_startup();
     }

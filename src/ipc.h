@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   ipc.h for owbox
-   Copyright (c) 2026        owbox contributors
+   ipc.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,12 +24,12 @@
 void ipc_startup(void);
 void ipc_shutdown(void);
 
-/*! The socket of the owbox running on $WAYLAND_DISPLAY */
+/*! The socket of the owlbox running on $WAYLAND_DISPLAY */
 gchar* ipc_socket_path(void);
-/*! Send a command to the running owbox and print its reply, returns TRUE if
+/*! Send a command to the running owlbox and print its reply, returns TRUE if
   it succeeded */
 gboolean ipc_send_command(const gchar *command);
-/*! Ask the running owbox what to share, for xdg-desktop-portal-wlr's
+/*! Ask the running owlbox what to share, for xdg-desktop-portal-wlr's
   chooser, and print the choice */
 gboolean ipc_choose_share(void);
 

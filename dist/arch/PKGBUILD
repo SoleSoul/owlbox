@@ -1,11 +1,11 @@
-# Builds owbox from this git checkout (the committed HEAD):
+# Builds owlbox from this git checkout (the committed HEAD):
 #   cd dist/arch && makepkg -si
-pkgname=owbox-git
+pkgname=owlbox-git
 pkgver=0.7.0.r4.ed4f4b2
 pkgrel=1
 pkgdesc="Stacking Wayland compositor based on Openbox, compatible with its config and themes (not Openbox itself)"
 arch=('x86_64' 'aarch64')
-url="https://github.com/SoleSoul/owbox"
+url="https://github.com/SoleSoul/owlbox"
 license=('GPL-2.0-or-later')
 depends=('wlroots0.20' 'libinput' 'libxkbcommon' 'pixman' 'glib2' 'libxml2'
          'pango' 'cairo' 'librsvg' 'libsfdo' 'xcb-util-wm' 'wayland')
@@ -16,14 +16,14 @@ optdepends=('xorg-xwayland: X applications'
             'xdg-desktop-portal-gtk: file choosers and other portals'
             'foot: a terminal emulator (or any other, set TERMINAL)'
             'swaybg: a wallpaper'
-            'waybar: the panels (see /usr/share/owbox/examples)'
+            'waybar: the panels (see /usr/share/owlbox/examples)'
             'fuzzel: the launcher tapping Super shows'
-            'python-gobject: owbox Settings'
-            'gtk4: owbox Settings'
+            'python-gobject: owlbox Settings'
+            'gtk4: owlbox Settings'
             'grim: screenshots (Print Screen)'
             'slurp: screenshots of an area'
             'wl-clipboard: screenshots copied to the clipboard'
-            "libpulse: the volume keys and owbox Settings' Sound page (pactl)"
+            "libpulse: the volume keys and owlbox Settings' Sound page (pactl)"
             'playerctl: the media keys'
             "brightnessctl: the brightness keys (a laptop's screen)"
             'ddcutil: the brightness of external monitors'
@@ -31,24 +31,24 @@ optdepends=('xorg-xwayland: X applications'
             'swaylock: locking the screen'
             'libnotify: the volume, brightness and screenshot notifications'
             'openbox: more themes')
-provides=('owbox')
-conflicts=('owbox')
-backup=('etc/xdg/owbox/rc.xml' 'etc/xdg/owbox/menu.xml'
-        'etc/xdg/owbox/autostart' 'etc/xdg/owbox/environment')
-source=("owbox::git+file://${startdir}/../..")
+provides=('owlbox')
+conflicts=('owlbox')
+backup=('etc/xdg/owlbox/rc.xml' 'etc/xdg/owlbox/menu.xml'
+        'etc/xdg/owlbox/autostart' 'etc/xdg/owlbox/environment')
+source=("owlbox::git+file://${startdir}/../..")
 sha256sums=('SKIP')
 
 pkgver() {
-    cd owbox
+    cd owlbox
     git describe --long --tags | sed 's/^v//; s/-/.r/; s/-g/./'
 }
 
 build() {
-    arch-meson owbox build
+    arch-meson owlbox build
     meson compile -C build
 }
 
 package() {
     meson install -C build --destdir "$pkgdir"
-    install -Dm644 owbox/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 owlbox/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

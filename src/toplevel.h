@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   toplevel.h for owbox
-   Copyright (c) 2026        owbox contributors
+   toplevel.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -55,7 +55,7 @@ gboolean toplevel_activation_desktop(struct _ObClient *c, guint *desktop);
 /*! The client's icon (from the xdg-toplevel-icon protocol or its desktop
   file), or NULL */
 RrImage* toplevel_find_icon(struct _ObClient *c);
-/*! Make an xdg-activation token for a program owbox launches, which lets
+/*! Make an xdg-activation token for a program owlbox launches, which lets
   its window take the focus.  Returns NULL if that isn't possible. */
 const gchar* toplevel_launch_token(const gchar *app_id);
 /*! Is the client a modal dialog (xdg-dialog protocol) */

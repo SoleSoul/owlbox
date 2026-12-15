@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   ipc.c for owbox
-   Copyright (c) 2026        owbox contributors
+   ipc.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
    See the COPYING file for a copy of the GNU General Public License.
 */
 
-/* A Unix socket for controlling owbox, which replaces the X root window
+/* A Unix socket for controlling owlbox, which replaces the X root window
    messages that "openbox --reconfigure" sends, and the X tools (wmctrl,
    xdotool) people script Openbox with.
 
@@ -67,7 +67,7 @@ gchar* ipc_socket_path(void)
     const gchar *runtime = g_getenv("XDG_RUNTIME_DIR");
     const gchar *display = g_getenv("WAYLAND_DISPLAY");
     if (!runtime || !display) return NULL;
-    return g_strdup_printf("%s/owbox-%s.sock", runtime, display);
+    return g_strdup_printf("%s/owlbox-%s.sock", runtime, display);
 }
 
 static void json_string(GString *out, const gchar *s)
@@ -348,7 +348,7 @@ void ipc_startup(void)
     } else {
         g_signal_connect(service, "incoming", G_CALLBACK(incoming), NULL);
         g_socket_service_start(service);
-        g_setenv("OWBOX_SOCK", socket_path, TRUE);
+        g_setenv("OWLBOX_SOCK", socket_path, TRUE);
     }
     g_object_unref(addr);
 }
@@ -371,7 +371,7 @@ void ipc_shutdown(void)
 /*! Sends a command, and prints the reply or adds its lines to @reply */
 static gboolean send_command(const gchar *command, GPtrArray *reply)
 {
-    const gchar *path_env = g_getenv("OWBOX_SOCK");
+    const gchar *path_env = g_getenv("OWLBOX_SOCK");
     gchar *path = path_env ? g_strdup(path_env) : ipc_socket_path();
     GSocketClient *client;
     GSocketConnection *conn;
@@ -380,7 +380,7 @@ static gboolean send_command(const gchar *command, GPtrArray *reply)
     gboolean ok = FALSE;
 
     if (!path) {
-        g_printerr("owbox is not running (WAYLAND_DISPLAY is not set)\n");
+        g_printerr("owlbox is not running (WAYLAND_DISPLAY is not set)\n");
         return FALSE;
     }
     client = g_socket_client_new();
@@ -388,7 +388,7 @@ static gboolean send_command(const gchar *command, GPtrArray *reply)
     conn = g_socket_client_connect(client, G_SOCKET_CONNECTABLE(addr),
                                    NULL, &e);
     if (!conn) {
-        g_printerr("Unable to connect to owbox at %s: %s\n", path,
+        g_printerr("Unable to connect to owlbox at %s: %s\n", path,
                    e->message);
         g_error_free(e);
     } else {

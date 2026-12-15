@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   place.c for owbox (ported from the Openbox window manager)
+   place.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -44,7 +44,7 @@ static Rect *choose_pointer_monitor(ObClient *c)
    3. primary monitor if placement=PRIMARY
       active monitor if placement=ACTIVE
       pointer monitor if placement=MOUSE
-      the monitor the user is on if placement=CURRENT (owbox)
+      the monitor the user is on if placement=CURRENT (owlbox)
    4. primary monitor
    5. other monitors where the window has group members on the same desktop
    6. other monitors where the window has group members on other desktops
@@ -218,7 +218,7 @@ static Rect* choose_monitor(ObClient *c, gboolean client_to_be_foregrounded,
             choice[i].flags |= HEAD_PERAPP;
     }
 
-    /* owbox: the monitor the user is on */
+    /* owlbox: the monitor the user is on */
     i = screen_monitor_current();
     if (i < screen_num_monitors) {
         if (config_place_monitor == OB_PLACE_MONITOR_CURRENT)

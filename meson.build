@@ -1,5 +1,5 @@
 project(
-	'owbox',
+	'owlbox',
 	'c',
 	version: '0.9.0',
 	license: 'GPL-2.0-or-later',
@@ -33,13 +33,13 @@ add_project_arguments(
 prefix = get_option('prefix')
 datadir = prefix / get_option('datadir')
 sysconfdir = prefix / get_option('sysconfdir')
-owbox_datadir = datadir / 'owbox'
+owlbox_datadir = datadir / 'owlbox'
 
 add_project_arguments(
-	'-DOWBOX_VERSION="@0@"'.format(meson.project_version()),
-	'-DOWBOX_DATADIR="@0@"'.format(owbox_datadir),
-	'-DOWBOX_THEMEDIR="@0@"'.format(owbox_datadir / 'themes'),
-	'-DOWBOX_SYSCONFDIR="@0@"'.format(sysconfdir / 'xdg'),
+	'-DOWLBOX_VERSION="@0@"'.format(meson.project_version()),
+	'-DOWLBOX_DATADIR="@0@"'.format(owlbox_datadir),
+	'-DOWLBOX_THEMEDIR="@0@"'.format(owlbox_datadir / 'themes'),
+	'-DOWLBOX_SYSCONFDIR="@0@"'.format(sysconfdir / 'xdg'),
 	'-DCONFIGDIR="@0@"'.format(sysconfdir / 'xdg'),
 	'-DDATADIR="@0@"'.format(datadir),
 	'-DDEFAULT_THEME="Clearlooks"',
@@ -133,7 +133,7 @@ foreach xml : protocols
 	)
 endforeach
 
-owbox_sources = files(
+owlbox_sources = files(
 	'src/actions.c',
 	'src/app_menu.c',
 	'src/share_menu.c',
@@ -231,34 +231,34 @@ owbox_sources = files(
 	'src/xwayland.c',
 )
 
-owbox_deps = [
+owlbox_deps = [
     obrender, obt, wayland_server, wlroots, xkbcommon, libinput, pixman,
     libdrm, gio, gio_unix, libxml2, math, sfdo_basedir, sfdo_desktop,
     sfdo_icon, librsvg, xcb, xcb_ewmh, xcb_icccm,
 ]
 
-owbox = executable(
-	'owbox',
-	owbox_sources + protocols_src,
-	dependencies: owbox_deps,
+owlbox = executable(
+	'owlbox',
+	owlbox_sources + protocols_src,
+	dependencies: owlbox_deps,
 	include_directories: [root_inc, include_directories('src/render')],
-	c_args: ['-DG_LOG_DOMAIN="owbox"'],
+	c_args: ['-DG_LOG_DOMAIN="owlbox"'],
 	install: true,
 )
 
 executable(
-	'owbox-theme-render',
+	'owlbox-theme-render',
 	files('tools/theme-render.c'),
 	dependencies: [obrender],
-	# owbox-settings shows theme previews with it
+	# owlbox-settings shows theme previews with it
 	install: true,
 )
 
 # Use the same compositor objects, with simulated commit failures only
 # in this test binary.
-executable('owbox-test-render', 'tests/fail-frame.c',
-    objects: owbox.extract_all_objects(recursive: false),
-    dependencies: owbox_deps,
+executable('owlbox-test-render', 'tests/fail-frame.c',
+    objects: owlbox.extract_all_objects(recursive: false),
+    dependencies: owlbox_deps,
     link_args: ['-Wl,--wrap=wlr_scene_output_commit'],
     install: false)
 
@@ -271,7 +271,7 @@ lock_header = custom_target('lock_client_h', input: lock_xml,
 lock_code = custom_target('lock_client_c', input: lock_xml,
     output: 'ext-session-lock-v1-protocol.c',
     command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
-executable('owbox-test-lock', 'tests/lock.c', lock_header, lock_code,
+executable('owlbox-test-lock', 'tests/lock.c', lock_header, lock_code,
     dependencies: wayland_client, install: false)
 
 xdg_xml = wl_protocol_dir / 'stable/xdg-shell/xdg-shell.xml'
@@ -281,7 +281,7 @@ xdg_header = custom_target('xdg_client_h', input: xdg_xml,
 xdg_code = custom_target('xdg_client_c', input: xdg_xml,
     output: 'xdg-shell-client-protocol.c',
     command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
-executable('owbox-test-animate', 'tests/animate.c', xdg_header, xdg_code,
+executable('owlbox-test-animate', 'tests/animate.c', xdg_header, xdg_code,
     dependencies: wayland_client, install: false)
 
 input_protocols = []
@@ -301,8 +301,8 @@ foreach xml : ['protocols/virtual-keyboard-unstable-v1.xml',
 	)
 endforeach
 executable(
-	'owbox-input',
-	files('tools/owbox-input.c') + input_protocols,
+	'owlbox-input',
+	files('tools/owlbox-input.c') + input_protocols,
 	dependencies: [wayland_client, xkbcommon],
 	install: false,
 )
@@ -310,7 +310,7 @@ executable(
 # a PipeWire consumer for tools/screencast-test.py
 pipewire = dependency('libpipewire-0.3', required: false)
 if pipewire.found()
-	executable('owbox-pwcount', 'tools/pwcount.c',
+	executable('owlbox-pwcount', 'tools/pwcount.c',
 		dependencies: [pipewire], install: false)
 endif
 
@@ -324,27 +324,27 @@ data_conf.set('sysconfdir', sysconfdir)
 # the default configuration, in the same place as Openbox's
 install_data(
 	'data/rc.xml', 'data/menu.xml', 'data/environment', 'data/autostart',
-	install_dir: sysconfdir / 'xdg' / 'owbox',
+	install_dir: sysconfdir / 'xdg' / 'owlbox',
 )
-install_data('data/owbox-terminal', 'data/owbox-screenshot',
-	'data/owbox-volume', 'data/owbox-brightness', 'data/owbox-launcher',
+install_data('data/owlbox-terminal', 'data/owlbox-screenshot',
+	'data/owlbox-volume', 'data/owlbox-brightness', 'data/owlbox-launcher',
 	install_dir: bindir,
 	install_mode: 'rwxr-xr-x')
 configure_file(
-	input: 'data/owbox-session',
-	output: 'owbox-session',
+	input: 'data/owlbox-session',
+	output: 'owlbox-session',
 	configuration: data_conf,
 	install_dir: bindir,
 	install_mode: 'rwxr-xr-x',
 )
 # a session for display managers
 configure_file(
-	input: 'data/owbox.desktop',
-	output: 'owbox.desktop',
+	input: 'data/owlbox.desktop',
+	output: 'owlbox.desktop',
 	configuration: data_conf,
 	install_dir: datadir / 'wayland-sessions',
 )
-install_data('data/owbox-portals.conf',
+install_data('data/owlbox-portals.conf',
 	install_dir: datadir / 'xdg-desktop-portal')
 # the session's systemd target (graphical-session.target)
 systemd = dependency('systemd', required: false)
@@ -352,31 +352,31 @@ systemd_user_unit_dir = systemd.found() ? \
 	systemd.get_variable('systemd_user_unit_dir',
 		pkgconfig_define: ['prefix', get_option('prefix')]) : \
 	get_option('prefix') / 'lib' / 'systemd' / 'user'
-install_data('data/owbox-session.target', install_dir: systemd_user_unit_dir)
-# owbox's menu for choosing what to share (xdg-desktop-portal-wlr reads its
+install_data('data/owlbox-session.target', install_dir: systemd_user_unit_dir)
+# owlbox's menu for choosing what to share (xdg-desktop-portal-wlr reads its
 # settings for each desktop from here)
-install_data('data/xdg-desktop-portal-wlr/owbox',
+install_data('data/xdg-desktop-portal-wlr/owlbox',
 	install_dir: sysconfdir / 'xdg' / 'xdg-desktop-portal-wlr')
 # example configurations of companion programs (waybar, fuzzel)
-install_subdir('data/examples', install_dir: owbox_datadir,
+install_subdir('data/examples', install_dir: owlbox_datadir,
 	strip_directory: false)
 # Openbox's themes, for when Openbox isn't installed
-install_subdir('data/themes', install_dir: owbox_datadir,
+install_subdir('data/themes', install_dir: owlbox_datadir,
 	strip_directory: false)
-install_man('docs/owbox.1')
+install_man('docs/owlbox.1')
 
-# owbox Settings (Python and GTK 4)
-settings_dir = owbox_datadir / 'settings'
-install_subdir('settings/owbox_settings', install_dir: settings_dir,
+# owlbox Settings (Python and GTK 4)
+settings_dir = owlbox_datadir / 'settings'
+install_subdir('settings/owlbox_settings', install_dir: settings_dir,
 	exclude_directories: ['__pycache__'])
 settings_conf = configuration_data()
 settings_conf.set('settingsdir', settings_dir)
 configure_file(
-	input: 'settings/owbox-settings',
-	output: 'owbox-settings',
+	input: 'settings/owlbox-settings',
+	output: 'owlbox-settings',
 	configuration: settings_conf,
 	install_dir: bindir,
 	install_mode: 'rwxr-xr-x',
 )
-install_data('data/owbox-settings.desktop',
+install_data('data/owlbox-settings.desktop',
 	install_dir: datadir / 'applications')

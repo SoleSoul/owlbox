@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   client.h for owbox (ported from the Openbox window manager)
+   client.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -335,12 +335,12 @@ struct _ObClient
     gboolean max_vert;
     /*! The window is maximized to fill the screen horizontally */
     gboolean max_horz;
-    /*! owbox: the edges of the screen that the window is snapped (tiled)
+    /*! owlbox: the edges of the screen that the window is snapped (tiled)
       to, a bitmask of wlr_edges */
     guint snap_edges;
-    /*! owbox: the window's area from before it was snapped */
+    /*! owlbox: the window's area from before it was snapped */
     Rect pre_snap_area;
-    /*! owbox: the edges it was snapped to when it was maximized, which
+    /*! owlbox: the edges it was snapped to when it was maximized, which
       unmaximizing snaps it to again */
     guint pre_max_snap_edges;
     /*! The window should not be displayed by pagers */
@@ -719,7 +719,7 @@ void client_setup_decor_and_functions(ObClient *self, gboolean reconfig);
 /*! Sets the window's type and transient flag */
 void client_get_type_and_transientness(ObClient *self);
 
-/* owbox: things the shell implementations and the frame call */
+/* owlbox: things the shell implementations and the frame call */
 
 /*! The client committed a new buffer of the given size.  This finishes a
   pending resize or follows the client resizing itself. */

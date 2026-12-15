@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   idle.h for owbox
-   Copyright (c) 2026        owbox contributors
+   idle.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 #include <glib.h>
 
 /* Turning the monitors off when idle, and locking the screen then, before
-   suspending and when logind asks (<owbox><idle>).  What swayidle does,
+   suspending and when logind asks (<owlbox><idle>).  What swayidle does,
    without having to set it up. */
 
 void idle_startup(void);

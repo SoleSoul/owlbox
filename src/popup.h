@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   popup.h for owbox (ported from the Openbox window manager)
+   popup.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
 
    This program is free software; you can redistribute it and/or modify
@@ -28,7 +28,7 @@
 
 struct _ObClientIcon;
 
-/* owbox: at owbox's scale */
+/* owlbox: at owlbox's scale */
 #define POPUP_WIDTH ob_scaled(320)
 #define POPUP_HEIGHT ob_scaled(48)
 

@@ -1,41 +1,41 @@
-# owbox configuration reference
+# owlbox configuration reference
 
-Most of this can be set in **owbox Settings** (`owbox-settings`); this is
+Most of this can be set in **owlbox Settings** (`owlbox-settings`); this is
 the reference for the file it edits.
 
-owbox reads Openbox's `rc.xml` and `menu.xml`; everything in Openbox's
+owlbox reads Openbox's `rc.xml` and `menu.xml`; everything in Openbox's
 documentation (<http://openbox.org/wiki/Help:Configuration>) applies. This
-file describes only what owbox adds.
+file describes only what owlbox adds.
 
 ## Where the files are
 
 Each file is looked for in these directories, and the first one found is
 used:
 
-1. `~/.config/owbox/`
+1. `~/.config/owlbox/`
 2. `~/.config/openbox/`
-3. `owbox/`, then `openbox/`, under each of `$XDG_CONFIG_DIRS` (by default
+3. `owlbox/`, then `openbox/`, under each of `$XDG_CONFIG_DIRS` (by default
    `/etc/xdg`)
 
-So an existing Openbox setup keeps working, and a `~/.config/owbox/` copy
+So an existing Openbox setup keeps working, and a `~/.config/owlbox/` copy
 can diverge from it. The files are:
 
 - `rc.xml`, the configuration. It is reloaded when it changes, unless
   `<reloadOnChange>` is off.
 - `menu.xml`, the menus, as in Openbox.
-- `autostart`, a shell script run at startup. Only the owbox directories
+- `autostart`, a shell script run at startup. Only the owlbox directories
   are used for it, since Openbox autostart scripts usually start X programs.
-- `environment`, shell variable assignments read by `owbox-session`.
+- `environment`, shell variable assignments read by `owlbox-session`.
 
 `--config-file FILE` uses FILE as rc.xml.
 
-## The `<owbox>` section
+## The `<owlbox>` section
 
 All of it is optional. Openbox ignores the section, so an rc.xml with it
 still works in Openbox.
 
 ```xml
-<owbox>
+<owlbox>
   <keyboard>
     <layout>us,il</layout>              <!-- XKB, like setxkbmap -->
     <variant></variant>
@@ -107,18 +107,18 @@ the right of the others. Tools using wlr-output-management (`wlr-randr`,
 The cursor theme defaults to `XCURSOR_THEME`/`XCURSOR_SIZE`, then GNOME's
 `cursor-theme` setting. The icon theme (used for window and menu icons)
 defaults to GNOME's `icon-theme` setting, then GTK 3's settings.ini, then
-Adwaita. owbox exports `XCURSOR_THEME` and `XCURSOR_SIZE` so that
-applications draw the same cursor. Usually these are left out, and owbox
-Settings' Application Style page sets the themes for owbox and the
+Adwaita. owlbox exports `XCURSOR_THEME` and `XCURSOR_SIZE` so that
+applications draw the same cursor. Usually these are left out, and owlbox
+Settings' Application Style page sets the themes for owlbox and the
 applications together.
 
 ```xml
   <decorations>auto</decorations>
 ```
 
-- `auto` (the default): owbox decorates windows unless they insist on
+- `auto` (the default): owlbox decorates windows unless they insist on
   drawing their own decorations, as GTK 4/libadwaita applications do.
-- `server`: owbox asks every window to let it decorate.
+- `server`: owlbox asks every window to let it decorate.
 - `client`: windows decorate themselves.
 
 ```xml
@@ -139,14 +139,14 @@ Openbox themes accept.
 The monitors turn off after `screenOff` minutes without input, unless a
 visible window asks to keep them on (video players and calls do, with the
 idle-inhibit protocol) or an application asks through D-Bus
-(`org.freedesktop.ScreenSaver`, which owbox serves, and the portal's
+(`org.freedesktop.ScreenSaver`, which owlbox serves, and the portal's
 Inhibit), and turn on with the next input. A monitor that is off keeps its
 place and its windows. With `lock` on, the screen is locked
 when the monitors turn off, before suspending, and when logind is asked to
-(`loginctl lock-session`, Lock Screen in the menu). owbox runs the screen
+(`loginctl lock-session`, Lock Screen in the menu). owlbox runs the screen
 locker `lockCommand`, or the first one installed of `swaylock -f`,
 `gtklock -d`, `waylock -fork-on-lock` and `hyprlock`; a command for it
-should only return (or fork) once the screen is locked. owbox tells logind
+should only return (or fork) once the screen is locked. owlbox tells logind
 when the session is idle (the monitors are off) and locked, for logind's
 `IdleAction` and `loginctl`. logind's idle inhibitors (`systemd-inhibit
 --what=idle`) hold off its `IdleAction`, but don't keep the monitors on.
@@ -171,7 +171,7 @@ the panels are hidden the rest of the time, and take no space from the
 windows. Without it they stay where they are, and TogglePanels still raises
 them above the dimmed windows.
 
-`/usr/share/owbox/examples` has a waybar configuration made for this (a
+`/usr/share/owlbox/examples` has a waybar configuration made for this (a
 thin bar at the top, and the windows in the middle of the bottom) and a
 matching fuzzel one.
 
@@ -179,7 +179,7 @@ matching fuzzel one.
   <scale>1.5</scale>
 ```
 
-How much larger than the theme says owbox draws window frames, menus,
+How much larger than the theme says owlbox draws window frames, menus,
 Alt-Tab and the other popups, with their fonts: `1.5` or `150%` is half
 again as large, from 0.5 to 4. Applications keep their size, while an
 output's `<scale>` makes everything on that monitor larger. The theme's
@@ -224,7 +224,7 @@ Dropping a window (moved with the mouse) at the left or right edge of a
 monitor makes it fill that half, and dropping it at a corner fills that
 quarter. `cornerRange` is how far from a corner along the edge counts as the
 corner. The top edge maximizes, if `topMaximize` is on. Edges between two
-monitors don't snap. With `preview` on, owbox shows where the window will
+monitors don't snap. With `preview` on, owlbox shows where the window will
 go. With `dragUnmaximize` on, dragging a maximized or snapped window
 restores its size under the pointer. A snapped window that is maximized
 (not by the top edge) goes back to its half or quarter when unmaximized,
@@ -242,18 +242,18 @@ for `GoToDesktop` with directions. In Openbox a pager sets this layout.
   <reloadOnChange>yes</reloadOnChange>
   <allowShortcutsInhibit>yes</allowShortcutsInhibit>
   <xwayland>lazy</xwayland>
-</owbox>
+</owlbox>
 ```
 
-- `reloadOnChange` reconfigures owbox when rc.xml is saved.
+- `reloadOnChange` reconfigures owlbox when rc.xml is saved.
 - `allowShortcutsInhibit` lets applications that ask (virtual machines,
-  remote desktops) receive all keys while focused. owbox's key bindings stop
+  remote desktops) receive all keys while focused. owlbox's key bindings stop
   working until another window is focused.
 - `xwayland` sets when X applications can run: `lazy` starts Xwayland when
-  the first one connects, `yes` starts it with owbox, `no` turns X
+  the first one connects, `yes` starts it with owlbox, `no` turns X
   applications off. It is read only at startup.
 
-## Actions owbox adds
+## Actions owlbox adds
 
 ```xml
 <action name="SnapToEdge"><direction>west</direction></action>
@@ -261,11 +261,11 @@ for `GoToDesktop` with directions. In Openbox a pager sets this layout.
 ```
 
 ```xml
-<action name="TogglePanels"><launcher>owbox-launcher</launcher></action>
+<action name="TogglePanels"><launcher>owlbox-launcher</launcher></action>
 ```
 
 `TogglePanels` shows the panels and runs `launcher`, or hides them (see
-`<panels>`). `owbox-launcher` runs `$OWBOX_LAUNCHER`, or the first
+`<panels>`). `owlbox-launcher` runs `$OWLBOX_LAUNCHER`, or the first
 installed of fuzzel, wofi, rofi, tofi and bemenu.
 
 ```xml
@@ -286,56 +286,56 @@ north maximizes when `topMaximize` is on, like dropping a window at the top
 edge. `Unsnap` restores a snapped or maximized window's size and position.
 The default rc.xml binds Super+Left, Super+Right, Super+Up and Super+Down to these.
 
-## Menus owbox adds
+## Menus owlbox adds
 
 `<menu id="applications-menu"/>` in menu.xml is a submenu with the installed
 applications (their desktop entries), by category. It updates when
 applications are installed or removed. Applications that run in a terminal
-are started with `owbox-terminal`, which uses `$TERMINAL`, else the
-terminal chosen in `xdg-terminals.list`, which owbox Settings' Default
+are started with `owlbox-terminal`, which uses `$TERMINAL`, else the
+terminal chosen in `xdg-terminals.list`, which owlbox Settings' Default
 Applications page writes (through `xdg-terminal-exec` when it is
 installed), else the first terminal emulator it finds.
 
 Openbox's `client-list-menu` and `client-list-combined-menu` work as in
 Openbox. Pipe menus work too.
 
-## Default key bindings owbox adds
+## Default key bindings owlbox adds
 
 Besides Openbox's defaults and Super+arrows for snapping, the default rc.xml
 binds Super+E to the file manager (`xdg-open ~`), the volume keys to
-`owbox-volume` and the brightness keys to `owbox-brightness`, which change
+`owlbox-volume` and the brightness keys to `owlbox-brightness`, which change
 the level and show it in a notification. The volume keys use `pactl` (for
 PulseAudio and PipeWire). The brightness keys change the monitor the user
 is on: a laptop's screen with `brightnessctl`, an external monitor over
 DDC/CI with `ddcutil`. The media keys run `playerctl`, and Print Screen
-runs `owbox-screenshot`: Print for the whole screen, Alt+Print for the
+runs `owlbox-screenshot`: Print for the whole screen, Alt+Print for the
 focused window, Shift+Print for an area chosen with the mouse (`slurp`).
 Screenshots go to `Pictures/Screenshots` and the clipboard.
 
 An rc.xml of your own (or Openbox's) doesn't get new default bindings:
-owbox Settings' Key Bindings page offers to add them.
+owlbox Settings' Key Bindings page offers to add them.
 
-Tapping Super runs `TogglePanels` with `owbox-launcher`.
+Tapping Super runs `TogglePanels` with `owlbox-launcher`.
 
 The default menu's Leave submenu has Lock Screen, Suspend, Log Out, Restart
 and Shut Down (the last two ask first).
 
 ## The session
 
-`owbox-session` points `SSH_AUTH_SOCK` at the SSH agent systemd started
+`owlbox-session` points `SSH_AUTH_SOCK` at the SSH agent systemd started
 (GNOME's from gcr, or OpenSSH's `ssh-agent.socket`), as other desktops'
-sessions do. owbox starts the systemd user target `owbox-session.target`,
+sessions do. owlbox starts the systemd user target `owlbox-session.target`,
 which is bound to `graphical-session.target`, and stops it when it exits,
 so services of the graphical session (portals, gvfs, panels run as
-services) start and stop with it. The system autostart (`/etc/xdg/owbox/autostart`, run before
+services) start and stop with it. The system autostart (`/etc/xdg/owlbox/autostart`, run before
 the user's) starts an installed polkit agent, which asks for passwords when
 applications need administrator rights.
 
-When owbox runs on a console (`owbox-session` from a virtual console),
+When owlbox runs on a console (`owlbox-session` from a virtual console),
 the messages of the programs it starts, and its own, go to the systemd
 journal instead of the console, as with a display manager. They are under
-the identifier `owbox`: `journalctl --user -t owbox -b`, or
-`journalctl -t owbox -b`. Programs that lose their connection when owbox
+the identifier `owlbox`: `journalctl --user -t owlbox -b`, or
+`journalctl -t owlbox -b`. Programs that lose their connection when owlbox
 exits say so there.
 
 The keyring (gnome-keyring, or anything providing
@@ -343,23 +343,23 @@ The keyring (gnome-keyring, or anything providing
 needs it. Logging in on a text console doesn't unlock it, unless
 `pam_gnome_keyring.so` is in `/etc/pam.d/login`; otherwise it asks for its
 password the first time. Chromium and Electron applications choose their
-password store by the desktop's name and don't know owbox, so they keep
+password store by the desktop's name and don't know owlbox, so they keep
 passwords unencrypted and say there is no keyring. Start them with
 `--password-store=gnome-libsecret` (Chromium reads its options from
 `~/.config/chromium-flags.conf`).
 
 ## The control socket
 
-owbox listens on `$XDG_RUNTIME_DIR/owbox-$WAYLAND_DISPLAY.sock` and exports
-the path as `$OWBOX_SOCK`. `owbox --msg COMMAND` sends one command and
+owlbox listens on `$XDG_RUNTIME_DIR/owlbox-$WAYLAND_DISPLAY.sock` and exports
+the path as `$OWLBOX_SOCK`. `owlbox --msg COMMAND` sends one command and
 prints the reply. The protocol is one line per command, and the reply ends
 with an empty line. The reply's first line is `ok` or `error <message>`.
 
 | Command | Does |
 |---|---|
-| `reconfigure` | reloads the configuration (also `owbox --reconfigure`) |
+| `reconfigure` | reloads the configuration (also `owlbox --reconfigure`) |
 | `restart` | the same as reconfigure |
-| `exit` | exits (also `owbox --exit`) |
+| `exit` | exits (also `owlbox --exit`) |
 | `action <xml>` | runs actions, written as in rc.xml, on the focused window |
 | `windows` | one JSON object per window, bottom to top |
 | `desktops` | `{"current": n, "names": [...]}` |
@@ -369,9 +369,9 @@ with an empty line. The reply's first line is `ok` or `error <message>`.
 
 Examples:
 
-    owbox --msg 'action <action name="GoToDesktop"><to>2</to></action>'
-    owbox --msg 'action <action name="Execute"><command>foot</command></action>'
-    owbox --msg windows | jq -r .title
+    owlbox --msg 'action <action name="GoToDesktop"><to>2</to></action>'
+    owlbox --msg 'action <action name="Execute"><command>foot</command></action>'
+    owlbox --msg windows | jq -r .title
 
 A window object has `id`, `title`, `app_id`, `identifier` (its
 ext-foreign-toplevel identifier, for `grim -T`), `desktop` (-1 is all
@@ -381,23 +381,23 @@ desktops), `x`, `y` (of the frame), `width`, `height` (of the client),
 
 ## Environment
 
-owbox sets these for the programs it runs, and passes them on to D-Bus and
+owlbox sets these for the programs it runs, and passes them on to D-Bus and
 systemd user services:
 - `WAYLAND_DISPLAY`
 - `DISPLAY`, when Xwayland is on
-- `XDG_CURRENT_DESKTOP=owbox` and `XDG_SESSION_DESKTOP`, unless already set
+- `XDG_CURRENT_DESKTOP=owlbox` and `XDG_SESSION_DESKTOP`, unless already set
 - `XDG_SESSION_TYPE=wayland`
 - `XCURSOR_THEME` and `XCURSOR_SIZE`
-- `OWBOX_SOCK`
+- `OWLBOX_SOCK`
 - `_JAVA_AWT_WM_NONREPARENTING=1`
 - `QT_QPA_PLATFORMTHEME=gtk3`, unless already set, so that Qt applications
   follow the desktop's icon theme, light or dark preference and fonts (Qt's
   defaults are light with hardly any icons)
 
-`/usr/share/xdg-desktop-portal/owbox-portals.conf` selects
+`/usr/share/xdg-desktop-portal/owlbox-portals.conf` selects
 xdg-desktop-portal-wlr for screenshots and screen sharing, and the GTK
-portal for the rest. `/etc/xdg/xdg-desktop-portal-wlr/owbox` makes
-xdg-desktop-portal-wlr ask with owbox's menu (`owbox --choose-share`, a
+portal for the rest. `/etc/xdg/xdg-desktop-portal-wlr/owlbox` makes
+xdg-desktop-portal-wlr ask with owlbox's menu (`owlbox --choose-share`, a
 chooser of the dmenu type) what to share. The menu offers only what the
 application asked for: monitors, windows or both. Screen sharing also needs
 PipeWire's session manager (WirePlumber) running.

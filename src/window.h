@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   window.h for owbox (ported from the Openbox window manager)
+   window.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -84,7 +84,7 @@ struct _ObPrompt;
 #define PROMPT_AS_WINDOW(prompt) ((ObWindow*)prompt)
 
 /*! What a scene node stands for.  Openbox looks up which ObWindow an X
-  window belongs to (window_find); owbox hangs an ObNode off the data pointer
+  window belongs to (window_find); owlbox hangs an ObNode off the data pointer
   of the scene nodes instead, and finds it by walking up the scene graph. */
 typedef enum {
     /*! The scene tree of a whole ObWindow (a client's surfaces, a menu, an

@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   focus_cycle_popup.c for owbox (ported from the Openbox window manager)
+   focus_cycle_popup.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -34,7 +34,7 @@
 
 #include <glib.h>
 
-/* owbox: the sizes are at owbox's scale */
+/* owlbox: the sizes are at owlbox's scale */
 
 /* Size of the icons, which can appear inside or outside of a hilite box */
 #define ICON_SIZE ob_scaled((gint)config_theme_window_list_icon_size)

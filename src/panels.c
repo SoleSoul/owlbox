@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   panels.c for owbox
-   Copyright (c) 2026        owbox contributors
+   panels.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ static ObClient *focus_at_show = NULL;
 /*! The launcher's layer surfaces, the ones that took the keyboard while the
    panels were shown */
 static GList *launchers = NULL;
-/*! Ignore the launchers closing, owbox closes them */
+/*! Ignore the launchers closing, owlbox closes them */
 static gboolean closing = FALSE;
 /*! The launcher's process, the last one TogglePanels started */
 static GPid launcher_pid = 0;
@@ -182,7 +182,7 @@ void panels_hide(void)
             &pid, NULL, NULL);
         layers_close(s);
         /* some launchers (rofi) make a new surface when theirs is closed,
-           so the launcher owbox started ends too */
+           so the launcher owlbox started ends too */
         if (launcher_pid > 0 && pid == launcher_pid)
             kill(pid, SIGTERM);
     }

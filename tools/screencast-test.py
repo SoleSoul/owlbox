@@ -4,9 +4,9 @@
     tools/screencast-test.py TYPES SECONDS
 
 TYPES is 1 for monitors, 2 for windows, 3 for both.  The portal asks what to
-share with its chooser (owbox's menu, "owbox --choose-share").  This needs
+share with its chooser (owlbox's menu, "owlbox --choose-share").  This needs
 xdg-desktop-portal, xdg-desktop-portal-wlr and WirePlumber running, and
-build/owbox-pwcount.  Frames only come when the screen changes."""
+build/owlbox-pwcount.  Frames only come when the screen changes."""
 import os, subprocess, sys
 from gi.repository import Gio, GLib
 
@@ -18,7 +18,7 @@ n = [0]
 
 def request(method, args, opts_index):
     n[0] += 1
-    token = "owboxtest%d" % n[0]
+    token = "owlboxtest%d" % n[0]
     path = "/org/freedesktop/portal/desktop/request/%s/%s" % (sender, token)
     result = {}
     def on_response(conn, s, p, i, sig, params):
@@ -39,7 +39,7 @@ def request(method, args, opts_index):
     print(method, "->", result.get("code"), flush=True)
     return result.get("res", {})
 
-r = request("CreateSession", [{"session_handle_token": GLib.Variant("s", "owboxsess")}], 0)
+r = request("CreateSession", [{"session_handle_token": GLib.Variant("s", "owlboxsess")}], 0)
 session = r["session_handle"]
 request("SelectSources", [session, {"types": GLib.Variant("u", types),
                                     "multiple": GLib.Variant("b", False)}], 1)
@@ -60,5 +60,5 @@ for o in json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True).
     if o.get("id") == node:
         serial = str(o["info"]["props"].get("object.serial", ""))
 print("serial", serial, flush=True)
-subprocess.run([os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "..", "build", "owbox-pwcount"),
+subprocess.run([os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "..", "build", "owlbox-pwcount"),
                 str(fd if not os.environ.get("NOFD") else -1), str(node), seconds, serial], pass_fds=[fd])

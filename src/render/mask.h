@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   mask.h for owbox (ported from the Openbox window manager)
+   mask.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
    Copyright (c) 2003        Derek Foreman
 

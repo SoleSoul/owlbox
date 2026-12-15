@@ -29,7 +29,7 @@ typedef struct KeyBindingTree {
     GList *keylist;
     GSList *actions; /* list of Action pointers */
     gboolean chroot;
-    /*! owbox: run when the key is released, if no other key or button was
+    /*! owlbox: run when the key is released, if no other key or button was
       pressed while it was down (tap="yes", for a modifier alone) */
     gboolean tap;
 

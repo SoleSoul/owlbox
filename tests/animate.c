@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   tests/animate.c for owbox
-   Copyright (c) 2026        owbox contributors
+   tests/animate.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -117,7 +117,7 @@ int main(void)
         return 1;
     xdg_wm_base_add_listener(wm_base, &base_events, NULL);
 
-    fd = memfd_create("owbox-test-animate", MFD_CLOEXEC);
+    fd = memfd_create("owlbox-test-animate", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, 2 * BYTES) < 0) return 1;
     pixels = mmap(NULL, 2 * BYTES, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (pixels == MAP_FAILED) return 1;

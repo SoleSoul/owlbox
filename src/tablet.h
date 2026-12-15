@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   tablet.h for owbox
-   Copyright (c) 2026        owbox contributors
+   tablet.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 struct wlr_input_device;
 
 /* Drawing tablets (the tablet-v2 protocol).  A pen acts as the pointer for
-   owbox (bindings, frames, menus) and for clients that don't know tablets;
+   owlbox (bindings, frames, menus) and for clients that don't know tablets;
    clients that do get its pressure, tilt and buttons.  Pads (the tablet's
    buttons, rings and strips) go to the focused window. */
 
@@ -35,7 +35,7 @@ void tablet_finish(void);
 void tablet_new(struct wlr_input_device *device);
 void tablet_pad_new(struct wlr_input_device *device);
 
-/*! owbox takes the pointer (a grab, the lock screen): the tools leave the
+/*! owlbox takes the pointer (a grab, the lock screen): the tools leave the
   clients' surfaces */
 void tablet_tools_leave(void);
 

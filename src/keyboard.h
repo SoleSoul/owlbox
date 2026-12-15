@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   keyboard.h for owbox (ported from the Openbox window manager)
+   keyboard.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -38,12 +38,12 @@ void keyboard_rebind(void);
 
 void keyboard_chroot(GList *keylist);
 gboolean keyboard_bind(GList *keylist, struct _ObActionsAct *action, gboolean grab, gboolean no_repeat, gboolean tap);
-/*! owbox: a button was pressed, a key held down isn't a tap */
+/*! owlbox: a button was pressed, a key held down isn't a tap */
 void keyboard_cancel_tap(void);
 void keyboard_unbind_all(void);
 
 gboolean keyboard_event(struct _ObClient *client, const ObEvent *e);
-/*! TRUE while in the middle of a key chain, when all keys go to owbox */
+/*! TRUE while in the middle of a key chain, when all keys go to owlbox */
 gboolean keyboard_in_chain(void);
 /*! @param break_chroots how many chroots to break. -1 means to break them ALL!
  */

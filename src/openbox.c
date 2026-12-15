@@ -1,9 +1,9 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   openbox.c for owbox (ported from the Openbox window manager)
+   openbox.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -80,7 +80,7 @@ static gchar    *config_file = NULL;
 static gchar    *startup_cmd = NULL;
 static gboolean  no_autostart = FALSE;
 /*! The config file that was loaded, watched for changes */
-const gchar *const ob_config_domains[] = { "owbox", "openbox", NULL };
+const gchar *const ob_config_domains[] = { "owlbox", "openbox", NULL };
 
 static gchar    *loaded_config_file = NULL;
 static ObtXmlInst *pending_config = NULL;
@@ -114,7 +114,7 @@ static gboolean signal_handler(gpointer data)
     return G_SOURCE_CONTINUE;
 }
 
-/*! Load rc.xml.  owbox reads its own config first, and then Openbox's, so
+/*! Load rc.xml.  owlbox reads its own config first, and then Openbox's, so
   it is a drop in replacement. */
 static gboolean read_config(ObtXmlInst *i, const gchar *path)
 {
@@ -140,7 +140,7 @@ static void show_config_error(const gchar *message)
     /* Own the prompt until the next reload. Dismissing it only hides it,
        so another save can safely replace it or clear it on success. */
     prompt_unref(xmlprompt);
-    xmlprompt = prompt_new(message, _("owbox Syntax Error"), &close, 1,
+    xmlprompt = prompt_new(message, _("owlbox Syntax Error"), &close, 1,
                            0, 0, NULL, NULL, NULL);
     prompt_show(xmlprompt, NULL, FALSE);
 }
@@ -162,7 +162,7 @@ static void load_config(gchar **xml_error_string)
     loaded_config_file = loaded ? obt_xml_last_loaded_file(i) : NULL;
     if (loaded) {
         ob_debug("Loaded config file %s", loaded_config_file);
-        /* owbox: the scale comes first, the fonts are opened at it */
+        /* owlbox: the scale comes first, the fonts are opened at it */
         config_read_scale(obt_xml_root(i));
     }
     RrInstanceSetScale(ob_rr_inst, config_scale);
@@ -198,7 +198,7 @@ static void load_theme(void)
         ob_exit_with_error(_("Unable to load a theme."));
 }
 
-/* owbox: whether this only sends a command to the running owbox */
+/* owlbox: whether this only sends a command to the running owlbox */
 static gboolean sends_command(gint argc, gchar **argv)
 {
     gint i;
@@ -215,7 +215,7 @@ gint main(gint argc, gchar **argv)
 
     ob_set_state(OB_STATE_STARTING);
 
-    /* owbox: owbox --msg (scripts, panels) leaves the running owbox's log
+    /* owlbox: owlbox --msg (scripts, panels) leaves the running owlbox's log
        alone, it would replace it */
     if (!sends_command(argc, argv))
         ob_debug_startup();
@@ -487,7 +487,7 @@ const gchar* ob_config_file(void)
 
 static void print_version(void)
 {
-    g_print("owbox %s\n", OWBOX_VERSION);
+    g_print("owlbox %s\n", OWLBOX_VERSION);
     g_print("Based on the Openbox window manager\n");
     g_print(_("Copyright (c)"));
     g_print(" 2004   Mikael Magnusson\n");
@@ -500,16 +500,16 @@ static void print_version(void)
 
 static void print_help(void)
 {
-    g_print(_("Syntax: owbox [options]\n"));
+    g_print(_("Syntax: owlbox [options]\n"));
     g_print(_("\nOptions:\n"));
     g_print(_("  --help              Display this help and exit\n"));
     g_print(_("  --version           Display the version and exit\n"));
     g_print(_("  --config-file FILE  Specify the path to the config file to use\n"));
-    g_print(_("\nPassing messages to a running owbox instance:\n"));
-    g_print(_("  --reconfigure       Reload owbox's configuration\n"));
-    g_print(_("  --restart           Restart owbox (same as --reconfigure)\n"));
-    g_print(_("  --exit              Exit owbox\n"));
-    g_print(_("  --msg COMMAND       Send a command (see owbox(1)): an action's\n"
+    g_print(_("\nPassing messages to a running owlbox instance:\n"));
+    g_print(_("  --reconfigure       Reload owlbox's configuration\n"));
+    g_print(_("  --restart           Restart owlbox (same as --reconfigure)\n"));
+    g_print(_("  --exit              Exit owlbox\n"));
+    g_print(_("  --msg COMMAND       Send a command (see owlbox(1)): an action's\n"
               "                      XML, windows, desktops\n"));
     g_print(_("  --choose-share      Ask which screen or window to share (for\n"
               "                      xdg-desktop-portal-wlr)\n"));
@@ -519,7 +519,7 @@ static void print_help(void)
     g_print(_("  --debug             Display debugging output\n"));
     g_print(_("  --debug-focus       Display debugging output for focus handling\n"));
     g_print(_("  --debug-wlroots     Display debugging output from wlroots\n"));
-    g_print(_("\nPlease report bugs at %s\n"), "https://github.com/SoleSoul/owbox");
+    g_print(_("\nPlease report bugs at %s\n"), "https://github.com/SoleSoul/owlbox");
 }
 
 static void remove_args(gint *argc, gchar **argv, gint index, gint num)
@@ -644,7 +644,7 @@ static void parse_args(gint *argc, gchar **argv)
     if (remote && !strcmp(remote, "choose-share"))
         exit(ipc_choose_share() ? EXIT_SUCCESS : EXIT_FAILURE);
     if (remote)
-        /* tell the running owbox, see ipc.c */
+        /* tell the running owlbox, see ipc.c */
         exit(ipc_send_command(remote) ? EXIT_SUCCESS : EXIT_FAILURE);
 }
 
@@ -657,16 +657,16 @@ void ob_exit_with_error(const gchar *msg)
 void ob_restart_other(const gchar *path)
 {
     /* a Wayland compositor can't be replaced without its clients going
-       away, so this is a restart of owbox itself */
+       away, so this is a restart of owlbox itself */
     g_message("Restarting another window manager is not possible with "
-              "Wayland, restarting owbox instead");
+              "Wayland, restarting owlbox instead");
     ob_restart();
 }
 
 void ob_restart(void)
 {
     /* Openbox restarts by running itself again.  That would close all the
-       clients of a Wayland compositor, so owbox reloads everything instead,
+       clients of a Wayland compositor, so owlbox reloads everything instead,
        which is what a restart is used for. */
     restart = TRUE;
     ob_reconfigure();

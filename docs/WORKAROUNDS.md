@@ -1,6 +1,6 @@
 # Workarounds for other projects' bugs
 
-What owbox, or its documentation, does to get around a bug or a missing
+What owlbox, or its documentation, does to get around a bug or a missing
 feature in another project. Each entry says where the workaround is, what
 the real fix would be and where to report it, so it can be reported and
 removed when the other project is fixed.
@@ -8,7 +8,7 @@ removed when the other project is fixed.
 When adding a workaround, add it here. When reporting one, record the
 issue's link and when it was reported.
 
-## In owbox's code
+## In owlbox's code
 
 ### GTK 3 dialogs without a parent
 
@@ -20,7 +20,7 @@ issue's link and when it was reported.
   sends no dialog type and gives such a dialog a parent only when its
   focused window is told it is focused, after the dialog was placed as a
   normal window.
-- **Workaround:** when a client opens a new toplevel, owbox tells the
+- **Workaround:** when a client opens a new toplevel, owlbox tells the
   client's focused toplevel again that it is activated. GTK then sends
   `set_parent` before the dialog is mapped, and it is placed like Openbox
   places it under X.
@@ -47,12 +47,12 @@ issue's link and when it was reported.
   don't reparent, like Xwayland's.
 - **Workaround:** the variable makes AWT work without reparenting. Sway and
   other Wayland compositors set it too.
-- **Real fix:** in the JDK. Not for owbox to report.
+- **Real fix:** in the JDK. Not for owlbox to report.
 
 ### GTK 4 themes in a gresource lose their styles when reloaded
 
-- **Where:** `SettingsApp.do_startup()` in `settings/owbox_settings/app.py`,
-  which makes owbox Settings use GTK's own Adwaita theme.
+- **Where:** `SettingsApp.do_startup()` in `settings/owlbox_settings/app.py`,
+  which makes owlbox Settings use GTK's own Adwaita theme.
 - **Problem:** with GTK 4.24.1 (GLib 2.90.1), a GTK 4 theme whose CSS only
   imports its styles from a `gtk.gresource` (WhiteSur: `@import
   url("resource:///org/gnome/theme/gtk.css")`) works when an application
@@ -69,7 +69,7 @@ issue's link and when it was reported.
   `gtk_css_provider_load_named()` registers the new resource before
   loading the CSS and unregisters the old one in the reset, which looks
   right in the source, so the cause wasn't found.
-- **Workaround:** owbox Settings, where the preference is changed, uses
+- **Workaround:** owlbox Settings, where the preference is changed, uses
   Adwaita, which follows the preference without reloading a gresource
   (most GTK 4 applications, made with libadwaita, look like it anyway).
 - **Fixed in:** GTK 4.25.0 (so 4.26), commit 65986a3d, for
@@ -88,7 +88,7 @@ issue's link and when it was reported.
   showed nothing until it changed, although the first frame had been
   sent. Whether that frame is lost in xdg-desktop-portal-wlr or in Firefox
   isn't known yet.
-- **Workaround:** when a session has waited a second for a frame, owbox
+- **Workaround:** when a session has waited a second for a frame, owlbox
   redraws the source, so it gets one.
 - **Real fix:** in xdg-desktop-portal-wlr or Firefox, once found. Not
   reported yet.
@@ -103,11 +103,11 @@ issue's link and when it was reported.
   ("Troubleshooting").
 - **Problem:** Chromium and Electron choose a password store from the
   desktop's name and use none (plain text) for desktops they don't know,
-  such as `XDG_CURRENT_DESKTOP=owbox`, even when a Secret Service
+  such as `XDG_CURRENT_DESKTOP=owlbox`, even when a Secret Service
   (gnome-keyring) is running.
 - **Workaround:** start them with `--password-store=gnome-libsecret`.
   Setting `XDG_CURRENT_DESKTOP` to GNOME would make other programs act as
-  under GNOME, so owbox doesn't.
+  under GNOME, so owlbox doesn't.
 - **Real fix:** in Chromium, use the Secret Service when one is on the bus.
   Not reported by us; Chromium knows it chooses by the desktop's name.
 
@@ -120,13 +120,13 @@ around in the user's own setup (2026-10-21):
 
 - **Not recognised as a wlroots compositor.** It uses its `wlroots-bridge`
   (screencopy, virtual keyboard and pointer, foreign-toplevel, all of which
-  owbox offers) only when `SWAYSOCK`, `HYPRLAND_INSTANCE_SIGNATURE` or
+  owlbox offers) only when `SWAYSOCK`, `HYPRLAND_INSTANCE_SIGNATURE` or
   `NIRI_SOCKET` is set. Otherwise it types through XWayland, which reaches
   only X applications, and takes screenshots through the portal, which asks
   every time.
   - **Workaround:** a copy of `com.anthropic.Claude.desktop` in
     `~/.local/share/applications` with
-    `Exec=env NIRI_SOCKET=owbox claude-desktop %U` (the app uses
+    `Exec=env NIRI_SOCKET=owlbox claude-desktop %U` (the app uses
     `NIRI_SOCKET` only for this check).
   - **Real fix:** detect wlroots compositors by their protocols; the
     bridge's own `wlroots-bridge doctor` already lists them.
@@ -135,7 +135,7 @@ around in the user's own setup (2026-10-21):
   `BGR888`; `wlroots-bridge` reports "unsupported screencopy pixel format
   Bgr888" and the app falls back to the portal. The same happens on Sway
   with NVIDIA.
-  - **Workaround:** in `~/.config/owbox/environment`,
+  - **Workaround:** in `~/.config/owlbox/environment`,
     `export COWORK_SCREENSHOT_CMD='grim -g "{X},{Y} {W}x{H}" {FILE}'`;
     grim reads any format.
   - **Real fix:** `wlroots-bridge` converts the 24-bit formats.
@@ -156,7 +156,7 @@ Bugs that need a workaround, or a report, which haven't been decided on.
   `gtk_window_set_decorated(FALSE)` asks the compositor to decorate it:
   GTK sends `org_kde_kwin_server_decoration.request_mode(SERVER)`, which
   is what an ordinary GTK 3 window without a header bar sends too, so
-  owbox can't tell them apart and decorates both. Applications that draw
+  owlbox can't tell them apart and decorates both. Applications that draw
   their own title bar this way get two. Seen with Unsloth Studio
   (unsloth-desktop-bin 0.1.910.beta), a Tauri application (WebKitGTK in a
   GTK 3 window) with a title bar in HTML; Tauri's `decorations: false`
@@ -174,7 +174,7 @@ Bugs that need a workaround, or a report, which haven't been decided on.
   (Plasma 6.6). Sway and labwc offer the same protocol, so probably also
   (not tested). Mutter offers no decoration protocol, so GNOME draws
   nothing around them, which is probably why applications don't notice.
-- **Reproduction:** in a headless owbox, `WAYLAND_DEBUG=1` on a GTK 3
+- **Reproduction:** in a headless owlbox, `WAYLAND_DEBUG=1` on a GTK 3
   window with `set_decorated(False)` shows `request_mode(2)`, and
   `--msg windows` shows it with a title bar (`"frame":[1,22,1,1]`):
 
@@ -190,7 +190,7 @@ Bugs that need a workaround, or a report, which haven't been decided on.
   bar draw GTK's title bar instead of Openbox's, which is worse.
 - **Real fix:** in GTK 3, request
   `ORG_KDE_KWIN_SERVER_DECORATION_MODE_NONE` for an undecorated window, as
-  SDL does for borderless ones. owbox already leaves windows in `NONE`
+  SDL does for borderless ones. owlbox already leaves windows in `NONE`
   mode undecorated (`kde_wants_server()` in `src/xdg.c`). Reported as
   [gtk#5479](https://gitlab.gnome.org/GNOME/gtk/-/issues/5479) (open since
   2022). What's left is a merge request (a few lines in
@@ -204,6 +204,6 @@ to file it. Before drafting one, check that the bug is still in the
 project's latest code, that it isn't reported or fixed already, and that
 the project's contributing guide allows AI-written reports (GTK's AI
 policy expects a human author: there the user files it).
-Include the versions, the shortest reproduction (owbox's headless backend
+Include the versions, the shortest reproduction (owlbox's headless backend
 and `WAYLAND_DEBUG=1` traces are good for that), and what other compositors
 do.

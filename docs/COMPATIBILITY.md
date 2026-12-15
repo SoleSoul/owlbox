@@ -1,14 +1,14 @@
 # Compatibility with Openbox
 
-owbox runs Openbox 3.6's window management code, adapted, so behavior that
+owlbox runs Openbox 3.6's window management code, adapted, so behavior that
 isn't listed here should be the same as in Openbox. A difference that isn't
-listed is a bug in owbox: please report it to owbox, not to Openbox.
+listed is a bug in owlbox: please report it to owlbox, not to Openbox.
 
 ## Works the same
 
 - rc.xml: all sections. That covers resistance, focus (including
   focus-follows-mouse, delay, underMouse), placement (smart with
-  `<placement>openbox</placement>` in `<owbox>`, under mouse, center,
+  `<placement>openbox</placement>` in `<owlbox>`, under mouse, center,
   monitor policy), theme (name, titleLayout, fonts, keepBorder,
   animateIconify, window list icon size), desktops (number, names, popup
   time), resize (drawContents, popups), margins, menu settings, key bindings
@@ -26,61 +26,61 @@ listed is a bug in owbox: please report it to owbox, not to Openbox.
   screen-edge desktop switching while moving, show desktop, and the "not
   responding" kill dialog.
 - Xinerama-style multi-monitor behavior, with each output as a monitor.
-- `openbox --reconfigure` and `--exit` become `owbox --reconfigure` and
+- `openbox --reconfigure` and `--exit` become `owlbox --reconfigure` and
   `--exit`.
 
 ## Different, because Wayland works differently
 
 - **Restart** (the action and `--restart`) reconfigures. A Wayland
   compositor can't restart without closing every window.
-- **Window positions are owbox's.** Wayland applications can't place
-  themselves, so owbox places them, and `<position>` in per-application
+- **Window positions are owlbox's.** Wayland applications can't place
+  themselves, so owlbox places them, and `<position>` in per-application
   settings works for them. X applications can still ask for positions, as
   in Openbox.
 - **Smart placement cascades from the middle of the monitor** by default,
   as KDE and labwc do. With every window placed by the compositor,
   Openbox's search for the free area with the least overlap often put new
   windows in a corner (a password prompt over a maximized window).
-  `<placement>openbox</placement>` in `<owbox>` gives Openbox's.
+  `<placement>openbox</placement>` in `<owlbox>` gives Openbox's.
 - **New windows and popups open on the monitor in use**, as in KDE: the
   one the pointer or the focus moved to last. That is `Current` in
-  `<monitor>` and `<primaryMonitor>`, an owbox value, and the default when
+  `<monitor>` and `<primaryMonitor>`, an owlbox value, and the default when
   rc.xml doesn't say. Launchers (layer-shell surfaces that don't choose a
   monitor) open there too. Openbox's defaults are the primary monitor for
   windows and the first one for popups, and an Openbox rc.xml saying
   `Primary` and `1` keeps them.
 - **Window groups** don't exist in Wayland. Where Openbox uses the X window
   group (group transients, "the same application" in placement and focus),
-  owbox uses windows of the same process.
+  owlbox uses windows of the same process.
 - **Applications drawing their own decorations.** GTK 4/libadwaita
   applications decorate themselves unless told otherwise. With the default
-  `<owbox><decorations>auto`, they're treated like X windows with Motif
+  `<owlbox><decorations>auto`, they're treated like X windows with Motif
   hints asking for no decorations. Their own title bar buttons and window
   menu (right click on their title) work, and the window menu they open is
-  Openbox's client menu. owbox Settings gives their title bars the
+  Openbox's client menu. owlbox Settings gives their title bars the
   buttons of the theme's `<titleLayout>` and the clicks of the `Titlebar`
   mouse bindings, as far as GTK has them (no shade or all-desktops
   buttons).
 - **Wayland resizes are asynchronous.** A Wayland application chooses its
-  size, and owbox shows the frame at the new size once the application has
+  size, and owlbox shows the frame at the new size once the application has
   drawn it. Terminals snap to whole character cells, which Wayland lets
   them do without telling the cell's size as X size hints did, so with
   the keyboard a terminal grows by a cell every other step (8 pixels).
-- **The autostart script** is read from the owbox config directories only,
+- **The autostart script** is read from the owlbox config directories only,
   not `~/.config/openbox/autostart`, because Openbox autostart scripts
   usually start X programs (xcompmgr, xset, tint2, nitrogen) that have
   Wayland replacements.
 - **Root window commands.** There is no X root window: set the background
-  with `<owbox><background>` or a wallpaper program (swaybg). Keyboard
-  layouts and input device settings go in `<owbox>` instead of
-  setxkbmap/xinput, and monitors in `<owbox><outputs>` or wlr-randr instead
+  with `<owlbox><background>` or a wallpaper program (swaybg). Keyboard
+  layouts and input device settings go in `<owlbox>` instead of
+  setxkbmap/xinput, and monitors in `<owlbox><outputs>` or wlr-randr instead
   of xrandr.
-- **ObConf** is replaced by owbox Settings, which also covers what Openbox
+- **ObConf** is replaced by owlbox Settings, which also covers what Openbox
   left to X tools (keyboard layouts, mouse and touchpad, monitors) and key
   bindings. obconf-qt still works through Xwayland, if pointed at the file
-  owbox uses.
+  owlbox uses.
 - **Scripting** with xdotool and wmctrl doesn't work for Wayland windows:
-  use `owbox --msg` (actions, window and desktop lists). Taskbars and pagers
+  use `owlbox --msg` (actions, window and desktop lists). Taskbars and pagers
   use the foreign-toplevel and ext-workspace protocols.
 - **Startup notification** uses xdg-activation tokens:
   `<startupnotify><enabled>yes` in Execute gives the launched application a
@@ -101,14 +101,14 @@ listed is a bug in owbox: please report it to owbox, not to Openbox.
   their windows restored on login.
 - **HiDPI decorations** are drawn at scale 1 and scaled up on outputs with a
   scale above 1, so they look soft. Windows' contents are sharp. To make
-  owbox larger on a high resolution monitor, use `<owbox><scale>` instead,
+  owlbox larger on a high resolution monitor, use `<owlbox><scale>` instead,
   which draws the theme larger and sharp.
 - **`--replace`**: a Wayland compositor can't take over a running session.
 
 ## Extensions
 
 These have no Openbox equivalent and are described in
-[CONFIG.md](CONFIG.md): the `<owbox>` section (including `<scale>`, which
+[CONFIG.md](CONFIG.md): the `<owlbox>` section (including `<scale>`, which
 draws the theme larger, and `<panels>`), the `tap` attribute of key
 bindings, the `SnapToEdge`, `Unsnap` and `TogglePanels` actions,
 `applications-menu`, the control socket, reloading rc.xml when it changes,

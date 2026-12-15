@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=owlbox Settings
+Comment=Themes, windows, keyboard, mouse, displays and key bindings of owlbox
+Exec=owlbox-settings
+Icon=preferences-desktop
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+OnlyShowIn=owlbox;
+Keywords=openbox;obconf;theme;keyboard;layout;shortcuts;keybindings;

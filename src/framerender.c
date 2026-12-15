@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   framerender.c for owbox (ported from the Openbox window manager)
+   framerender.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -220,7 +220,7 @@ void framerender_frame(ObFrame *self)
         fwin_paint(self->title, t, self->width, ob_rr_theme->title_height);
 
         /* the resize areas in the titlebar are painted with a_clear (the
-           title showing through) in Openbox, in owbox they are transparent
+           title showing through) in Openbox, in owlbox they are transparent
            input-only rectangles which looks the same */
         (void)clear;
 

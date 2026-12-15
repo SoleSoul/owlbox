@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   capture.c for owbox
-   Copyright (c) 2026        owbox contributors
+   capture.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -47,7 +47,7 @@
 typedef struct {
     struct wlr_ext_image_capture_source_v1 *source;
     /*! wlroots' implementation of the source, and a copy of it with
-      owbox's request_frame */
+      owlbox's request_frame */
     const struct wlr_ext_image_capture_source_v1_interface *impl;
     struct wlr_ext_image_capture_source_v1_interface wrapped;
     /*! A window's own scene, or the monitor */

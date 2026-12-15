@@ -11,7 +11,7 @@ typedef struct {
     gboolean fill;
 } Options;
 
-/* owbox: a Wayland client may choose a smaller size than it is asked for,
+/* owlbox: a Wayland client may choose a smaller size than it is asked for,
    and a terminal rounds it down to whole cells, without telling its size
    increments as X clients did.  Openbox skips the edges nearer than a size
    increment, so a grow that the client stopped short of becomes the
@@ -203,7 +203,7 @@ static void free_func(gpointer o)
     g_slice_free(Options, o);
 }
 
-/*! owbox: how far the client stopped short of the last grow, plus one (an
+/*! owlbox: how far the client stopped short of the last grow, plus one (an
   increment that skips the edge it was asked to reach), when it is still
   where it stopped, else 1.  horz says which increment is asked for. */
 static gint short_of_last_grow(ObClient *c, ObDirection dir, gboolean horz)
@@ -280,7 +280,7 @@ static gboolean run_func(ObActionsData *data, gpointer options)
         const Size inc = c->size_inc;
         const Rect before = c->area;
 
-        /* owbox: the client stopped short of the last grow */
+        /* owlbox: the client stopped short of the last grow */
         c->size_inc.width =
             MAX(inc.width, short_of_last_grow(c, o->dir, TRUE));
         c->size_inc.height =

@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   image.c for owbox (ported from the Openbox window manager)
+   image.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -504,7 +504,7 @@ static RrPixel32* surface_to_pixels(cairo_surface_t *surface)
     return pixel_data;
 }
 
-/* Openbox used Imlib2 for raster images, owbox loads PNGs with cairo */
+/* Openbox used Imlib2 for raster images, owlbox loads PNGs with cairo */
 static RrPixel32* LoadWithCairoPng(const gchar *path, gint *width,
                                    gint *height)
 {

@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   xdg.c for owbox
-   Copyright (c) 2026        owbox contributors
+   xdg.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -124,7 +124,7 @@ static gboolean kde_wants_server(struct wlr_surface *surface)
     return FALSE;
 }
 
-/*! Will the client let owbox decorate it, or does it draw its own
+/*! Will the client let owlbox decorate it, or does it draw its own
   decorations */
 static gboolean wants_server_decorations(ObXdgToplevel *x)
 {

@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   panels.h for owbox
-   Copyright (c) 2026        owbox contributors
+   panels.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 /* Showing the panels (the TogglePanels action): the bars along the screen's
    edges come up above the windows, which are dimmed, with a launcher if
    one is given, until Escape, a click elsewhere, another window taking the
-   focus, or the launcher closing.  With <owbox><panels><autoHide> the
+   focus, or the launcher closing.  With <owlbox><panels><autoHide> the
    panels are hidden the rest of the time. */
 
 struct _ObLayerSurface;
@@ -46,7 +46,7 @@ void panels_layer_gone(struct _ObLayerSurface *s);
 void panels_focus_changed(struct _ObClient *client);
 /*! A window was brought up (the taskbar, an application starting) */
 void panels_window_activated(void);
-/*! A button was pressed on surface (NULL for owbox's own, or nothing) */
+/*! A button was pressed on surface (NULL for owlbox's own, or nothing) */
 void panels_pointer_pressed(struct wlr_surface *surface);
 /*! A key was pressed, returns TRUE if it was used (Escape) */
 gboolean panels_key(const struct _ObEvent *e);

@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   theme.c for owbox (ported from the Openbox window manager)
+   theme.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -271,7 +271,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
     READ_INT("window.client.padding.width", theme->cbwidthx, 0, 100, theme->paddingx);
     READ_INT("window.client.padding.height", theme->cbwidthy, 0, 100, theme->cbwidthx);
 
-    /* owbox: the sizes at owbox's scale */
+    /* owlbox: the sizes at owlbox's scale */
 #define SCALE(x) x = RrScaleInt(inst, x)
     SCALE(theme->menu_overlap_x);
     SCALE(theme->menu_overlap_y);
@@ -649,7 +649,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -685,7 +685,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -768,7 +768,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -806,7 +806,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -855,7 +855,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -908,7 +908,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
         gint j;
         if (strstr(str, "shadow=y")) {
             if ((p = strstr(str, "shadowoffset=")))
-                i = RrScaleInt(inst, /* owbox */
+                i = RrScaleInt(inst, /* owlbox */
                     parse_inline_number(p + strlen("shadowoffset=")));
             else
                 i = RrLineWidth(inst);
@@ -1006,7 +1006,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
             theme->paddingy * 2;
     }
     theme->button_size = theme->label_height - 2;
-    theme->grip_width = RrScaleInt(inst, 25); /* owbox: at the scale */
+    theme->grip_width = RrScaleInt(inst, 25); /* owlbox: at the scale */
 
     RrAppearanceFree(fbs.focused_disabled);
     RrAppearanceFree(fbs.unfocused_disabled);
@@ -1169,10 +1169,10 @@ static RrXrmDb *loaddb(const gchar *name, gchar **path)
 
         obt_paths_unref(p);
 
-        /* owbox ships the Openbox themes in its own data directory so they
+        /* owlbox ships the Openbox themes in its own data directory so they
            don't clash with an installed Openbox */
         if (!db) {
-            s = g_build_filename(OWBOX_THEMEDIR, name,
+            s = g_build_filename(OWLBOX_THEMEDIR, name,
                                  "openbox-3", "themerc", NULL);
             if ((db = RrXrmLoadFile(s)))
                 *path = g_path_get_dirname(s);

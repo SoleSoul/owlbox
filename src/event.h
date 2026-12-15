@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   event.h for owbox (ported from the Openbox window manager)
+   event.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -98,11 +98,11 @@ void event_shutdown(gboolean reconfig);
 
 /* Called by seat.c with the input it gets */
 
-/*! A key was pressed or released.  Returns TRUE if owbox used the key and
+/*! A key was pressed or released.  Returns TRUE if owlbox used the key and
   it should not go to the focused client. */
 gboolean event_key(ObEvent *e);
 /*! A button was pressed or released, or the pointer moved.  Returns TRUE if
-  owbox used the event and it should not go to the client. */
+  owlbox used the event and it should not go to the client. */
 gboolean event_pointer(ObEvent *e);
 /*! The pointer entered a new client (or none) through motion (motion is
   TRUE) or because windows moved under it */

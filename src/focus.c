@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   focus.c for owbox (ported from the Openbox window manager)
+   focus.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -87,11 +87,11 @@ void focus_set_client(ObClient *client)
         /* make sure the focus cycle popup shows things in the right order */
         focus_cycle_reorder();
 
-        /* owbox: the user is on this window's monitor now */
+        /* owlbox: the user is on this window's monitor now */
         screen_focus_moved();
     }
 
-    /* owbox: another window, the panels' job is done */
+    /* owlbox: another window, the panels' job is done */
     panels_focus_changed(client);
 
     /* when focus is moved to a new window, the last_user_time timestamp would

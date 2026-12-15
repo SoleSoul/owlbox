@@ -75,8 +75,8 @@ static gboolean run_func(ObActionsData *data, gpointer options)
                            _("Log Out"),
                            answers, 2, 0, 0, prompt_cb, prompt_cleanup, NULL);
         else
-            p = prompt_new(_("Are you sure you want to exit owbox?"),
-                           _("Exit owbox"),
+            p = prompt_new(_("Are you sure you want to exit owlbox?"),
+                           _("Exit owlbox"),
                            answers, 2, 0, 0, prompt_cb, prompt_cleanup, NULL);
 
         prompt_show(p, NULL, FALSE);

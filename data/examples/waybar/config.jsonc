@@ -1,12 +1,12 @@
-// waybar for owbox: a thin bar along the top with the time and the
+// waybar for owlbox: a thin bar along the top with the time and the
 // machine's state, and the open windows in the middle of the bottom.
 //
 // Copy it, with style.css, to ~/.config/waybar/, and start waybar with the
 // session: "systemctl --user enable waybar.service", or "waybar &" in
-// ~/.config/owbox/autostart.
+// ~/.config/owlbox/autostart.
 //
 // The bars reserve their space, so maximized windows fit between them.
-// With <owbox><panels><autoHide>yes</autoHide></panels> in rc.xml they stay
+// With <owlbox><panels><autoHide>yes</autoHide></panels> in rc.xml they stay
 // hidden, and windows have the whole screen, until Super is tapped (a
 // <keybind key="Super_L" tap="yes"> running TogglePanels); they go away
 // with Escape, a click elsewhere, or switching to a window.
@@ -82,7 +82,7 @@
       "format": "{icon} {volume}%",
       "format-muted": "\uf6a9 muted",
       "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
-      "on-click": "owbox-volume mute",
+      "on-click": "owlbox-volume mute",
       "on-click-right": "pavucontrol",
       "scroll-step": 5
     },

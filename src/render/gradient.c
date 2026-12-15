@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   gradient.c for owbox (ported from the Openbox window manager)
+   gradient.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2008   Dana Jansens
    Copyright (c) 2003        Derek Foreman
@@ -42,7 +42,7 @@ void RrRender(RrAppearance *a, gint w, gint h)
     RrPixel32 current;
     guint r,g,b;
     register gint off, x;
-    /* owbox: the width of the lines, and the layer of them being drawn */
+    /* owlbox: the width of the lines, and the layer of them being drawn */
     const gint lw = RrLineWidth(a->inst);
     gint j;
 
@@ -89,7 +89,7 @@ void RrRender(RrAppearance *a, gint w, gint h)
         current = (r << RrDefaultRedOffset)
             + (g << RrDefaultGreenOffset)
             + (b << RrDefaultBlueOffset);
-        /* owbox: lw lines every 2 * lw */
+        /* owlbox: lw lines every 2 * lw */
         for (i = 0; i < h; ++i) {
             if ((i / lw) % 2) continue;
             p = data + i * w;
@@ -105,7 +105,7 @@ void RrRender(RrAppearance *a, gint w, gint h)
         current = (r << RrDefaultRedOffset)
             + (g << RrDefaultGreenOffset)
             + (b << RrDefaultBlueOffset);
-        /* owbox: j is the layer of the lw wide lines, from the outside */
+        /* owlbox: j is the layer of the lw wide lines, from the outside */
         for (j = 0; j < lw && j < h && j < w; ++j) {
             for (off = j * w, x = 0; x < w; ++x, off++) {
                 *(data + off) = current;
@@ -119,7 +119,7 @@ void RrRender(RrAppearance *a, gint w, gint h)
     }
 
     if (a->surface.relief != RR_RELIEF_FLAT) {
-        /* owbox: a bevel at a scale is lw lines, each one inside the one
+        /* owlbox: a bevel at a scale is lw lines, each one inside the one
            before.  bevel2 is bevel1 one line further in. */
         gint in = (a->surface.bevel == RR_BEVEL_2) ? lw : 0;
 
@@ -356,7 +356,7 @@ void RrRenderSolid(RrAppearance *l, RrPixel32 *out, gint w, gint h)
     RrPixel32 pix;
     RrSurface *sp = &l->surface;
     gint left = 0, top = 0, right = w - 1, bottom = h - 1;
-    /* owbox: the lines are lw wide at a scale, drawn as lw lines each one
+    /* owlbox: the lines are lw wide at a scale, drawn as lw lines each one
        inside the one before, and bevel2 is bevel1 one line further in */
     const gint lw = RrLineWidth(l->inst);
     gint j, in;

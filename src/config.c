@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   config.c for owbox (ported from the Openbox window manager)
+   config.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -115,7 +115,7 @@ gint     config_resist_edge;
 
 GSList *config_per_app_settings;
 
-/* owbox extensions, the <owbox> section */
+/* owlbox extensions, the <owlbox> section */
 gchar   *config_xkb_rules;
 gchar   *config_xkb_model;
 gchar   *config_xkb_layout;
@@ -507,7 +507,7 @@ static void parse_key(xmlNodePtr node, GList *keylist)
     obt_xml_attr_bool(node, "chroot", &is_chroot);
     obt_xml_attr_bool(node, "grab", &grab);
     obt_xml_attr_bool(node, "repeat", &repeat);
-    obt_xml_attr_bool(node, "tap", &tap); /* owbox */
+    obt_xml_attr_bool(node, "tap", &tap); /* owlbox */
 
     keys = g_strsplit(keystring, " ", 0);
     for (key = keys; *key; ++key) {
@@ -722,7 +722,7 @@ static void parse_placement(xmlNodePtr node, gpointer d)
             config_place_monitor = OB_PLACE_MONITOR_MOUSE;
         else if (obt_xml_node_contains(n, "any"))
             config_place_monitor = OB_PLACE_MONITOR_ANY;
-        /* Openbox's default, not owbox's */
+        /* Openbox's default, not owlbox's */
         else if (obt_xml_node_contains(n, "primary"))
             config_place_monitor = OB_PLACE_MONITOR_PRIMARY;
         else if (obt_xml_node_contains(n, "current"))
@@ -733,7 +733,7 @@ static void parse_placement(xmlNodePtr node, gpointer d)
         if (!config_primary_monitor_index) {
             if (obt_xml_node_contains(n, "mouse"))
                 config_primary_monitor = OB_PLACE_MONITOR_MOUSE;
-            /* Openbox's default, not owbox's */
+            /* Openbox's default, not owlbox's */
             else if (obt_xml_node_contains(n, "active"))
                 config_primary_monitor = OB_PLACE_MONITOR_ACTIVE;
             else if (obt_xml_node_contains(n, "current"))
@@ -1155,7 +1155,7 @@ static void bind_default_mouse(void)
                    it->mact, actions_parse_string(it->actname));
 }
 
-/* ---- owbox extensions ---- */
+/* ---- owlbox extensions ---- */
 
 static gchar* node_string_or_null(xmlNodePtr n)
 {
@@ -1173,7 +1173,7 @@ static gint node_tristate(xmlNodePtr node, const gchar *name)
     return n ? obt_xml_node_bool(n) : -1;
 }
 
-static void parse_owbox_keyboard(xmlNodePtr node)
+static void parse_owlbox_keyboard(xmlNodePtr node)
 {
     xmlNodePtr n;
 
@@ -1194,7 +1194,7 @@ static void parse_owbox_keyboard(xmlNodePtr node)
         config_kb_numlock = obt_xml_node_bool(n);
 }
 
-static void parse_owbox_libinput(xmlNodePtr node)
+static void parse_owlbox_libinput(xmlNodePtr node)
 {
     xmlNodePtr n;
 
@@ -1270,7 +1270,7 @@ static void parse_owbox_libinput(xmlNodePtr node)
     }
 }
 
-static void parse_owbox_outputs(xmlNodePtr node)
+static void parse_owlbox_outputs(xmlNodePtr node)
 {
     xmlNodePtr n;
 
@@ -1339,18 +1339,18 @@ static void parse_owbox_outputs(xmlNodePtr node)
     }
 }
 
-static void parse_owbox(xmlNodePtr node, gpointer d)
+static void parse_owlbox(xmlNodePtr node, gpointer d)
 {
     xmlNodePtr n, c;
 
     node = node->children;
 
     if ((n = obt_xml_find_node(node, "keyboard")))
-        parse_owbox_keyboard(n->children);
+        parse_owlbox_keyboard(n->children);
     if ((n = obt_xml_find_node(node, "libinput")))
-        parse_owbox_libinput(n);
+        parse_owlbox_libinput(n);
     if ((n = obt_xml_find_node(node, "outputs")))
-        parse_owbox_outputs(n);
+        parse_owlbox_outputs(n);
     if ((n = obt_xml_find_node(node, "cursor"))) {
         if ((c = obt_xml_find_node(n->children, "theme"))) {
             g_free(config_cursor_theme);
@@ -1500,12 +1500,12 @@ void config_read_scale(xmlNodePtr root)
 {
     xmlNodePtr n;
 
-    if (root && (n = obt_xml_find_node(root->children, "owbox")) &&
+    if (root && (n = obt_xml_find_node(root->children, "owlbox")) &&
         (n = obt_xml_find_node(n->children, "scale")))
     {
         gchar *s = obt_xml_node_string(n);
         gdouble d = g_ascii_strtod(s, NULL);
-        /* a percentage, like owbox Settings shows */
+        /* a percentage, like owlbox Settings shows */
         if (strchr(s, '%')) d /= 100.0;
         if (d > 0)
             config_scale = CLAMP(d, 0.5, 4.0);
@@ -1513,7 +1513,7 @@ void config_read_scale(xmlNodePtr root)
     }
 }
 
-static void owbox_defaults(void)
+static void owlbox_defaults(void)
 {
     const gchar *s;
 
@@ -1525,7 +1525,7 @@ static void owbox_defaults(void)
     config_libinput = NULL;
     config_outputs = NULL;
     {
-        /* what the session had before owbox exported its own */
+        /* what the session had before owlbox exported its own */
         static gchar *env_theme = NULL;
         static gint env_size = 0;
         static gboolean env_read = FALSE;
@@ -1575,7 +1575,7 @@ static void owbox_defaults(void)
     config_snap_drag_unmaximize = TRUE;
 }
 
-static void owbox_free(void)
+static void owlbox_free(void)
 {
     GSList *it;
 
@@ -1714,16 +1714,16 @@ void config_startup(ObtXmlInst *i)
 
     obt_xml_register(i, "applications", parse_per_app_settings, NULL);
 
-    owbox_defaults();
+    owlbox_defaults();
 
-    obt_xml_register(i, "owbox", parse_owbox, NULL);
+    obt_xml_register(i, "owlbox", parse_owlbox, NULL);
 }
 
 void config_shutdown(void)
 {
     GSList *it;
 
-    owbox_free();
+    owlbox_free();
 
     g_free(config_theme);
 

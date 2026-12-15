@@ -1,6 +1,6 @@
 #include "actions.h"
 
-/* owbox has no dock (dockapps are an X thing, panels are layer shell
+/* owlbox has no dock (dockapps are an X thing, panels are layer shell
    surfaces), the dock actions are accepted and do nothing so Openbox
    configurations work unchanged */
 

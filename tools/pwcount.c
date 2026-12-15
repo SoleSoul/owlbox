@@ -1,4 +1,4 @@
-/* owbox-pwcount FD NODE SECONDS [TARGET]: count the video frames a PipeWire
+/* owlbox-pwcount FD NODE SECONDS [TARGET]: count the video frames a PipeWire
    node sends, for testing screen sharing (see tools/screencast-test.py).
    FD is a PipeWire remote (-1 for the default), TARGET the node's
    object.serial. */

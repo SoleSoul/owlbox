@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""A smoke test of owbox on the headless backend.
+"""A smoke test of owlbox on the headless backend.
 
     tests/smoke.py [--keep]
-    OWBOX_ARGS=--debug-focus tests/smoke.py --keep   (more owbox options)
-    OWBOX_BUILD=build-asan tests/smoke.py            (another build directory)
+    OWLBOX_ARGS=--debug-focus tests/smoke.py --keep   (more owlbox options)
+    OWLBOX_BUILD=build-asan tests/smoke.py            (another build directory)
 
-Runs build/owbox with data/rc.xml, opens windows with foot (and an X
-application when one is installed), drives them with build/owbox-input and
-checks the results with "owbox --msg windows".  --keep leaves the output
+Runs build/owlbox with data/rc.xml, opens windows with foot (and an X
+application when one is installed), drives them with build/owlbox-input and
+checks the results with "owlbox --msg windows".  --keep leaves the output
 directory (log, screenshots) in place.  Exits non-zero on failure.
 """
 
@@ -23,10 +23,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-BUILD = os.path.abspath(os.environ.get("OWBOX_BUILD",
+BUILD = os.path.abspath(os.environ.get("OWLBOX_BUILD",
                                        os.path.join(ROOT, "build")))
-OWBOX = os.path.join(BUILD, "owbox")
-INPUT = os.path.join(BUILD, "owbox-input")
+OWLBOX = os.path.join(BUILD, "owlbox")
+INPUT = os.path.join(BUILD, "owlbox-input")
 
 failures = []
 
@@ -38,7 +38,7 @@ def run(out, *cmd, timeout=20, check=False):
 
 
 def windows(out):
-    r = run(out, OWBOX, "--msg", "windows", timeout=5)
+    r = run(out, OWLBOX, "--msg", "windows", timeout=5)
     return [json.loads(line) for line in r.stdout.splitlines() if line]
 
 
@@ -121,7 +121,7 @@ def pixel(out, x, y):
 
 
 def action(out, xml):
-    run(out, OWBOX, "--msg", "action " + xml, timeout=5)
+    run(out, OWLBOX, "--msg", "action " + xml, timeout=5)
     time.sleep(0.5)
 
 
@@ -267,27 +267,27 @@ def test_reload_recovery(out):
         with open(rc, "w") as f:
             f.write(text)
         time.sleep(0.6)
-        d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+        d = json.loads(run(out, OWLBOX, "--msg", "desktops").stdout)
         check("incomplete saves keep the loaded configuration",
               len(d["names"]) == 6 and
-              run(out, OWBOX, "--msg", "config-file").stdout.strip() == rc, d)
+              run(out, OWLBOX, "--msg", "config-file").stdout.strip() == rc, d)
     def syntax_dialog():
-        return [w["title"] for w in windows(out)] == ["owbox Syntax Error"]
+        return [w["title"] for w in windows(out)] == ["owlbox Syntax Error"]
 
-    log = open(os.path.join(out, "cache", "owbox", "owbox.log"),
+    log = open(os.path.join(out, "cache", "owlbox", "owlbox.log"),
                errors="replace").read()
     check("a bad reload reports its file and line and shows one dialog",
           syntax_dialog() and rc + '" line 2' in log)
     inp(out, "key", "Escape")
     check("the syntax dialog can be dismissed", not wait_windows(out, 0))
-    run(out, OWBOX, "--reconfigure", timeout=5)
+    run(out, OWLBOX, "--reconfigure", timeout=5)
     time.sleep(.3)
     check("manual reload also reports syntax errors", syntax_dialog())
     with open(rc + ".new", "w") as f:
         f.write(orig)
     os.replace(rc + ".new", rc)
     time.sleep(0.6)
-    d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+    d = json.loads(run(out, OWLBOX, "--msg", "desktops").stdout)
     check("automatic reload resumes and clears the error after replacement",
           len(d["names"]) == 4 and not windows(out), d)
 
@@ -295,13 +295,13 @@ def test_reload_recovery(out):
 def test_desktop_names(out):
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
-    default = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)["names"]
+    default = json.loads(run(out, OWLBOX, "--msg", "desktops").stdout)["names"]
     for name in ("Mail", "Chat", ""):
         with open(rc, "w") as f:
             f.write(orig.replace("<names>", "<names><name>%s</name>" % name)
                     if name else orig)
         time.sleep(0.6)
-        names = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)["names"]
+        names = json.loads(run(out, OWLBOX, "--msg", "desktops").stdout)["names"]
         check("reload desktop name " + (name or "defaults"),
               names[0] == (name or default[0]), names)
 
@@ -309,7 +309,7 @@ def test_desktop_names(out):
 def test_remove_desktop(out):
     action(out, '<action name="GoToDesktop"><to>4</to></action>')
     action(out, '<action name="RemoveDesktopLast"/>')
-    d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+    d = json.loads(run(out, OWLBOX, "--msg", "desktops").stdout)
     check("removing the active last desktop selects its predecessor",
           d["current"] == 2 and len(d["names"]) == 3, d)
     action(out, '<action name="AddDesktopLast"/>')
@@ -317,7 +317,7 @@ def test_remove_desktop(out):
 
 
 def test_scale(out):
-    """<owbox><scale> makes the frame larger and keeps the window's size"""
+    """<owlbox><scale> makes the frame larger and keeps the window's size"""
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
     subprocess.Popen([os.path.join(HERE, "run.sh"), out, "foot"],
@@ -349,14 +349,14 @@ def test_scale(out):
 
 
 def outputs(out):
-    r = run(out, OWBOX, "--msg", "outputs", timeout=5)
+    r = run(out, OWLBOX, "--msg", "outputs", timeout=5)
     return [json.loads(l) for l in r.stdout.splitlines() if l.startswith("{")]
 
 
 def test_lock(out):
     """The locker can rely on every active output having presented."""
-    r = run(out, os.path.join(BUILD, "owbox-test-lock"), timeout=5)
-    log = open(os.path.join(out, "owbox.log")).read()
+    r = run(out, os.path.join(BUILD, "owlbox-test-lock"), timeout=5)
+    log = open(os.path.join(out, "owlbox.log")).read()
     done = log.find("Lock presented on all outputs")
     check("lock waits for every output", r.returncode == 0 and done >= 0 and
           all("Lock frame presented on " + o["name"] in log[:done]
@@ -368,7 +368,7 @@ def check_animation(o, flag, log):
     dots = os.path.join(o, "dots")
     with open(dots, "w") as f:
         p = subprocess.Popen([os.path.join(HERE, "run.sh"), o,
-                              os.path.join(BUILD, "owbox-test-animate")],
+                              os.path.join(BUILD, "owlbox-test-animate")],
                              stdout=f)
     try:
         time.sleep(1)
@@ -395,9 +395,9 @@ def test_failed_frames(out):
     o = os.path.join(out, "failed-frames")
     os.mkdir(o)
     flag = os.path.join(o, "fail")
-    log = os.path.join(o, "owbox.log")
-    env = dict(os.environ, OWBOX=os.path.join(BUILD, "owbox-test-render"),
-               OWBOX_TEST_FAIL_FRAME=flag, OUTPUTS="1")
+    log = os.path.join(o, "owlbox.log")
+    env = dict(os.environ, OWLBOX=os.path.join(BUILD, "owlbox-test-render"),
+               OWLBOX_TEST_FAIL_FRAME=flag, OUTPUTS="1")
     subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
                     os.path.join(out, "rc.xml")], env=env, check=True)
     try:
@@ -405,14 +405,14 @@ def test_failed_frames(out):
         earlier = open(log).read().count("Rejected test frame")
         open(flag, "w").close()
         with subprocess.Popen([os.path.join(HERE, "run.sh"), o,
-                               os.path.join(BUILD, "owbox-test-lock")]) as p:
+                               os.path.join(BUILD, "owlbox-test-lock")]) as p:
             try:
                 deadline = time.monotonic() + 3
                 while (open(log).read().count("Rejected test frame") ==
                        earlier and time.monotonic() < deadline):
                     time.sleep(.02)
                 time.sleep(.25)
-                reply = run(o, OWBOX, "--msg", "outputs", timeout=2)
+                reply = run(o, OWLBOX, "--msg", "outputs", timeout=2)
                 count = (open(log).read().count("Rejected test frame") -
                          earlier)
                 check("lock retries are paced and IPC stays responsive",
@@ -436,7 +436,7 @@ def test_failed_frames(out):
 
 
 def test_idle(out):
-    """<owbox><idle>: the monitors turn off, lock, and wake on input"""
+    """<owlbox><idle>: the monitors turn off, lock, and wake on input"""
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
     flag = os.path.join(out, "locked")
@@ -452,7 +452,7 @@ def test_idle(out):
     o = outputs(out)[0]
     check("idle turns the monitors off", not o["power"] and o["enabled"], o)
     check("and locks the screen", os.path.exists(flag))
-    run(out, OWBOX, "--reconfigure", timeout=5)
+    run(out, OWLBOX, "--reconfigure", timeout=5)
     time.sleep(0.5)
     # A sleeping output can reject screencopy or wait for the next
     # frame. In both cases verify that capture works again after wake.
@@ -494,7 +494,7 @@ for line in sys.stdin:
     print("done", flush=True)
 """
 
-# a logind on the test's system bus: prints the session hints owbox sets
+# a logind on the test's system bus: prints the session hints owlbox sets
 # ("SetIdleHint True"), and takes BlockInhibited ("idle" or "") from its
 # input
 MOCK_LOGIND = r"""
@@ -550,7 +550,7 @@ loop.run()
 
 def test_idle_dbus(out):
     """Keeping the monitors on through D-Bus (org.freedesktop.ScreenSaver,
-    not logind's idle inhibitors) and logind's session hints, with an owbox on
+    not logind's idle inhibitors) and logind's session hints, with an owlbox on
     its own session and system buses"""
     if not shutil.which("dbus-daemon") or \
             not importlib.util.find_spec("gi"):
@@ -572,7 +572,7 @@ def test_idle_dbus(out):
                 .replace("<lockCommand></lockCommand>",
                          "<lockCommand>true</lockCommand>"))
     env = dict(os.environ, DBUS_SESSION_BUS_ADDRESS=buses[0][0],
-               DBUS_SYSTEM_BUS_ADDRESS=buses[1][0], OWBOX_TEST_BUSES="1")
+               DBUS_SYSTEM_BUS_ADDRESS=buses[1][0], OWLBOX_TEST_BUSES="1")
     procs = []
 
     def start(script):
@@ -602,7 +602,7 @@ def test_idle_dbus(out):
                         "--config-file", rc], env=env, check=True)
         time.sleep(0.5)
         hints = [logind.stdout.readline().strip() for i in range(2)]
-        check("owbox resets logind's hints at the start",
+        check("owlbox resets logind's hints at the start",
               sorted(hints) == ["SetIdleHint False", "SetLockedHint False"],
               hints)
 
@@ -645,7 +645,7 @@ def test_idle_dbus(out):
         subprocess.run([os.path.join(HERE, "stop.sh"), o])
         for address, pid in buses:
             os.kill(int(pid), signal.SIGTERM)
-        log = open(os.path.join(o, "owbox.log"), errors="replace").read()
+        log = open(os.path.join(o, "owlbox.log"), errors="replace").read()
         bad = [l for l in log.splitlines() if "CRITICAL" in l or
                "Sanitizer" in l and "ERROR" in l or "runtime error:" in l]
         check("no critical messages or sanitizer reports in its log",
@@ -704,7 +704,7 @@ def test_stacked_outputs(out):
     with open(cfg, "w") as f:
         json.dump(dict(layer="top", position="top", height=32), f)
     subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file", rc],
-                   env=dict(os.environ, OUTPUTS="2", OWBOX=OWBOX), check=True)
+                   env=dict(os.environ, OUTPUTS="2", OWLBOX=OWLBOX), check=True)
     clients = []
 
     def start(*args):
@@ -827,8 +827,8 @@ def test_menus(out):
 
 
 def test_client_move(out):
-    """A window that draws its own titlebar (GTK 4, here foot) asks owbox to
-    move it with the press it holds, and owbox takes the press"""
+    """A window that draws its own titlebar (GTK 4, here foot) asks owlbox to
+    move it with the press it holds, and owlbox takes the press"""
     before = {w["id"] for w in windows(out)}
     p = subprocess.Popen([os.path.join(HERE, "run.sh"), out, "foot",
                           "-o", "csd.preferred=client"],
@@ -855,7 +855,7 @@ def test_client_move(out):
 
 def test_client_window_menu(out):
     """A window that draws its own titlebar shows the window menu at a right
-    click there, as owbox's titlebar does"""
+    click there, as owlbox's titlebar does"""
     before_ids = {w["id"] for w in windows(out)}
     p = subprocess.Popen([os.path.join(HERE, "run.sh"), out, sys.executable,
                           os.path.join(HERE, "gtk4-window.py"), "gtk4"],
@@ -902,7 +902,7 @@ def test_share_menu_press(out):
                                   "down", "left", "sleep", "1500",
                                   "up", "left"])
         time.sleep(0.5)
-        chooser = subprocess.Popen([os.path.join(HERE, "run.sh"), out, OWBOX,
+        chooser = subprocess.Popen([os.path.join(HERE, "run.sh"), out, OWLBOX,
                                     "--choose-share"],
                                    stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, text=True)
@@ -938,7 +938,7 @@ def window(out, wid):
 
 
 def desktops(out):
-    r = run(out, OWBOX, "--msg", "desktops", timeout=5)
+    r = run(out, OWLBOX, "--msg", "desktops", timeout=5)
     return json.loads(r.stdout.splitlines()[0])
 
 
@@ -1056,7 +1056,7 @@ def test_openbox(out):
 
 
 def test_openbox_placement(out):
-    """<owbox><placement>openbox</placement>: Openbox's Smart placement,
+    """<owlbox><placement>openbox</placement>: Openbox's Smart placement,
     the middle of an empty screen, then corners"""
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
@@ -1145,7 +1145,7 @@ def test_ime(out):
     text = os.path.join(o, "typed")
     try:
         deadline = time.time() + 8
-        owlog = os.path.join(out, "owbox.log")
+        owlog = os.path.join(out, "owlbox.log")
         while time.time() < deadline and \
                 "An input method started" not in open(owlog).read():
             time.sleep(0.2)
@@ -1212,9 +1212,9 @@ def test_x11(out):
 
 def main():
     keep = "--keep" in sys.argv
-    out = tempfile.mkdtemp(prefix="owbox-smoke-")
+    out = tempfile.mkdtemp(prefix="owlbox-smoke-")
     # Super's launcher does nothing, so the tests don't depend on one
-    env = dict(os.environ, OWBOX=OWBOX, OWBOX_LAUNCHER="true")
+    env = dict(os.environ, OWLBOX=OWLBOX, OWLBOX_LAUNCHER="true")
     # the default configuration, with the default menu
     rc = open(os.path.join(ROOT, "data", "rc.xml")).read()
     rc = rc.replace("<file>menu.xml</file>", "<file>%s</file>" %
@@ -1223,7 +1223,7 @@ def main():
         f.write(rc)
     subprocess.run([os.path.join(HERE, "headless.sh"), out,
                     "--config-file", os.path.join(out, "rc.xml"),
-                    *os.environ.get("OWBOX_ARGS", "").split()],
+                    *os.environ.get("OWLBOX_ARGS", "").split()],
                    env=env, check=True)
     pid = int(open(os.path.join(out, "pid")).read())
     try:
@@ -1256,10 +1256,10 @@ def main():
             alive = True
         except OSError:
             alive = False
-        check("owbox is still running", alive)
+        check("owlbox is still running", alive)
     finally:
         subprocess.run([os.path.join(HERE, "stop.sh"), out])
-        log = open(os.path.join(out, "owbox.log"), errors="replace").read()
+        log = open(os.path.join(out, "owlbox.log"), errors="replace").read()
         bad = [l for l in log.splitlines() if "CRITICAL" in l]
         check("no critical messages in the log", not bad, bad[:3])
         # reports of a build with -Db_sanitize=address,undefined, the

@@ -1,7 +1,7 @@
 #include "actions.h"
 #include "panels.h"
 
-/* owbox: show the panels above the dimmed windows, and run a launcher, or
+/* owlbox: show the panels above the dimmed windows, and run a launcher, or
    hide them if they are shown.  See panels.c.
 
    <action name="TogglePanels"><launcher>fuzzel</launcher></action> */

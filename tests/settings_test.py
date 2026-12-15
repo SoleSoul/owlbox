@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of owbox-settings: its rc.xml editing, and its window.
+"""Tests of owlbox-settings: its rc.xml editing, and its window.
 
     tests/settings_test.py
 """
@@ -14,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "settings"))
 
-from owbox_settings.rcxml import RcXml, SaveConflict  # noqa: E402
-from owbox_settings.keybinds import (KeyBindings, key_label,  # noqa: E402
+from owlbox_settings.rcxml import RcXml, SaveConflict  # noqa: E402
+from owlbox_settings.keybinds import (KeyBindings, key_label,  # noqa: E402
                                     tap_from_keys)
 
 failures = []
@@ -29,20 +29,20 @@ def check(name, cond, detail=""):
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="owbox-settings-test-")
+    tmp = tempfile.mkdtemp(prefix="owlbox-settings-test-")
     path = os.path.join(tmp, "rc.xml")
     shutil.copy(os.path.join(ROOT, "data", "rc.xml"), path)
     original = open(path).read()
 
     rc = RcXml(path)
     check("reads the theme", rc.get("theme/name") == "Clearlooks")
-    check("reads an owbox setting", rc.get_int("owbox/keyboard/repeatRate") == 25)
+    check("reads an owlbox setting", rc.get_int("owlbox/keyboard/repeatRate") == 25)
     check("reads an attribute path",
           rc.get("theme/font[place=ActiveWindow]/size") == "8",
           rc.get("theme/font[place=ActiveWindow]/size"))
 
     rc.set("theme/name", "Onyx")
-    rc.set("owbox/keyboard/layout", "us,il")
+    rc.set("owlbox/keyboard/layout", "us,il")
     rc.set_bool("focus/followMouse", True)
     rc.set("desktops/names/name", "Work")
     kb = KeyBindings(rc)
@@ -60,7 +60,7 @@ def main():
     rc2 = RcXml(path)
     kb2 = KeyBindings(rc2)
     check("values are saved", rc2.get("theme/name") == "Onyx" and
-          rc2.get("owbox/keyboard/layout") == "us,il" and
+          rc2.get("owlbox/keyboard/layout") == "us,il" and
           rc2.get_bool("focus/followMouse"))
     check("bindings are added and removed", len(kb2.bindings()) == n and
           kb2.find("W-Return") and not kb2.find("W-d"))
@@ -134,16 +134,16 @@ def main():
     other = RcXml(path)
     other.set("theme/name", "Clearlooks")
     other.save()
-    editor.set("owbox/keyboard/repeatRate", "33")
+    editor.set("owlbox/keyboard/repeatRate", "33")
     editor.save()
     merged = RcXml(path)
     check("an independent external edit survives a save",
           merged.get("theme/name") == "Clearlooks" and
-          merged.get("owbox/keyboard/repeatRate") == "33")
+          merged.get("owlbox/keyboard/repeatRate") == "33")
     editor.set("theme/name", "Bear2")
     previous = os.stat(path).st_ino
     for rate in (33, 34, 35):
-        editor.set("owbox/keyboard/repeatRate", str(rate))
+        editor.set("owlbox/keyboard/repeatRate", str(rate))
         try:
             editor.save()
         except SaveConflict as e:
@@ -152,7 +152,7 @@ def main():
                   e.paths == ["theme/name"] and e.written == (rate != 33) and
                   (rate != 33 or os.stat(path).st_ino == previous) and
                   disk.get("theme/name") == "Clearlooks" and
-                  disk.get_int("owbox/keyboard/repeatRate") == rate)
+                  disk.get_int("owlbox/keyboard/repeatRate") == rate)
         else:
             check("a conflicting save warns", False)
     editor.set("theme/name", "Clearlooks")
@@ -162,12 +162,12 @@ def main():
     merged.set("theme/name", "Onyx")
     merged.save()
 
-    # an older rc.xml, without some of owbox's default bindings, gets them
+    # an older rc.xml, without some of owlbox's default bindings, gets them
     # from the system's (XDG_CONFIG_DIRS)
     sysdir = os.path.join(tmp, "sys")
-    os.makedirs(os.path.join(sysdir, "owbox"))
+    os.makedirs(os.path.join(sysdir, "owlbox"))
     shutil.copy(os.path.join(ROOT, "data", "rc.xml"),
-                os.path.join(sysdir, "owbox", "rc.xml"))
+                os.path.join(sysdir, "owlbox", "rc.xml"))
     os.environ["XDG_CONFIG_DIRS"] = sysdir
     old = os.path.join(tmp, "old.xml")
     shutil.copy(os.path.join(ROOT, "data", "rc.xml"), old)
@@ -209,7 +209,7 @@ def main():
     check("the look of applications is read back",
           r.stdout.split("\n")[0] == "WhiteSur-Dark Papirus 32 prefer-dark",
           r.stdout + r.stderr)
-    check("title bars are like owbox's", r.stdout.split("\n")[1:3] ==
+    check("title bars are like owlbox's", r.stdout.split("\n")[1:3] ==
           ["icon:minimize,maximize,close toggle-maximize lower menu",
            "close,maximize:minimize,icon minimize none none"], r.stdout + r.stderr)
     ini = open(os.path.join(cfg, "gtk-3.0", "settings.ini")).read()
@@ -231,26 +231,26 @@ def main():
     check_other(tmp)
     check_defaults(tmp)
 
-    # owbox reads the result without complaints
-    owbox = os.path.join(ROOT, "build", "owbox")
+    # owlbox reads the result without complaints
+    owlbox = os.path.join(ROOT, "build", "owlbox")
     out = os.path.join(tmp, "run")
     subprocess.run([os.path.join(HERE, "headless.sh"), out,
-                    "--config-file", path], env=dict(os.environ, OWBOX=owbox),
+                    "--config-file", path], env=dict(os.environ, OWLBOX=owlbox),
                    check=True)
     subprocess.run(["sleep", "1"])
-    log = open(os.path.join(out, "owbox.log"), errors="replace").read()
-    check("owbox loads it", "Loaded config file " + path in log and
+    log = open(os.path.join(out, "owlbox.log"), errors="replace").read()
+    check("owlbox loads it", "Loaded config file " + path in log and
           "syntax error" not in log.lower())
-    r = subprocess.run([os.path.join(HERE, "run.sh"), out, owbox, "--msg",
+    r = subprocess.run([os.path.join(HERE, "run.sh"), out, owlbox, "--msg",
                         "outputs"], capture_output=True, text=True, timeout=10)
     check("the current monitor, for the brightness keys",
           r.stdout.count('"current":true') == 1, r.stdout)
 
-    # owbox Settings' window, in that owbox, builds and shows every page
+    # owlbox Settings' window, in that owlbox, builds and shows every page
     cfg = os.path.join(tmp, "window-config")
     os.makedirs(cfg)
     data = os.path.join(tmp, "data")
-    preview = os.path.join(data, "owbox", "themes", "Preview test")
+    preview = os.path.join(data, "owlbox", "themes", "Preview test")
     os.makedirs(os.path.dirname(preview))
     os.symlink(os.path.join(ROOT, "data", "themes", "Clearlooks"), preview)
     r = subprocess.run([os.path.join(HERE, "run.sh"), out, sys.executable,
@@ -259,21 +259,21 @@ def main():
                                 XDG_DATA_DIRS=data + ":/usr/local/share:/usr/share",
                                 XDG_CACHE_HOME=os.path.join(tmp, "cache"),
                                 GSETTINGS_BACKEND="keyfile",
-                                PATH=os.path.dirname(owbox) + os.pathsep +
+                                PATH=os.path.dirname(owlbox) + os.pathsep +
                                 os.environ["PATH"]),
                        capture_output=True, text=True, timeout=60)
     subprocess.run([os.path.join(HERE, "stop.sh"), out])
     check("the window shows every page", r.stdout.strip() ==
           "pages: theme appearance windows desktops panels displays sound "
           "keyboard mouse keys applications defaults autostart other\n"
-          "the panels key keeps its launcher: owbox-launcher" and
+          "the panels key keeps its launcher: owlbox-launcher" and
           "Traceback" not in r.stderr,
           r.stdout + r.stderr[-2000:])
 
-    saved = os.path.join(cfg, "owbox", "rc.xml")
+    saved = os.path.join(cfg, "owlbox", "rc.xml")
     check("closing immediately saves the last edit",
           os.path.isfile(saved) and
-          RcXml(saved).get_int("owbox/keyboard/repeatRate") == 38)
+          RcXml(saved).get_int("owlbox/keyboard/repeatRate") == 38)
 
     if not failures:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -302,35 +302,35 @@ def check_merge(tmp):
     editor, other = start(theme)
     other.set("theme/name", "Bear2")
     other.save()
-    editor.set("owbox/keyboard/layout", "us")
+    editor.set("owlbox/keyboard/layout", "us")
     editor.save()
     disk = RcXml(path)
-    check("the first owbox setting merges with an external theme change",
+    check("the first owlbox setting merges with an external theme change",
           disk.get("theme/name") == "Bear2" and
-          disk.get("owbox/keyboard/layout") == "us")
+          disk.get("owlbox/keyboard/layout") == "us")
 
     editor, other = start(theme)
-    other.set("owbox/keyboard/layout", "il")
+    other.set("owlbox/keyboard/layout", "il")
     other.save()
-    editor.set("owbox/keyboard/repeatRate", "32")
+    editor.set("owlbox/keyboard/repeatRate", "32")
     editor.save()
-    editor.set("owbox/keyboard/repeatRate", "33")
+    editor.set("owlbox/keyboard/repeatRate", "33")
     editor.save()
     disk = RcXml(path)
     check("two editors can add settings in the same new section",
-          disk.get("owbox/keyboard/layout") == "il" and
-          disk.get_int("owbox/keyboard/repeatRate") == 33 and
+          disk.get("owlbox/keyboard/layout") == "il" and
+          disk.get_int("owlbox/keyboard/repeatRate") == 33 and
           open(path).read().count("<keyboard>") == 1)
 
     editor, other = start(theme + "<desktops><number>3</number></desktops>")
     other.unset("desktops/number")
     other.save()
     editor.set("desktops/number", "5")
-    editor.set("owbox/scale", "1.2")
+    editor.set("owlbox/scale", "1.2")
     check("a deletion conflicts with an edit but allows another addition",
           conflict(editor, ["desktops/number"], True) and
           RcXml(path).get("desktops/number") is None and
-          RcXml(path).get("owbox/scale") == "1.2")
+          RcXml(path).get("owlbox/scale") == "1.2")
     check("retrying a deletion conflict leaves the file alone",
           conflict(editor, ["desktops/number"], False))
 
@@ -382,8 +382,8 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-echo "$dev $*" >> "$OWBOX_TEST_ROOT/calls"
-b=$OWBOX_TEST_ROOT/sys/class/backlight/${dev:?}
+echo "$dev $*" >> "$OWLBOX_TEST_ROOT/calls"
+b=$OWLBOX_TEST_ROOT/sys/class/backlight/${dev:?}
 max=$(cat "$b/max_brightness") cur=$(cat "$b/brightness")
 case $1 in
     set) case $2 in
@@ -400,10 +400,10 @@ echo "$dev,backlight,$cur,$((cur * 100 / max))%,$max"
 
 DDCUTIL = r"""#!/bin/sh
 # ddcutil detect --terse | --bus N getvcp 10 --brief | --bus N setvcp 10 V
-echo "ddcutil $*" >> "$OWBOX_TEST_ROOT/calls"
+echo "ddcutil $*" >> "$OWLBOX_TEST_ROOT/calls"
 case $1 in
-    detect) cat "$OWBOX_TEST_ROOT/detect"; exit ;;
-    --bus) f=$OWBOX_TEST_ROOT/vcp-$2 ;;
+    detect) cat "$OWLBOX_TEST_ROOT/detect"; exit ;;
+    --bus) f=$OWLBOX_TEST_ROOT/vcp-$2 ;;
 esac
 [ -e "$f" ] || { echo "Bus cannot be used for DDC/CI communication."; exit 1; }
 case $* in
@@ -426,7 +426,7 @@ Invalid display
 
 
 def check_brightness(tmp):
-    """owbox-brightness, on a fake /sys with laptops' backlight devices and
+    """owlbox-brightness, on a fake /sys with laptops' backlight devices and
     monitors over DDC/CI"""
     root = os.path.join(tmp, "brightness")
     sysfs = os.path.join(root, "sys")
@@ -436,7 +436,7 @@ def check_brightness(tmp):
         os.makedirs(d)
     for name, text in (("brightnessctl", BRIGHTNESSCTL),
                        ("ddcutil", DDCUTIL),
-                       ("owbox", "#!/bin/sh\necho '{\"name\":\"DP-1\","
+                       ("owlbox", "#!/bin/sh\necho '{\"name\":\"DP-1\","
                         "\"current\":false}'\necho '{\"name\":\"eDP-1\","
                         "\"current\":true}'\n")):
         with open(os.path.join(bindir, name), "w") as f:
@@ -470,9 +470,9 @@ def check_brightness(tmp):
         shutil.rmtree(os.path.realpath(link))
         os.unlink(link)
 
-    env = dict(os.environ, OWBOX_TEST_ROOT=root, XDG_RUNTIME_DIR=run,
+    env = dict(os.environ, OWLBOX_TEST_ROOT=root, XDG_RUNTIME_DIR=run,
                PATH=bindir + os.pathsep + os.environ["PATH"])
-    script = os.path.join(ROOT, "data", "owbox-brightness")
+    script = os.path.join(ROOT, "data", "owlbox-brightness")
 
     def brightness(*args, path=None):
         if os.path.exists(os.path.join(root, "calls")):
@@ -521,7 +521,7 @@ def check_brightness(tmp):
         check("brightness works with notifications " + service,
               r[0] == 0 and r[2] == "intel_backlight set 5%-\n", r)
     check("the notification ID is saved on success",
-          open(os.path.join(run, "owbox-brightness.id")).read().strip() == "42")
+          open(os.path.join(run, "owlbox-brightness.id")).read().strip() == "42")
     os.unlink(notify)
     remove("intel_backlight")
     backlight("nvidia_0", "raw", drm)
@@ -597,7 +597,7 @@ SOURCES = """[
 
 def check_sound(tmp):
     """The Sound page's devices, and what it asks the sound server"""
-    from owbox_settings import sound
+    from owlbox_settings import sound
     sinks = sound.parse_devices(SINKS)
     sources = sound.parse_devices(SOURCES)
     check("a sink's monitor isn't an input",
@@ -651,7 +651,7 @@ def check_other(tmp):
         f.write("[Desktop Entry]\nType=Application\nName=Wireless\n"
                 "Exec=iwgtk %u\n")
     code = """if 1:
-        from owbox_settings.page_other import find_program
+        from owlbox_settings.page_other import find_program
         net = [("nm-connection-editor", "network-manager-applet"),
                ("iwgtk", "iwgtk")]
         c, p, app = find_program(net)
@@ -684,7 +684,7 @@ DEFAULTS_APPS = {
 }
 
 DEFAULTS_CODE = """if 1:
-    from owbox_settings import defaultapps as d
+    from owlbox_settings import defaultapps as d
     def ids(apps):
         return " ".join(a.get_id() for a in apps)
     print("missing:", d.missing_default("x-scheme-handler/http"))
@@ -710,7 +710,7 @@ DEFAULTS_CODE = """if 1:
 def check_defaults(tmp):
     """Default Applications: the applications for each, the default that
     isn't installed, and the choices written where every program reads
-    them, the terminal's read by owbox-terminal"""
+    them, the terminal's read by owlbox-terminal"""
     base = os.path.join(tmp, "defaults")
     apps = os.path.join(base, "data", "applications")
     cfg = os.path.join(base, "config")
@@ -744,7 +744,7 @@ def check_defaults(tmp):
                XDG_CONFIG_DIRS=os.path.join(base, "nowhere"),
                XDG_DATA_HOME=os.path.join(base, "nowhere"),
                XDG_DATA_DIRS=os.path.join(base, "data"),
-               XDG_CURRENT_DESKTOP="owbox",
+               XDG_CURRENT_DESKTOP="owlbox",
                PATH=bindir + os.pathsep + "/usr/bin")
     env.pop("TERMINAL", None)
     r = subprocess.run([sys.executable, "-c", DEFAULTS_CODE],
@@ -774,10 +774,10 @@ def check_defaults(tmp):
     terms = open(os.path.join(cfg, "xdg-terminals.list")).read()
     check("the terminal goes first in xdg-terminals.list, keeping the rest",
           terms == "# mine\nterm.desktop\n-other.desktop\n", terms)
-    r = subprocess.run([os.path.join(ROOT, "data", "owbox-terminal"), "-e",
+    r = subprocess.run([os.path.join(ROOT, "data", "owlbox-terminal"), "-e",
                         "top", "-d", "1"], capture_output=True, text=True,
                        timeout=30, env=env)
-    check("owbox-terminal runs it", r.stdout ==
+    check("owlbox-terminal runs it", r.stdout ==
           os.path.join(bindir, "fake-term") + " --title=T -x top -d 1\n",
           r.stdout + r.stderr)
 
@@ -797,13 +797,13 @@ def keyfile_groups(path):
 def check_autostart(tmp):
     """The applications and services the Autostart page lists, and turning
     them off and on"""
-    from owbox_settings import autostart, services
+    from owlbox_settings import autostart, services
     saved = {k: os.environ.get(k) for k in
              ("XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_CURRENT_DESKTOP")}
     home = os.path.join(tmp, "auto-home")
     system = os.path.join(tmp, "auto-system")
     os.environ.update(XDG_CONFIG_HOME=home, XDG_CONFIG_DIRS=system,
-                      XDG_CURRENT_DESKTOP="owbox")
+                      XDG_CURRENT_DESKTOP="owlbox")
 
     def write(path, text):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -820,7 +820,7 @@ def check_autostart(tmp):
 
     def listed():
         return [(e.name, e.on) for e in autostart.xdg_entries()]
-    check("lists the applications meant for owbox", listed() ==
+    check("lists the applications meant for owlbox", listed() ==
           [("A", True), ("D", False)], listed())
     a = autostart.xdg_entries()[0]
     autostart.set_xdg_on(a, False)
@@ -882,7 +882,7 @@ def check_autostart(tmp):
 def desktop_main():
     """Set the look of applications, and print it as read back"""
     from gi.repository import Gio
-    from owbox_settings import desktop
+    from owlbox_settings import desktop
     d = desktop.DesktopSettings()
     d.set("gtk-theme", "WhiteSur-Dark")
     d.set("icon-theme", "Papirus")
@@ -924,12 +924,12 @@ TITLEBAR_RC = """<?xml version="1.0"?>
 
 
 def window_main():
-    """Open owbox Settings on an rc.xml, show each page, print their names"""
+    """Open owlbox Settings on an rc.xml, show each page, print their names"""
     from gi.repository import Gio, GLib
     from unittest.mock import patch
-    from owbox_settings import app, sound
+    from owlbox_settings import app, sound
     a = app.SettingsApp(sys.argv[2])
-    # not the user's running owbox Settings
+    # not the user's running owlbox Settings
     a.set_flags(a.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
     shown = []
 
@@ -979,7 +979,7 @@ def window_main():
             GLib.usleep(10000)
         assert win.keys_list.get_selected_row() == first
         # A theme outside the renderer's search path should have a preview.
-        from owbox_settings.page_look import themes, theme_preview_path
+        from owlbox_settings.page_look import themes, theme_preview_path
         preview = theme_preview_path(dict(themes())["Preview test"])
         deadline = GLib.get_monotonic_time() + 5000000
         while not os.path.isfile(preview) and GLib.get_monotonic_time() < deadline:
@@ -987,13 +987,13 @@ def window_main():
             GLib.usleep(10000)
         assert open(preview, "rb").read(8) == b"\x89PNG\r\n\x1a\n"
         # the key's dialog keeps TogglePanels' launcher
-        from owbox_settings.page_input import BindingDialog
+        from owlbox_settings.page_input import BindingDialog
         d = BindingDialog(win, win.panels_binding())
         print("the panels key keeps its launcher:", d.option())
         d.destroy()
         # A second editor changes the theme during the session. The
         # conflicting edit stays visible until the user chooses reload.
-        win.set("owbox/keyboard/repeatRate", "36")
+        win.set("owlbox/keyboard/repeatRate", "36")
         win.flush()
         # A new sibling, even a comment, must not block another change.
         text = open(win.rc.path).read().replace(
@@ -1007,9 +1007,9 @@ def window_main():
         assert "<!-- external edit -->" in open(win.rc.path).read()
         other = RcXml(win.rc.path)
         other.set("theme/name", "Clearlooks")
-        display = "owbox/outputs/output[name=HEADLESS-1]/"
+        display = "owlbox/outputs/output[name=HEADLESS-1]/"
         other.set("desktops/number", "6")
-        other.set("owbox/scale", "NaN")
+        other.set("owlbox/scale", "NaN")
         other.set(display + "scale", "1.200")
         other.set(display + "transform", "flipped-90")
         other.save()
@@ -1020,10 +1020,10 @@ def window_main():
         assert win.conflict.get_visible() and win.unsaved
         assert "theme/name" in win.conflict_text.get_label()
         assert "No changes were written" in win.conflict_text.get_label()
-        win.set("owbox/keyboard/repeatRate", "37")
+        win.set("owlbox/keyboard/repeatRate", "37")
         win.flush()
         assert "Other changes were saved" in win.conflict_text.get_label()
-        assert RcXml(win.rc.path).get_int("owbox/keyboard/repeatRate") == 37
+        assert RcXml(win.rc.path).get_int("owlbox/keyboard/repeatRate") == 37
         # A second conflict is still pending when the user acts on the
         # first warning. Keep the window and show both until acknowledged.
         win.set("desktops/number", "9")
@@ -1033,7 +1033,7 @@ def window_main():
         assert "desktops/number" in win.conflict_text.get_label()
         assert win.rc.get_int("desktops/number") == 9
         assert RcXml(win.rc.path).get_int("desktops/number") == 6
-        win.set("owbox/keyboard/repeatRate", "39")
+        win.set("owlbox/keyboard/repeatRate", "39")
         win.reload_from_disk(None)
         updated = next(w for w in a.get_windows()
                        if isinstance(w, app.SettingsWindow))
@@ -1054,8 +1054,8 @@ def window_main():
         assert not updated.conflict.get_visible()
         assert updated.rc.get("theme/name") == "Clearlooks"
         assert updated.rc.get_int("desktops/number") == 6
-        assert updated.rc.get_int("owbox/keyboard/repeatRate") == 39
-        updated.set("owbox/keyboard/repeatRate", "38")
+        assert updated.rc.get_int("owlbox/keyboard/repeatRate") == 39
+        updated.set("owlbox/keyboard/repeatRate", "38")
         updated.close()
 
     a.connect("activate", lambda *args: GLib.idle_add(show_pages))

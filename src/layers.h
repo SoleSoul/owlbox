@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   layers.h for owbox
-   Copyright (c) 2026        owbox contributors
+   layers.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -74,7 +74,7 @@ void layers_surface_clicked(struct wlr_surface *surface);
 struct wlr_scene_tree* layers_popup_parent_tree(struct wlr_surface *parent);
 void layers_popup_unconstrain(struct wlr_xdg_popup *popup);
 
-/* owbox: panels, bars along an edge of the screen (layers_is_panel), which
+/* owlbox: panels, bars along an edge of the screen (layers_is_panel), which
    can hide until panels.c shows them */
 
 gboolean layers_is_panel(ObLayerSurface *s);

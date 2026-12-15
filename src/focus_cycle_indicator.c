@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   focus_cycle_indicator.c for owbox (ported from the Openbox window manager)
+   focus_cycle_indicator.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -29,7 +29,7 @@
 
 #include <glib.h>
 
-#define FOCUS_INDICATOR_WIDTH ob_scaled(6) /* owbox: at owbox's scale */
+#define FOCUS_INDICATOR_WIDTH ob_scaled(6) /* owlbox: at owlbox's scale */
 
 static struct
 {

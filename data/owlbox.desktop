@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=owlbox
+Comment=A Wayland session based on Openbox
+Exec=@bindir@/owlbox-session
+TryExec=@bindir@/owlbox
+Type=Application
+DesktopNames=owlbox

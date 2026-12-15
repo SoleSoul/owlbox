@@ -5,7 +5,7 @@
 
 #include <wlr/util/edges.h>
 
-/* owbox: snap the window to an edge or corner of its monitor, like dropping
+/* owlbox: snap the window to an edge or corner of its monitor, like dropping
    it there.  Snapping to the same place again puts it back.  Unsnap also
    restores a maximized window.
 

@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   menuframe.c for owbox (ported from the Openbox window manager)
+   menuframe.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -33,7 +33,7 @@
 #include "obt/keyboard.h"
 #include "render/theme.h"
 
-/* owbox: at owbox's scale */
+/* owlbox: at owlbox's scale */
 #define PADDING ob_scaled(2)
 #define MAX_MENU_WIDTH ob_scaled(400)
 
@@ -1151,7 +1151,7 @@ static void menu_frame_hide(ObMenuFrame *self)
     if (self->child)
         menu_frame_hide(self->child);
 
-    /* owbox: don't open a submenu from this menu after it's gone */
+    /* owlbox: don't open a submenu from this menu after it's gone */
     if (submenu_show_timer && submenu_show_entry &&
         submenu_show_entry->frame == self)
         g_source_remove(submenu_show_timer);

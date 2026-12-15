@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   prompt.c for owbox (ported from the Openbox window manager)
+   prompt.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2008        Dana Jansens
 
    This program is free software; you can redistribute it and/or modify
@@ -41,7 +41,7 @@ static RrAppearance *prompt_a_press;
 /* we change the max width which would screw with others */
 static RrAppearance *prompt_a_msg;
 
-/* sizing stuff, owbox: at owbox's scale */
+/* sizing stuff, owlbox: at owlbox's scale */
 #define OUTSIDE_MARGIN ob_scaled(4)
 #define MSG_BUTTON_SEPARATION ob_scaled(4)
 #define BUTTON_SEPARATION ob_scaled(4)
@@ -85,8 +85,8 @@ static void prompt_get_state(ObClient *c)
 
 static void prompt_get_class(ObClient *c)
 {
-    c->name = g_strdup("owbox");
-    c->class = g_strdup("owbox");
+    c->name = g_strdup("owlbox");
+    c->class = g_strdup("owlbox");
     c->role = g_strdup("prompt");
 }
 

@@ -1,6 +1,6 @@
 #include "actions.h"
 
-/* owbox has no dock, see dock.c */
+/* owlbox has no dock, see dock.c */
 
 static gboolean run_func(ObActionsData *data, gpointer options);
 

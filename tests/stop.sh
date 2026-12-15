@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop the owbox started by tests/headless.sh OUTDIR
+# Stop the owlbox started by tests/headless.sh OUTDIR
 out=$1
 pid=$(cat "$out/pid")
 kill "$pid" 2>/dev/null || true

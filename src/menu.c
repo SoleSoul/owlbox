@@ -811,7 +811,7 @@ void menu_show_client_menu(ObClient *client, gint x, gint y, gboolean mouse)
     GRAVITY_COORD_SET(pos.y, y - allmon->y, FALSE, FALSE);
     pos.x.denom = pos.y.denom = 0;
     menu_show("client-menu", &pos, screen_num_monitors, mouse, FALSE, client);
-    /* the client asked for it with its press, which is owbox's now */
+    /* the client asked for it with its press, which is owlbox's now */
     if (menu_frame_visible &&
         ((ObMenuFrame*)menu_frame_visible->data)->client == client)
         seat_pointer_take_press();

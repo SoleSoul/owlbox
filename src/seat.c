@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   seat.c for owbox
-   Copyright (c) 2026        owbox contributors
+   seat.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -101,9 +101,9 @@ typedef struct {
 /* What happens to a pointer button press */
 typedef enum {
     PRESS_NONE,
-    /*! owbox used the press, it keeps the pointer until all buttons are up
+    /*! owlbox used the press, it keeps the pointer until all buttons are up
       (like an X passive grab) */
-    PRESS_OWBOX,
+    PRESS_OWLBOX,
     /*! The press went to a client, which keeps the pointer until all
       buttons are up */
     PRESS_CLIENT
@@ -127,7 +127,7 @@ static struct {
     /*! The client that has keyboard focus (or would, under override) */
     ObClient *focus;
 
-    /*! Keys that owbox used, their release doesn't go to the client */
+    /*! Keys that owlbox used, their release doesn't go to the client */
     GHashTable *used_keys;
 
     /*! X style button numbers held down, as a bitmask */
@@ -145,7 +145,7 @@ static struct {
     gboolean replay_is_axis;
     struct wlr_pointer_axis_event replay_axis;
 
-    /*! Where the press that owbox holds the pointer for happened, events go
+    /*! Where the press that owlbox holds the pointer for happened, events go
       there until the buttons are released (an X implicit grab) */
     ObClient *press_client;
     ObFWin *press_win;
@@ -169,7 +169,7 @@ static struct {
 
     const gchar *cursor_name;
     gboolean cursor_from_client;
-    /* the xcursor shown, owbox's or a client's shape, NULL when a client
+    /* the xcursor shown, owlbox's or a client's shape, NULL when a client
        shows a surface */
     const gchar *xcursor_name;
 
@@ -196,9 +196,9 @@ static struct {
     struct wl_listener new_idle_inhibitor;
     struct wl_listener new_virtual_keyboard;
     struct wl_listener new_virtual_pointer;
-    /* owbox: the seat's keyboard while no real one is */
+    /* owlbox: the seat's keyboard while no real one is */
     struct wlr_keyboard fallback_keyboard;
-    /* owbox: the real keyboard used last, which gets the seat back from a
+    /* owlbox: the real keyboard used last, which gets the seat back from a
        virtual keyboard that goes away */
     struct wlr_keyboard *last_real_keyboard;
 } seat;
@@ -213,8 +213,8 @@ static guint32 now_msec(void)
     return server_now_msec();
 }
 
-/* owbox: input from another program (a virtual keyboard or pointer) gets
-   owbox's time, like XTest's fake events get the X server's.  The program's
+/* owlbox: input from another program (a virtual keyboard or pointer) gets
+   owlbox's time, like XTest's fake events get the X server's.  The program's
    own time can be on any clock (wlroots-bridge sends the time of day), and
    focus stealing prevention compares the times of events. */
 static gboolean pointer_is_virtual(struct wlr_pointer *pointer)
@@ -447,7 +447,7 @@ void seat_keyboard_grabbed(gboolean grabbed)
 void seat_pointer_grabbed(gboolean grabbed)
 {
     /* a client's press keeps the pointer until its buttons are released,
-       the grab begins then (an application asked owbox for a menu when it
+       the grab begins then (an application asked owlbox for a menu when it
        got the press) */
     seat.pgrab_waiting = grabbed && seat.press_owner == PRESS_CLIENT &&
         seat.buttons;
@@ -459,7 +459,7 @@ void seat_pointer_grabbed(gboolean grabbed)
            NotifyGrab in X */
         wlr_seat_pointer_notify_clear_focus(server.seat);
         tablet_tools_leave();
-        seat.press_owner = PRESS_OWBOX;
+        seat.press_owner = PRESS_OWLBOX;
     } else if (!seat.buttons) {
         /* the grab ended with no buttons held (a menu closed with the
            keyboard), the next press starts over */
@@ -523,7 +523,7 @@ static gboolean handle_vt_switch(xkb_keysym_t sym)
     return FALSE;
 }
 
-/* owbox: remember the real keyboard used last, whoever gets its keys (the
+/* owlbox: remember the real keyboard used last, whoever gets its keys (the
    input method's grab too) */
 static void keyboard_used(struct wlr_keyboard *wlr_keyboard)
 {
@@ -579,18 +579,18 @@ static void keyboard_handle_key(struct wl_listener *listener, void *data)
 
     if (!seat.locked) {
         if (press) {
-            /* owbox: Escape hides the shown panels */
+            /* owlbox: Escape hides the shown panels */
             if (panels_key(&e))
                 used = TRUE;
             else if (seat.kgrab || !shortcuts_inhibited())
                 used = event_key(&e);
-            /* everything goes to owbox while it holds the keyboard */
+            /* everything goes to owlbox while it holds the keyboard */
             used = used || seat.kgrab;
             if (used)
                 g_hash_table_add(seat.used_keys,
                                  GUINT_TO_POINTER(e.keycode));
         } else {
-            /* owbox: not while an application has the keys (a tap would
+            /* owlbox: not while an application has the keys (a tap would
                run) */
             if (seat.kgrab || !shortcuts_inhibited())
                 event_key(&e);
@@ -601,7 +601,7 @@ static void keyboard_handle_key(struct wl_listener *listener, void *data)
         }
     }
 
-    /* owbox: the input method gets the keys while it asks for them */
+    /* owlbox: the input method gets the keys while it asks for them */
     if (!used && !(!seat.locked && ime_key(kb->wlr_keyboard, ev))) {
         wlr_seat_set_keyboard(server.seat, kb->wlr_keyboard);
         wlr_seat_keyboard_notify_key(server.seat, ev->time_msec,
@@ -622,7 +622,7 @@ static void keyboard_handle_modifiers(struct wl_listener *listener,
                                        &kb->wlr_keyboard->modifiers);
 }
 
-/* owbox: the seat always has a keyboard (seat_update_capabilities), so the
+/* owlbox: the seat always has a keyboard (seat_update_capabilities), so the
    clients must always have a keymap: without one, they get keyboard focus
    and modifiers they can't read (and Chrome crashes). When the seat's
    keyboard goes away, the real keyboard used last takes its place (with its
@@ -947,9 +947,9 @@ gboolean seat_pointer_button_held(void)
 void seat_pointer_take_press(void)
 {
     if (seat.press_owner != PRESS_CLIENT) return;
-    /* the client loses the pointer, the release comes to owbox, and a grab
+    /* the client loses the pointer, the release comes to owlbox, and a grab
        waiting for the client's release begins */
-    seat.press_owner = PRESS_OWBOX;
+    seat.press_owner = PRESS_OWLBOX;
     wlr_seat_pointer_notify_clear_focus(server.seat);
     tablet_tools_leave();
     if (seat.pgrab_waiting)
@@ -994,7 +994,7 @@ static void fill_event_target(ObEvent *e, struct wlr_surface **surface,
     }
 }
 
-/* Fill in the event for the press that owbox holds the pointer for */
+/* Fill in the event for the press that owlbox holds the pointer for */
 static void fill_press_target(ObEvent *e)
 {
     e->client = seat.press_client;
@@ -1042,7 +1042,7 @@ static gboolean other_surface(ObNode *node, struct wlr_surface *surface)
 
 /* ---- the pointer's events for a surface, or a tablet tool's ---- */
 
-/* the tablet's stylus buttons, which owbox and clients without the tablet
+/* the tablet's stylus buttons, which owlbox and clients without the tablet
    protocol see as middle and right, as X does */
 static guint32 stylus_button(guint32 button)
 {
@@ -1193,8 +1193,8 @@ static void pointer_update(guint32 time, gboolean motion)
         return;
     }
 
-    /* owbox has the pointer */
-    if (seat.pgrab || seat.press_owner == PRESS_OWBOX) {
+    /* owlbox has the pointer */
+    if (seat.pgrab || seat.press_owner == PRESS_OWLBOX) {
         if (seat.pgrab)
             fill_event_target(&e, NULL, NULL, NULL, NULL);
         else
@@ -1320,7 +1320,7 @@ static void handle_cursor_motion(struct wl_listener *listener, void *data)
         (uint64_t)ev->time_msec * 1000, ev->delta_x, ev->delta_y,
         ev->unaccel_dx, ev->unaccel_dy);
 
-    if (!seat.pgrab && seat.press_owner != PRESS_OWBOX)
+    if (!seat.pgrab && seat.press_owner != PRESS_OWLBOX)
         apply_constraint_motion(&dx, &dy);
     wlr_cursor_move(server.cursor, &ev->pointer->base, dx, dy);
     pointer_update(ev->time_msec, TRUE);
@@ -1341,7 +1341,7 @@ static void handle_cursor_motion_absolute(struct wl_listener *listener,
         server.relative_pointer, server.seat,
         (uint64_t)ev->time_msec * 1000, lx - server.cursor->x,
         ly - server.cursor->y, lx - server.cursor->x, ly - server.cursor->y);
-    if (seat.active_constraint && !seat.pgrab && seat.press_owner != PRESS_OWBOX) {
+    if (seat.active_constraint && !seat.pgrab && seat.press_owner != PRESS_OWLBOX) {
         double dx = lx - server.cursor->x, dy = ly - server.cursor->y;
         apply_constraint_motion(&dx, &dy);
         wlr_cursor_move(server.cursor, &ev->pointer->base, dx, dy);
@@ -1369,8 +1369,8 @@ void seat_pointer_replay_press(void)
     }
 }
 
-/* owbox: wlroots keeps a menu open until a click outside of its
-   application reaches the seat, which owbox's own clicks (the desktop,
+/* owlbox: wlroots keeps a menu open until a click outside of its
+   application reaches the seat, which owlbox's own clicks (the desktop,
    frames, other windows) don't.  End its grab, which closes the menu. */
 static gboolean popup_grab_ends(struct wlr_surface *surface)
 {
@@ -1414,8 +1414,8 @@ static void handle_cursor_button(struct wl_listener *listener, void *data)
         return;
     }
 
-    /* owbox has the pointer (a grab, or a press it used) */
-    if (seat.pgrab || seat.press_owner == PRESS_OWBOX) {
+    /* owlbox has the pointer (a grab, or a press it used) */
+    if (seat.pgrab || seat.press_owner == PRESS_OWLBOX) {
         if (seat.pgrab)
             fill_event_target(&e, NULL, NULL, NULL, NULL);
         else
@@ -1454,13 +1454,13 @@ static void handle_cursor_button(struct wl_listener *listener, void *data)
     /* a new press */
     fill_event_target(&e, &surface, &sx, &sy, &node);
 
-    /* owbox: an application's menu (an xdg popup with a grab) closes when
+    /* owlbox: an application's menu (an xdg popup with a grab) closes when
        the click is outside its application, the click is used for that */
     if (popup_grab_ends(surface)) {
         seat.buttons &= ~(1u << MIN(xbutton, 31));
         return;
     }
-    /* owbox: a click outside the shown panels hides them */
+    /* owlbox: a click outside the shown panels hides them */
     panels_pointer_pressed(surface);
 
     if (e.client && mouse_frame_binding_exists(
@@ -1486,17 +1486,17 @@ static void handle_cursor_button(struct wl_listener *listener, void *data)
             notify_enter(surface, sx, sy, ev->time_msec, FALSE);
         event_pointer(&e);
         /* if nothing replayed it (a binding grabbed the pointer), the client
-           doesn't get it, and owbox keeps the pointer */
+           doesn't get it, and owlbox keeps the pointer */
         seat.replay_pending = FALSE;
         if (seat.press_owner == PRESS_NONE)
-            seat.press_owner = PRESS_OWBOX;
+            seat.press_owner = PRESS_OWLBOX;
     } else if (other_surface(node, surface)) {
         /* a panel or such, it is not managed by Openbox's rules but menus
            still close when clicking elsewhere */
         if (menu_frame_visible || seat.kgrab)
             event_pointer(&e);
         if (seat.pgrab) {
-            seat.press_owner = PRESS_OWBOX;
+            seat.press_owner = PRESS_OWLBOX;
         } else {
             notify_button(ev->time_msec, ev->button, ev->state);
             seat.press_owner = PRESS_CLIENT;
@@ -1505,7 +1505,7 @@ static void handle_cursor_button(struct wl_listener *listener, void *data)
     } else {
         /* a frame element or the root window */
         event_pointer(&e);
-        seat.press_owner = PRESS_OWBOX;
+        seat.press_owner = PRESS_OWLBOX;
         notify_clear_focus();
     }
     if (!seat.buttons && seat.press_owner != PRESS_NONE && !seat.pgrab) {
@@ -1556,12 +1556,12 @@ static void handle_cursor_axis(struct wl_listener *listener, void *data)
     }
 
     seat_pointer_pos(&e.x_root, &e.y_root);
-    if (!seat.pgrab && seat.press_owner != PRESS_OWBOX)
+    if (!seat.pgrab && seat.press_owner != PRESS_OWLBOX)
         fill_event_target(&e, &surface, &sx, &sy, &node);
     else
         fill_event_target(&e, NULL, NULL, NULL, NULL);
 
-    if (!seat.pgrab && seat.press_owner != PRESS_OWBOX &&
+    if (!seat.pgrab && seat.press_owner != PRESS_OWLBOX &&
         other_surface(node, surface))
     {
         wlr_seat_pointer_notify_axis(server.seat, ev->time_msec,
@@ -1720,7 +1720,7 @@ void seat_tool_button(struct wlr_tablet_v2_tablet_tool *tool,
 
 void seat_tool_set_cursor(struct wlr_surface *surface, gint hx, gint hy)
 {
-    if (seat.pgrab || seat.press_owner == PRESS_OWBOX) return;
+    if (seat.pgrab || seat.press_owner == PRESS_OWLBOX) return;
     seat.cursor_from_client = TRUE;
     seat.cursor_name = NULL;
     seat.xcursor_name = NULL;
@@ -1832,7 +1832,7 @@ static void handle_request_set_cursor(struct wl_listener *listener,
     struct wlr_seat_pointer_request_set_cursor_event *ev = data;
     if (ev->seat_client != server.seat->pointer_state.focused_client)
         return;
-    if (seat.pgrab || seat.press_owner == PRESS_OWBOX) return;
+    if (seat.pgrab || seat.press_owner == PRESS_OWLBOX) return;
     seat.cursor_from_client = TRUE;
     seat.cursor_name = NULL;
     seat.xcursor_name = NULL;
@@ -1853,7 +1853,7 @@ static void handle_request_set_shape(struct wl_listener *listener,
             return;
     } else if (ev->seat_client != server.seat->pointer_state.focused_client)
         return;
-    if (seat.pgrab || seat.press_owner == PRESS_OWBOX) return;
+    if (seat.pgrab || seat.press_owner == PRESS_OWLBOX) return;
     seat.cursor_from_client = TRUE;
     seat.cursor_name = NULL;
     seat.xcursor_name = wlr_cursor_shape_v1_name(ev->shape);
@@ -2085,7 +2085,7 @@ gboolean seat_is_locked(void)
 #define LISTEN(sig, l, f) do { (l).notify = (f); wl_signal_add((sig), &(l)); } while (0)
 
 static const struct wlr_keyboard_impl fallback_keyboard_impl = {
-    .name = "owbox-fallback-keyboard",
+    .name = "owlbox-fallback-keyboard",
 };
 
 void seat_init(void)
@@ -2096,7 +2096,7 @@ void seat_init(void)
 
     server.seat = wlr_seat_create(server.display, "seat0");
     wlr_keyboard_init(&seat.fallback_keyboard, &fallback_keyboard_impl,
-                      "owbox-fallback-keyboard");
+                      "owlbox-fallback-keyboard");
     keyboard_configure(&seat.fallback_keyboard);
     wlr_seat_set_keyboard(server.seat, &seat.fallback_keyboard);
     server.cursor = wlr_cursor_create();

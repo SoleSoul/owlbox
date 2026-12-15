@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   render.h for owbox (ported from the Openbox window manager)
+   render.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
    Copyright (c) 2003        Derek Foreman
@@ -163,7 +163,7 @@ struct _RrPixmapMask {
     gint width;
     gint height;
     gchar *data;
-    /* owbox: the XBM's size when it is drawn larger than its data (width and
+    /* owlbox: the XBM's size when it is drawn larger than its data (width and
        height are the size drawn), and the pixels drawn then, 0 or 255 */
     gint xbm_width;
     gint xbm_height;

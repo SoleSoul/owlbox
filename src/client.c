@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   client.c for owbox (ported from the Openbox window manager)
+   client.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2006        Mikael Magnusson
    Copyright (c) 2003-2007   Dana Jansens
 
@@ -2664,13 +2664,13 @@ void client_maximize(ObClient *self, gboolean max, gint dir)
     if (max) {
         /* make sure the window is on some monitor */
         client_find_onscreen(self, &x, &y, w, h, FALSE);
-        /* owbox: a maximized window is not snapped anymore, until it is
+        /* owlbox: a maximized window is not snapped anymore, until it is
            unmaximized */
         if (self->snap_edges)
             self->pre_max_snap_edges = self->snap_edges;
         self->snap_edges = 0;
     } else if (!self->max_horz && !self->max_vert) {
-        /* owbox: back to the snapped area in pre_max_area */
+        /* owlbox: back to the snapped area in pre_max_area */
         self->snap_edges = self->pre_max_snap_edges;
         self->pre_max_snap_edges = 0;
     }
@@ -3042,7 +3042,7 @@ void client_activate(ObClient *self, gboolean desktop,
 
     if (client_can_steal_focus(self, desktop, user, event_time(), 0)) {
         client_present(self, here, raise, unshade);
-        /* owbox: going to a window (the taskbar), the shown panels are
+        /* owlbox: going to a window (the taskbar), the shown panels are
            done */
         panels_window_activated();
     } else
@@ -3652,7 +3652,7 @@ gboolean client_on_localhost(ObClient *self)
     return TRUE;
 }
 
-/* owbox: things the shell implementations and the frame call */
+/* owlbox: things the shell implementations and the frame call */
 
 gboolean client_same_group(ObClient *a, ObClient *b)
 {
@@ -3746,7 +3746,7 @@ void client_request_moveresize(ObClient *self, guint32 corner)
     if (!seat_pointer_button_held()) return;
     screen_pointer_pos(&x, &y);
     moveresize_start(self, x, y, seat_pointer_held_button(), corner);
-    /* the client asked for it with its press, which is owbox's now */
+    /* the client asked for it with its press, which is owlbox's now */
     if (moveresize_in_progress)
         seat_pointer_take_press();
 }

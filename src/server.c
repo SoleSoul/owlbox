@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   server.c for owbox
-   Copyright (c) 2026        owbox contributors
+   server.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -283,7 +283,7 @@ void server_init(void)
     wlr_scene_set_gamma_control_manager_v1(server.scene,
                                            server.gamma_control);
 
-    /* the rest of the protocols that need no help from owbox */
+    /* the rest of the protocols that need no help from owlbox */
     wlr_viewporter_create(server.display);
     wlr_single_pixel_buffer_manager_v1_create(server.display);
     wlr_fractional_scale_manager_v1_create(server.display, 1);

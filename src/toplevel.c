@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   toplevel.c for owbox
-   Copyright (c) 2026        owbox contributors
+   toplevel.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -412,7 +412,7 @@ static void handle_activation_request(struct wl_listener *l, void *data)
         focus_client && client_from_surface(ev->token->surface) ==
         focus_client;
     if (!ev->token->surface && ev->token->seat)
-        /* made by a launcher (owbox itself, or a panel) */
+        /* made by a launcher (owlbox itself, or a panel) */
         user = TRUE;
 
     client_activate(c, TRUE, FALSE, TRUE, TRUE, user);
@@ -442,7 +442,7 @@ const gchar* toplevel_launch_token(const gchar *app_id)
 
     token = wlr_xdg_activation_token_v1_create(server.xdg_activation);
     if (!token) return NULL;
-    /* the token comes from the user's input through owbox */
+    /* the token comes from the user's input through owlbox */
     token->seat = server.seat;
     token->serial = 0;
     if (app_id)
@@ -460,7 +460,7 @@ const gchar* toplevel_launch_token(const gchar *app_id)
 }
 
 /* the launch a new window comes from, as sn_app_started finds it: by its
-   startup id (an X window's _NET_STARTUP_ID, the token owbox gave it), or
+   startup id (an X window's _NET_STARTUP_ID, the token owlbox gave it), or
    else by its class (an X window's WM_CLASS, a Wayland window's app_id) */
 static ObLaunch* launch_find(ObClient *c)
 {
@@ -587,7 +587,7 @@ static void handle_new_capture_request(struct wl_listener *l, void *data)
             h->client->impl->capture_node(h->client) : NULL;
 
         h->capture = wlr_ext_image_capture_source_v1_create_with_scene_node(
-            /* owbox's own dialogs have none */
+            /* owlbox's own dialogs have none */
             node ? node : &h->client->surface_tree->node,
             wl_display_get_event_loop(server.display),
             server.allocator, server.renderer);

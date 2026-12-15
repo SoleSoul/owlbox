@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   share_menu.c for owbox
-   Copyright (c) 2026        owbox contributors
+   share_menu.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -17,8 +17,8 @@
 */
 
 /* A menu to choose what to share when an application wants to capture the
-   screen.  xdg-desktop-portal-wlr runs "owbox --choose-share", which asks
-   owbox for this menu over the control socket, and prints the choice:
+   screen.  xdg-desktop-portal-wlr runs "owlbox --choose-share", which asks
+   owlbox for this menu over the control socket, and prints the choice:
    "Monitor: <output>" or "Window: <ext-foreign-toplevel identifier>".
    The menu offers only the kinds the application asked for, which
    xdg-desktop-portal-wlr tells with its list of choices (see ipc.c). */
@@ -37,7 +37,7 @@
 
 #include <wlr/types/wlr_output.h>
 
-#define MENU_NAME "owbox-share-menu"
+#define MENU_NAME "owlbox-share-menu"
 
 static ObMenu *share_menu;
 /*! What each entry shares, indexed by the entry's id */

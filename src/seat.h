@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   seat.h for owbox
-   Copyright (c) 2026        owbox contributors
+   seat.h for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -18,7 +18,7 @@
 
 /* The input devices, the cursor, and keyboard and pointer focus.  Input is
    turned into ObEvents for event.c (Openbox's event handling), which says
-   if the event is used by owbox or goes on to the clients. */
+   if the event is used by owlbox or goes on to the clients. */
 
 #ifndef __ob_seat_h
 #define __ob_seat_h
@@ -61,7 +61,7 @@ guint seat_pointer_held_button(void);
 /*! Is @serial that of a button press sent to a client (recently): a
   client's request with it was made with a click */
 gboolean seat_serial_is_press(guint32 serial);
-/*! The client gives the press it holds to owbox, to be moved or resized
+/*! The client gives the press it holds to owlbox, to be moved or resized
   (xdg_toplevel.move and resize, _NET_WM_MOVERESIZE) or for its window
   menu (xdg_toplevel.show_window_menu) */
 void seat_pointer_take_press(void);

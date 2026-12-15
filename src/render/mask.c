@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   mask.c for owbox (ported from the Openbox window manager)
+   mask.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
    Copyright (c) 2003        Derek Foreman
 
@@ -25,7 +25,7 @@ RrPixmapMask *RrPixmapMaskNew(const RrInstance *inst,
                               gint w, gint h, const gchar *data)
 {
     RrPixmapMask *m = g_slice_new(RrPixmapMask);
-    /* owbox: at owbox's scale, masks (pixel art) are drawn at a whole
+    /* owlbox: at owlbox's scale, masks (pixel art) are drawn at a whole
        number of times their size (as lines are), so they stay crisp */
     const gint f = RrLineWidth(inst);
     m->inst = inst;
@@ -78,7 +78,7 @@ void RrPixmapMaskDraw(RrPixel32 *target, gint tw, gint th,
 
     pix = RrColorPixel(m->color);
     if (m->mask->alpha) {
-        /* owbox: a mask drawn at a scale */
+        /* owlbox: a mask drawn at a scale */
         for (my = 0; my < m->mask->height && y + my < th; ++my) {
             const guchar *row = m->mask->alpha + my * m->mask->width;
             RrPixel32 *out = target + (y + my) * tw + x;

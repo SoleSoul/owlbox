@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   instance.h for owbox (ported from the Openbox window manager)
+   instance.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
 #include <glib.h>
 #include <pango/pangocairo.h>
 
-/* Under X the instance described the visual/colormap.  owbox always renders
+/* Under X the instance described the visual/colormap.  owlbox always renders
    into 32-bit ARGB memory, so all that is left is the pango context used for
    measuring text and the color cache. */
 struct _RrInstance {
@@ -31,7 +31,7 @@ struct _RrInstance {
     PangoContext *pango;
     cairo_font_options_t *font_options;
     GHashTable *color_hash;
-    /* owbox: how much larger than the theme says to draw (owbox's scale) */
+    /* owlbox: how much larger than the theme says to draw (owlbox's scale) */
     gdouble scale;
 };
 

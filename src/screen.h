@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   screen.h for owbox (ported from the Openbox window manager)
+   screen.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
 
    This program is free software; you can redistribute it and/or modify
@@ -168,13 +168,13 @@ gboolean screen_pointer_pos(gint *x, gint *y);
 /*! Returns the monitor which contains the pointer device */
 guint screen_monitor_pointer(void);
 
-/*! owbox: Returns the monitor the user is on, KWin's active output: the
+/*! owlbox: Returns the monitor the user is on, KWin's active output: the
   focused window's, or the pointer's when the pointer moved after the focus
   did (or nothing is focused) */
 guint screen_monitor_current(void);
-/*! owbox: The pointer moved, for screen_monitor_current() */
+/*! owlbox: The pointer moved, for screen_monitor_current() */
 void screen_pointer_moved(void);
-/*! owbox: The focus moved to a window, for screen_monitor_current() */
+/*! owlbox: The focus moved to a window, for screen_monitor_current() */
 void screen_focus_moved(void);
 
 /*! Compare the desktop for two windows to see if they are considered on the

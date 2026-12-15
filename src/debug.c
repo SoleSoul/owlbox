@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   debug.c for owbox (ported from the Openbox window manager)
+   debug.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
 
    This program is free software; you can redistribute it and/or modify
@@ -50,7 +50,7 @@ void ob_debug_startup(void)
 {
     ObtPaths *p = obt_paths_new();
     gchar *dir = g_build_filename(obt_paths_cache_home(p),
-                                  "owbox", NULL);
+                                  "owlbox", NULL);
 
     /* log messages to a log file!  fancy, no? */
     if (!obt_paths_mkdir_path(dir, 0777))
@@ -58,7 +58,7 @@ void ob_debug_startup(void)
                   dir, g_strerror(errno));
     else {
         gchar *name = g_build_filename(obt_paths_cache_home(p),
-                                       "owbox", "owbox.log", NULL);
+                                       "owlbox", "owlbox.log", NULL);
         /* unlink it before opening to remove competition */
         unlink(name);
         log_file = fopen(name, "w");
@@ -72,10 +72,10 @@ void ob_debug_startup(void)
         g_log_set_handler("Obt", G_LOG_LEVEL_MASK | G_LOG_FLAG_FATAL |
                           G_LOG_FLAG_RECURSION, log_handler, NULL);
     ob_handler_id =
-        g_log_set_handler("owbox", G_LOG_LEVEL_MASK | G_LOG_FLAG_FATAL |
+        g_log_set_handler("owlbox", G_LOG_LEVEL_MASK | G_LOG_FLAG_FATAL |
                           G_LOG_FLAG_RECURSION, log_handler, NULL);
     ob_handler_prompt_id =
-        g_log_set_handler("owbox", G_LOG_LEVEL_MASK & ~G_LOG_LEVEL_DEBUG,
+        g_log_set_handler("owlbox", G_LOG_LEVEL_MASK & ~G_LOG_LEVEL_DEBUG,
                           prompt_handler, NULL);
 
     obt_paths_unref(p);
@@ -86,8 +86,8 @@ void ob_debug_shutdown(void)
 {
     g_log_remove_handler("ObRender", rr_handler_id);
     g_log_remove_handler("Obt", obt_handler_id);
-    g_log_remove_handler("owbox", ob_handler_id);
-    g_log_remove_handler("owbox", ob_handler_prompt_id);
+    g_log_remove_handler("owlbox", ob_handler_id);
+    g_log_remove_handler("owlbox", ob_handler_prompt_id);
 
     if (log_file) {
         fclose(log_file);
@@ -202,7 +202,7 @@ void ob_debug_show_prompts(void)
     if (prompt_queue) {
         allow_prompts = FALSE; /* avoid recursive prompts */
         while (prompt_queue) {
-            prompt_show_message(prompt_queue->data, "owbox", _("Close"));
+            prompt_show_message(prompt_queue->data, "owlbox", _("Close"));
             g_free(prompt_queue->data);
             prompt_queue = g_list_delete_link(prompt_queue, prompt_queue);
         }

@@ -1,7 +1,7 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   app_menu.c for owbox
-   Copyright (c) 2026        owbox contributors
+   app_menu.c for owlbox
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -163,7 +163,7 @@ static ObActionsAct* execute_action(struct sfdo_desktop_entry *e)
         g_free(q);
     }
     if (sfdo_desktop_entry_get_terminal(e))
-        g_string_append(command, "owbox-terminal -e ");
+        g_string_append(command, "owlbox-terminal -e ");
     for (i = 0; args[i]; ++i) {
         gchar *q = g_shell_quote(args[i]);
         if (i) g_string_append_c(command, ' ');

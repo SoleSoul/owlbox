@@ -5,7 +5,7 @@ ref/
 /compile_commands.json
 .cache/
 dist/arch/*.pkg.tar.*
-dist/arch/owbox/
+dist/arch/owlbox/
 dist/arch/src/
 dist/arch/pkg/
 __pycache__/

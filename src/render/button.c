@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   button.c for owbox (ported from the Openbox window manager)
+   button.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2012        Mikael Magnusson
    Copyright (c) 2012        Dana Jansens
 
@@ -93,6 +93,6 @@ void RrButtonFree(RrButton *b)
     RrAppearanceFree(b->a_focused_hover_toggled);
     RrAppearanceFree(b->a_unfocused_hover_toggled);
 
-    /* owbox: Openbox leaked the button itself, at each reconfigure */
+    /* owlbox: Openbox leaked the button itself, at each reconfigure */
     g_free(b);
 }

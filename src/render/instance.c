@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   instance.c for owbox (ported from the Openbox window manager)
+   instance.c for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -46,7 +46,7 @@ RrInstance* RrInstanceNew(void)
     return inst;
 }
 
-/* owbox: draw everything larger by a factor: the theme's sizes, fonts (at a
+/* owlbox: draw everything larger by a factor: the theme's sizes, fonts (at a
    higher resolution), masks and lines.  It applies to fonts and themes that
    are loaded after it. */
 void RrInstanceSetScale(RrInstance *inst, gdouble scale)

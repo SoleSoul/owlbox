@@ -1,8 +1,8 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   grab.h for owbox (ported from the Openbox window manager)
+   grab.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2003-2007   Dana Jansens
-   Copyright (c) 2026        owbox contributors
+   Copyright (c) 2026        owlbox contributors
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 
 /* Openbox grabs the X keyboard and pointer for menus, interactive actions
    and moving/resizing.  The compositor sees all input anyways, so a grab
-   just means that input goes to owbox instead of the clients. */
+   just means that input goes to owlbox instead of the clients. */
 
 #ifndef __grab_h
 #define __grab_h
@@ -47,7 +47,7 @@ gboolean grab_on_pointer(void);
 ObCursor grab_pointer_cursor(void);
 
 /*! Ends a passive keyboard grab (a key binding being held), there are no
-  passive grabs in owbox */
+  passive grabs in owlbox */
 void ungrab_passive_key(void);
 
 #endif

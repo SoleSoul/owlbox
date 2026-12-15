@@ -1,6 +1,6 @@
 /* -*- indent-tabs-mode: nil; tab-width: 4; c-basic-offset: 4; -*-
 
-   prompt.h for owbox (ported from the Openbox window manager)
+   prompt.h for owlbox (ported from the Openbox window manager)
    Copyright (c) 2008        Dana Jansens
 
    This program is free software; you can redistribute it and/or modify
