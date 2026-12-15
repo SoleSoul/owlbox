@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Brightness keys still succeed when a notification cannot be shown.
+
 - Removing a monitor rule restores the default mode, scale and rotation.
 
 - An incomplete rc.xml save keeps the current settings and the file watch.

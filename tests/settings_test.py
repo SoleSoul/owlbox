@@ -386,6 +386,22 @@ def check_brightness(tmp):
     r = brightness("up")
     check("the keys change the current monitor",
           r[0] == 0 and r[2] == "intel_backlight set 5%+\n", r)
+    # Keep notify-send (including a service on the session bus) out of
+    # these checks unless the test supplies it.
+    for tool in ("cat", "readlink", "awk", "mv"):
+        os.symlink(shutil.which(tool), os.path.join(bindir, tool))
+    notify = os.path.join(bindir, "notify-send")
+    for service, status in (("absent", None), ("unavailable", 1), ("ready", 0)):
+        if status is not None:
+            with open(notify, "w") as f:
+                f.write("#!/bin/sh\necho 42\nexit %d\n" % status)
+            os.chmod(notify, 0o755)
+        r = brightness("down", "eDP-1", path=bindir)
+        check("brightness works with notifications " + service,
+              r[0] == 0 and r[2] == "intel_backlight set 5%-\n", r)
+    check("the notification ID is saved on success",
+          open(os.path.join(run, "owbox-brightness.id")).read().strip() == "42")
+    os.unlink(notify)
     remove("intel_backlight")
     backlight("nvidia_0", "raw", drm)
     r = brightness("get", "eDP-1")

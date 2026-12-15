@@ -236,7 +236,8 @@ case $1 in
         else
             set_percent "$output" "$change" || exit 1
         fi
-        notify "$p"
+        # The brightness change already succeeded.
+        notify "$p" || true
         ;;
     set)
         [ $# -eq 3 ] || usage
