@@ -506,7 +506,7 @@ void screen_remove_desktop_at(guint rmdesktop)
     event_end_ignore_all_enters(ignore_start);
 }
 
-static void get_row_col(guint d, guint *r, guint *c)
+void screen_get_row_col(guint d, guint *r, guint *c)
 {
     switch (screen_desktop_layout.orientation) {
     case OB_ORIENTATION_HORZ:
@@ -677,7 +677,7 @@ guint screen_find_desktop(guint from, ObDirection dir,
     guint d;
 
     d = from;
-    get_row_col(d, &r, &c);
+    screen_get_row_col(d, &r, &c);
     if (linear) {
         switch (dir) {
         case OB_DIRECTION_EAST:

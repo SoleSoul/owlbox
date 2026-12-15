@@ -341,13 +341,7 @@ void toplevel_update_desktops(void)
             wlr_ext_workspace_handle_v1_set_name(ws, screen_desktop_names[i]);
 
         /* where the desktop is in the desktop layout */
-        if (screen_desktop_layout.orientation == OB_ORIENTATION_HORZ) {
-            row = i / MAX(screen_desktop_layout.columns, 1);
-            col = i % MAX(screen_desktop_layout.columns, 1);
-        } else {
-            col = i / MAX(screen_desktop_layout.rows, 1);
-            row = i % MAX(screen_desktop_layout.rows, 1);
-        }
+        screen_get_row_col(i, &row, &col);
         coords[0] = col;
         coords[1] = row;
         wlr_ext_workspace_handle_v1_set_coordinates(ws, coords, 2);

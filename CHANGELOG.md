@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pagers see the same desktop grid and starting corner as keyboard navigation.
+
 - Desktop names follow rc.xml edits and keep names assigned by pagers.
 
 - Removing a workspace keeps the other workspaces, names and windows together.
