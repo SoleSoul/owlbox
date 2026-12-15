@@ -62,6 +62,8 @@ void layers_finish(void);
 /*! Position the layer surfaces on all outputs and find the space they
   reserve */
 void layers_arrange_all(void);
+void layers_lock_layout_changed(void);
+void layers_lock_check_presented(void);
 void layers_output_destroyed(struct _ObOutput *output);
 
 /*! The struts (StrutPartial*) reserved by the layer surfaces, one per

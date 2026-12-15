@@ -56,6 +56,7 @@ static guint timer;
 static gint64 last_activity;   /* g_get_monotonic_time() */
 static gboolean screens_off;
 static gboolean inhibited;     /* by a window or an application */
+static gboolean lock_presented;
 static gboolean window_inhibited; /* the idle-inhibit protocol */
 static gboolean active;        /* org.freedesktop.ScreenSaver's Active */
 static gint64 lock_started;    /* when a locker was last started */
@@ -218,10 +219,11 @@ static void set_locked_hint(gboolean locked);
 
 void idle_set_locked(gboolean locked)
 {
+    lock_presented = locked;
     if (locked) {
         lock_started = 0;
         /* locked, suspending can go on */
-        release_sleep_inhibitor();
+        if (sleep_timer) release_sleep_inhibitor();
     }
     set_locked_hint(locked);
     update_active();
@@ -248,7 +250,7 @@ static void on_prepare_for_sleep(GDBusConnection *bus, const gchar *sender,
         ob_debug("Suspending");
         if (config_idle_lock && !seat_is_locked())
             idle_lock();
-        if (lock_started && !seat_is_locked()) {
+        if ((lock_started || seat_is_locked()) && !lock_presented) {
             /* hold off suspending until it locks, or a while */
             if (sleep_timer) g_source_remove(sleep_timer);
             sleep_timer = g_timeout_add(SLEEP_LOCK_TIMEOUT,
@@ -336,7 +338,7 @@ static void got_session(GObject *src, GAsyncResult *res, gpointer data)
     g_variant_unref(r);
     /* not what an owbox that crashed left */
     set_idle_hint(screens_off);
-    set_locked_hint(seat_is_locked());
+    set_locked_hint(lock_presented);
     session_signal = g_dbus_connection_signal_subscribe(
         system_bus, LOGIND, LOGIND_SESSION, "Lock", session_path, NULL,
         G_DBUS_SIGNAL_FLAGS_NONE, on_session_signal, NULL, NULL);

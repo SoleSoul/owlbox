@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Locking waits for a protected frame on every active monitor before
+  reporting success and releasing the suspend delay.
+
 - owbox Settings has a Default Applications page: the web browser, email,
   calendar, file manager, terminal, text editor, image viewer, music,
   video, PDF viewer and archive manager. It saves them where all

@@ -2023,7 +2023,6 @@ void seat_update_idle_inhibit(void)
 void seat_set_locked(gboolean locked)
 {
     seat.locked = locked;
-    idle_set_locked(locked);
     if (locked) {
         panels_hide();
         wlr_seat_keyboard_notify_clear_focus(server.seat);

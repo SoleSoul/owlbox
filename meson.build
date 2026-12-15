@@ -254,6 +254,16 @@ executable(
 
 # the test tool for sending synthetic input
 wayland_client = dependency('wayland-client')
+lock_xml = wl_protocol_dir / 'staging/ext-session-lock/ext-session-lock-v1.xml'
+lock_header = custom_target('lock_client_h', input: lock_xml,
+    output: 'ext-session-lock-v1-client-protocol.h',
+    command: [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'])
+lock_code = custom_target('lock_client_c', input: lock_xml,
+    output: 'ext-session-lock-v1-protocol.c',
+    command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
+executable('owbox-test-lock', 'tests/lock.c', lock_header, lock_code,
+    dependencies: wayland_client, install: false)
+
 input_protocols = []
 foreach xml : ['protocols/virtual-keyboard-unstable-v1.xml',
                'protocols/wlr-virtual-pointer-unstable-v1.xml']

@@ -127,6 +127,7 @@ static void handle_layout_change(struct wl_listener *listener, void *data)
         wlr_scene_rect_set_size(server.root_rect, box.width, box.height);
     }
 
+    layers_lock_layout_changed();
     layers_arrange_all();
 
     if (ob_state() == OB_STATE_RUNNING ||
@@ -136,13 +137,41 @@ static void handle_layout_change(struct wl_listener *listener, void *data)
     seat_output_layout_changed();
 }
 
+static void output_present(struct wl_listener *listener, void *data)
+{
+    ObOutput *o = wl_container_of(listener, o, present);
+    struct wlr_output_event_present *ev = data;
+
+    if (!o->lock_pending || !o->lock_submitted ||
+        ev->commit_seq != o->lock_seq)
+        return;
+    o->lock_submitted = FALSE;
+    if (!ev->presented) {
+        wlr_output_schedule_frame(o->wlr_output);
+        return;
+    }
+    ob_debug("Lock frame presented on %s", o->wlr_output->name);
+    o->lock_pending = FALSE;
+    layers_lock_check_presented();
+}
+
 static void output_frame(struct wl_listener *listener, void *data)
 {
     ObOutput *output = wl_container_of(listener, output, frame);
     struct timespec now;
 
     if (!output->scene_output) return;
-    wlr_scene_output_commit(output->scene_output, NULL);
+    if (wlr_scene_output_needs_frame(output->scene_output)) {
+        if (!wlr_scene_output_commit(output->scene_output, NULL)) {
+            if (output->lock_pending)
+                wlr_output_schedule_frame(output->wlr_output);
+            return;
+        }
+        if (output->lock_pending && !output->lock_submitted) {
+            output->lock_seq = output->wlr_output->commit_seq;
+            output->lock_submitted = TRUE;
+        }
+    }
 
     clock_gettime(CLOCK_MONOTONIC, &now);
     wlr_scene_output_send_frame_done(output->scene_output, &now);
@@ -161,6 +190,7 @@ static void output_destroy(struct wl_listener *listener, void *data)
 
     layers_output_destroyed(output);
 
+    wl_list_remove(&output->present.link);
     wl_list_remove(&output->frame.link);
     wl_list_remove(&output->request_state.link);
     wl_list_remove(&output->destroy.link);
@@ -294,6 +324,8 @@ static void handle_new_output(struct wl_listener *listener, void *data)
     wlr_output->data = output;
     wl_list_insert(server.outputs.prev, &output->link);
 
+    output->present.notify = output_present;
+    wl_signal_add(&wlr_output->events.present, &output->present);
     output->frame.notify = output_frame;
     wl_signal_add(&wlr_output->events.frame, &output->frame);
     output->request_state.notify = output_request_state;
@@ -389,8 +421,10 @@ void output_set_power(ObOutput *o, gboolean on)
 
     wlr_output_state_init(&state);
     wlr_output_state_set_enabled(&state, on);
-    if (wlr_output_commit_state(o->wlr_output, &state))
+    if (wlr_output_commit_state(o->wlr_output, &state)) {
         o->powered_off = !on;
+        layers_lock_layout_changed();
+    }
     wlr_output_state_finish(&state);
 }
 

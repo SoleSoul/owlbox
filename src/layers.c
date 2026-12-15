@@ -17,6 +17,7 @@
 */
 
 #include "layers.h"
+#include "idle.h"
 #include "server.h"
 #include "output.h"
 #include "screen.h"
@@ -465,12 +466,14 @@ void layers_popup_unconstrain(struct wlr_xdg_popup *popup)
 
 typedef struct {
     struct wlr_session_lock_surface_v1 *surface;
+    gint width, height;
     struct wlr_scene_tree *tree;
     struct wl_listener map;
     struct wl_listener destroy;
 } ObLockSurface;
 
 static struct wlr_session_lock_v1 *active_lock = NULL;
+static gboolean lock_waiting;
 /*! Blank the screen under the lock surfaces, and when the locker dies */
 static struct wlr_scene_rect *lock_blank = NULL;
 static GList *lock_surfaces = NULL;
@@ -507,18 +510,67 @@ static void lock_surface_destroy(struct wl_listener *l, void *data)
     g_free(s);
 }
 
+static void arrange_lock_surface(ObLockSurface *s)
+{
+    struct wlr_box box;
+
+    wlr_output_layout_get_box(server.output_layout, s->surface->output, &box);
+    if (wlr_box_empty(&box)) return;
+    wlr_scene_node_set_position(&s->tree->node, box.x, box.y);
+    if (s->width != box.width || s->height != box.height) {
+        s->width = box.width;
+        s->height = box.height;
+        wlr_session_lock_surface_v1_configure(s->surface, box.width, box.height);
+    }
+}
+
+void layers_lock_check_presented(void)
+{
+    ObOutput *o;
+
+    if (!lock_waiting) return;
+    wl_list_for_each(o, &server.outputs, link)
+        if (o->lock_pending) return;
+    lock_waiting = FALSE;
+    ob_debug("Lock presented on all outputs");
+    /* If the locker died, the compositor's blank still protects the screen. */
+    if (active_lock)
+        wlr_session_lock_v1_send_locked(active_lock);
+    idle_set_locked(TRUE);
+}
+
+void layers_lock_layout_changed(void)
+{
+    struct wlr_box box;
+    ObOutput *o;
+    GList *it;
+
+    if (!lock_blank) return;
+    wlr_output_layout_get_box(server.output_layout, NULL, &box);
+    wlr_scene_node_set_position(&lock_blank->node, box.x, box.y);
+    wlr_scene_rect_set_size(lock_blank, box.width, box.height);
+    for (it = lock_surfaces; it; it = it->next)
+        arrange_lock_surface(it->data);
+
+    if (!lock_waiting) return;
+    wl_list_for_each(o, &server.outputs, link) {
+        o->lock_pending = o->in_layout && o->wlr_output->enabled;
+        o->lock_submitted = FALSE;
+        if (o->lock_pending)
+            wlr_output_schedule_frame(o->wlr_output);
+    }
+    layers_lock_check_presented();
+}
+
 static void handle_lock_new_surface(struct wl_listener *l, void *data)
 {
     struct wlr_session_lock_surface_v1 *ls = data;
     ObLockSurface *s = g_new0(ObLockSurface, 1);
-    struct wlr_box box;
 
     s->surface = ls;
     s->tree = wlr_scene_subsurface_tree_create(server.lock_tree,
                                                ls->surface);
-    wlr_output_layout_get_box(server.output_layout, ls->output, &box);
-    wlr_scene_node_set_position(&s->tree->node, box.x, box.y);
-    wlr_session_lock_surface_v1_configure(ls, box.width, box.height);
+    arrange_lock_surface(s);
 
     s->map.notify = lock_surface_map;
     wl_signal_add(&ls->surface->events.map, &s->map);
@@ -543,6 +595,7 @@ static void handle_lock_unlock(struct wl_listener *l, void *data)
         lock_blank = NULL;
     }
     seat_set_locked(FALSE);
+    idle_set_locked(FALSE);
 }
 
 static void handle_lock_destroy(struct wl_listener *l, void *data)
@@ -578,8 +631,9 @@ static void handle_new_lock(struct wl_listener *l, void *data)
         wlr_scene_node_set_position(&lock_blank->node, box.x, box.y);
         wlr_scene_node_lower_to_bottom(&lock_blank->node);
     }
+    lock_waiting = TRUE;
     seat_set_locked(TRUE);
-    wlr_session_lock_v1_send_locked(lock);
+    layers_lock_layout_changed();
 }
 
 /* ---- setup ---- */

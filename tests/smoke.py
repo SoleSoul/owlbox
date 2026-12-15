@@ -225,6 +225,16 @@ def outputs(out):
     return [json.loads(l) for l in r.stdout.splitlines() if l.startswith("{")]
 
 
+def test_lock(out):
+    """The locker can rely on every active output having presented."""
+    r = run(out, os.path.join(BUILD, "owbox-test-lock"), timeout=5)
+    log = open(os.path.join(out, "owbox.log")).read()
+    done = log.find("Lock presented on all outputs")
+    check("lock waits for every output", r.returncode == 0 and done >= 0 and
+          all("Lock frame presented on " + o["name"] in log[:done]
+              for o in outputs(out) if o["enabled"]))
+
+
 def test_idle(out):
     """<owbox><idle>: the monitors turn off, lock, and wake on input"""
     rc = os.path.join(out, "rc.xml")
@@ -954,6 +964,7 @@ def main():
         test_xdg(out)
         test_scale(out)
         test_window_capture(out)
+        test_lock(out)
         test_idle(out)
         test_idle_dbus(out)
         test_panels(out)
