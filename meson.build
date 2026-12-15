@@ -320,6 +320,7 @@ bindir = prefix / get_option('bindir')
 data_conf = configuration_data()
 data_conf.set('bindir', bindir)
 data_conf.set('sysconfdir', sysconfdir)
+data_conf.set('datadir', datadir)
 
 # the default configuration, in the same place as Openbox's
 install_data(
@@ -337,6 +338,8 @@ configure_file(
 	install_dir: bindir,
 	install_mode: 'rwxr-xr-x',
 )
+# to be removed, see docs/ROADMAP.md
+install_data('data/migrate-owbox', install_dir: owlbox_datadir)
 # a session for display managers
 configure_file(
 	input: 'data/owlbox.desktop',

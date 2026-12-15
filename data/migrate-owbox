@@ -1,0 +1,67 @@
+#!/bin/sh
+# Copy the settings of owbox, owlbox's name until 0.9.0, to owlbox's
+# directory, with the names that changed.  owlbox-session runs this for a
+# few months; to be removed, see docs/ROADMAP.md.
+#
+# ~/.config/owbox is only read, and stays as a backup.  The copy is made
+# under a temporary name and moved into place when it's complete, so a
+# failure leaves nothing behind and is tried again at the next start.
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+old=$config/owbox
+new=$config/owlbox
+
+[ -d "$old" ] || exit 0
+if [ -e "$new" ] || [ -L "$new" ]; then exit 0; fi
+
+tmp=$(mktemp -d "$config/.owlbox.XXXXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+fail()
+{
+    echo "owlbox: unable to copy the settings in $old to $new" >&2
+    exit 1
+}
+
+# Only what owbox defined: its section of rc.xml, its programs (run by name,
+# or from the system's bin directories), its directories and its variables.
+# Anything else with "owbox" in it, like a script or a window's name, is the
+# user's.  Each rule is repeated (t) as two matches can share a separator.
+names='
+:program
+s@(^|[^A-Za-z0-9_./~-])((/usr(/local)?)?/bin/)?owbox-(brightness|launcher|screenshot|session|settings|terminal|theme-render|volume)($|[^A-Za-z0-9_./-])@\1\2owlbox-\5\6@
+t program
+:command
+s@(^|[^A-Za-z0-9_./~-])((/usr(/local)?)?/bin/)?owbox([[:space:]]+--[a-z])@\1\2owlbox\5@
+t command
+s@(^|[^A-Za-z0-9_./~-])owbox-session\.target@\1owlbox-session.target@g
+s@(/\.config|\$XDG_CONFIG_HOME|\$\{XDG_CONFIG_HOME[^}]*\}|/etc/xdg|/usr/share|/usr/local/share)/owbox($|[^A-Za-z0-9_.-])@\1/owlbox\2@g
+s@/\.cache/owbox/owbox\.log@/.cache/owlbox/owlbox.log@g
+s@(^|[^A-Za-z0-9_])OWBOX_(DEFAULT_KEYS|LAUNCHER|SOCK)($|[^A-Za-z0-9_])@\1OWLBOX_\2\3@g
+'
+section='s@<(/?)owbox($|[[:space:]/>])@<\1owlbox\2@g'
+option='s@^TitleBarsFollowOwbox([[:space:]]*=)@TitleBarsFollowOwlbox\1@'
+
+# convert FILE NEWNAME RULES
+convert()
+{
+    [ -f "$old/$1" ] || return 0
+    # The copy can be a link to a file kept elsewhere, which isn't changed:
+    # put a file in its place.  cp keeps the file's permissions.
+    rm -f "$tmp/$1" && cp -pL "$old/$1" "$tmp/$2" && chmod u+w "$tmp/$2" &&
+        LC_ALL=C sed -E "$3" <"$old/$1" >"$tmp/$2" || fail
+}
+
+cp -RpP "$old/." "$tmp/" || fail
+chmod u+w "$tmp" || fail
+convert rc.xml rc.xml "$names$section"
+convert menu.xml menu.xml "$names$section"
+convert autostart autostart "$names"
+convert environment environment "$names"
+[ -e "$old/owlbox-settings.ini" ] ||
+    convert owbox-settings.ini owlbox-settings.ini "$option"
+
+# -T: never into a directory that was made meanwhile
+mv -T "$tmp" "$new" || fail
+trap - EXIT

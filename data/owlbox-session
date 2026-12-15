@@ -7,27 +7,14 @@
 #   /etc/xdg/owlbox/environment
 #   ~/.config/owlbox/environment
 
-# owlbox was called owbox until 0.9.0: move the user's settings, and change
-# the name in them.  To be removed, see docs/ROADMAP.md.
-config=${XDG_CONFIG_HOME:-$HOME/.config}
-if [ -d "$config/owbox" ] && [ ! -e "$config/owlbox" ] &&
-    mv "$config/owbox" "$config/owlbox"
-then
-    for f in "$config/owlbox"/*; do
-        if [ -f "$f" ] && grep -qi owbox "$f"; then
-            # write into the file, which may be a link
-            sed -e 's/owbox/owlbox/g' -e 's/OWBOX/OWLBOX/g' \
-                -e 's/Owbox/Owlbox/g' "$f" >"$f.new" &&
-                cat "$f.new" >"$f" && rm "$f.new"
-        fi
-    done
-fi
+# owlbox was called owbox until 0.9.0 (to be removed, see docs/ROADMAP.md)
+sh @datadir@/owlbox/migrate-owbox
 
 sys=@sysconfdir@/xdg/owlbox/environment
 [ -r "$sys" ] && . "$sys"
 [ "$sys" != /etc/xdg/owlbox/environment ] && [ -r /etc/xdg/owlbox/environment ] &&
     . /etc/xdg/owlbox/environment
-user=$config/owlbox/environment
+user=${XDG_CONFIG_HOME:-$HOME/.config}/owlbox/environment
 [ -r "$user" ] && . "$user"
 
 # the SSH agent that systemd started (GNOME's, from gcr, or OpenSSH's), which

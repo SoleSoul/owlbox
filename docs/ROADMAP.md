@@ -4,8 +4,9 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Next
 
-- **Stop moving owbox's settings**, in March 2027: the block in
-  `data/owlbox-session` and `check_rename()` in `tests/settings_test.py`.
+- **Stop copying owbox's settings**, in March 2027: `data/migrate-owbox`,
+  its lines in `data/owlbox-session` and `meson.build`, and
+  `check_rename()` in `tests/settings_test.py`.
 - **More of owlbox Settings**: mouse bindings, the menus, per-application
   rules, margins, monitor arrangement by dragging.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,

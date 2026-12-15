@@ -4,6 +4,7 @@
     tests/settings_test.py
 """
 
+import difflib
 import os
 import shutil
 import subprocess
@@ -285,49 +286,107 @@ def main():
 
 
 def check_rename(tmp):
-    """owlbox-session moves the settings of owbox, its name until 0.9.0"""
-    home = os.path.join(tmp, "rename")
-    old, new = os.path.join(home, "owbox"), os.path.join(home, "owlbox")
-    os.makedirs(os.path.join(old, "scripts"))
-    with open(os.path.join(ROOT, "data", "owlbox-session")) as f:
-        script = f.read().replace("@sysconfdir@", home).replace(
-            "@bindir@", home + "/bin")
-    os.mkdir(home + "/bin")
-    for path, text in ((home + "/session", script),
-                       (home + "/bin/owlbox", '#!/bin/sh\necho "$OWLBOX_T"\n')):
-        with open(path, "w") as f:
-            f.write(text)
-        os.chmod(path, 0o755)
-    # a file kept elsewhere and linked, as with dotfiles in git
-    linked = os.path.join(home, "dotfiles.xml")
-    with open(linked, "w") as f:
-        f.write("<openbox_config><!-- FlowBox --><owbox><scale>1.5</scale>"
-                "</owbox><command>owbox-volume up</command>\n\n"
-                "</openbox_config>")
-    os.symlink(linked, os.path.join(old, "rc.xml"))
-    with open(os.path.join(old, "environment"), "w") as f:
-        f.write("export OWBOX_T=moved\n")
+    """data/migrate-owbox copies the settings of owbox, owlbox's name until
+    0.9.0"""
+    def tree(top):
+        """Every path with its contents, or where it links to"""
+        found = {}
+        for d, dirs, files in os.walk(top):
+            for name in dirs + files:
+                path = os.path.join(d, name)
+                if os.path.islink(path):
+                    found[os.path.relpath(path, top)] = os.readlink(path)
+                elif os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        found[os.path.relpath(path, top)] = \
+                            (f.read(), os.stat(path).st_mode)
+        return found
 
-    def session():
-        return subprocess.run([home + "/session"], capture_output=True,
-                              text=True, env=dict(os.environ,
-                                                  XDG_CONFIG_HOME=home))
-    r = session()
-    with open(linked) as f:
-        text = f.read()
-    check("the session moves owbox's settings and changes the name in them",
-          r.stdout == "moved\n" and not r.stderr and
-          not os.path.exists(old) and
-          sorted(os.listdir(new)) == ["environment", "rc.xml", "scripts"] and
-          os.path.islink(new + "/rc.xml") and
-          text == "<openbox_config><!-- FlowBox --><owlbox><scale>1.5</scale>"
-          "</owlbox><command>owlbox-volume up</command>\n\n"
-          "</openbox_config>", r.stdout + r.stderr + text)
-    os.mkdir(old)
-    r = session()
-    check("and leaves both alone when owlbox has its own",
-          r.stdout == "moved\n" and not r.stderr and os.path.isdir(old) and
-          not os.path.exists(new + "/owbox"), r.stdout + r.stderr)
+    def migrate(config, **env):
+        return subprocess.run(
+            ["sh", os.path.join(ROOT, "data", "migrate-owbox")],
+            capture_output=True, text=True,
+            env=dict(os.environ, XDG_CONFIG_HOME=config, **env))
+
+    def write(path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="latin-1") as f:
+            f.write(text)
+
+    config = os.path.join(tmp, "rename it")
+    old, new = os.path.join(config, "owbox"), os.path.join(config, "owlbox")
+    kept = """<!-- caf\xe9 FlowBox, my-owbox --><theme><name>owbox</name></theme>
+<application name="owbox" title="owbox-volume-notes"/>
+<command>~/bin/owbox-volume up</command>
+<command>/home/me/bin/owbox-terminal</command>
+<command>~/src/owbox/run.sh owbox-volumes xowbox-volume</command>
+<command>notify-send owbox ready; cat ~/owbox/notes ~/.config/owbox-old/x</command>
+<owboxes/><menu id="owbox-menu"/>
+"""
+    changed = """<owbox><scale>1.5</scale></owbox><owbox/>
+<command>owbox-volume up</command><launcher>owbox-launcher</launcher>
+<command>/usr/bin/owbox-screenshot area</command>
+<command>sh -c "owbox-volume up;owbox-brightness up" owbox-volume owbox-volume</command>
+<command>owbox --reconfigure; owbox  --msg windows</command>
+<command>xdg-open ~/.config/owbox/rc.xml</command>
+<command>cat /etc/xdg/owbox/rc.xml /usr/share/owbox/themes</command>
+"""
+    # kept elsewhere and linked, as with dotfiles in git
+    linked = os.path.join(tmp, "dotfiles", "rc.xml")
+    write(linked, kept + changed)
+    write(old + "/rc.xml.new", "the user's own owbox-volume file")
+    write(old + "/scripts/mine.sh", "owbox-volume up\n")
+    write(old + "/autostart", "owbox-terminal &\n~/bin/owbox-volume\n")
+    os.chmod(old + "/autostart", 0o500)
+    write(old + "/environment", "export OWBOX_LAUNCHER=rofi MY_OWBOX_SOCK=1\n"
+          ". $XDG_CONFIG_HOME/owbox/more\n")
+    write(old + "/owbox-settings.ini",
+          "[Applications]\nTitleBarsFollowOwbox=false\n")
+    os.symlink(linked, old + "/rc.xml")
+    os.symlink("nowhere", old + "/dangling")
+    before, dotfile = tree(config), open(linked, "rb").read()
+
+    # a failure in the middle leaves nothing, and the settings as they were
+    write(config + "-bin/sed", "#!/bin/sh\nexit 1\n")
+    os.chmod(config + "-bin/sed", 0o755)
+    r = migrate(config, PATH=config + "-bin:" + os.environ["PATH"])
+    check("a failed copy of owbox's settings leaves everything alone",
+          r.returncode != 0 and "unable to copy" in r.stderr and
+          tree(config) == before and os.listdir(config) == ["owbox"],
+          r.stderr)
+
+    r = migrate(config)
+    after = {k[len("owlbox/"):]: v for k, v in tree(config).items()
+             if k.startswith("owlbox/")}
+    check("owbox's settings are copied, and stay as they were",
+          r.returncode == 0 and not r.stderr and
+          sorted(os.listdir(config)) == ["owbox", "owlbox"] and
+          {k: v for k, v in tree(config).items()
+           if k.startswith("owbox/")} == before and
+          open(linked, "rb").read() == dotfile, r.stderr)
+    text = after["rc.xml"][0].decode("latin-1")
+    expected = kept + changed.replace("owbox", "owlbox")
+    check("only the names owbox defined change", text == expected,
+          "\n".join(difflib.unified_diff(expected.split("\n"),
+                                         text.split("\n"), lineterm="")))
+    check("also in the other files, with their permissions",
+          after["autostart"] == (b"owlbox-terminal &\n~/bin/owbox-volume\n",
+                                 before["owbox/autostart"][1] | 0o200) and
+          after["environment"][0] ==
+          b"export OWLBOX_LAUNCHER=rofi MY_OWBOX_SOCK=1\n"
+          b". $XDG_CONFIG_HOME/owlbox/more\n" and
+          after["owlbox-settings.ini"][0] ==
+          b"[Applications]\nTitleBarsFollowOwlbox=false\n" and
+          "owbox-settings.ini" not in after, str(after))
+    check("and the user's own files are copied as they are",
+          all(after[f] == before["owbox/" + f] for f in
+              ("rc.xml.new", "scripts/mine.sh", "dangling")), str(after))
+
+    write(new + "/rc.xml", "mine")
+    before = tree(config)
+    r = migrate(config)
+    check("owlbox's own settings are never replaced",
+          r.returncode == 0 and not r.stderr and tree(config) == before)
 
 
 def check_merge(tmp):

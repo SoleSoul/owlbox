@@ -7,10 +7,30 @@
   rc.xml, `~/.config/owlbox`, the `OWLBOX_` variables, the session and the
   packages all changed, and the old names aren't read.
 
-  For a few months, `owlbox-session` moves `~/.config/owbox` to
-  `~/.config/owlbox` when there is no such directory yet, and changes the
-  name in its files. Change it yourself in other programs' files that run
-  owbox's, like `~/.config/waybar/config.jsonc`.
+  For a few months, `owlbox-session` copies `~/.config/owbox` to
+  `~/.config/owlbox` when there is no such directory yet. In the copy's
+  rc.xml, menu.xml, autostart and environment it changes the names owbox
+  defined: the section, the programs, the directories and the variables.
+  `~/.config/owbox` stays as it was, as a backup. Change the names
+  yourself in your own scripts and in other programs' files, like
+  `~/.config/waybar/config.jsonc`.
+
+- owlbox Settings has a Default Applications page: the web browser, email,
+  calendar, file manager, terminal, text editor, image viewer, music,
+  video, PDF viewer and archive manager. It saves them where all
+  applications read them (`mimeapps.list` and `xdg-terminals.list`). It
+  says when the default is an application that isn't installed, and when
+  GTK applications (Thunar) won't find the terminal without
+  xdg-terminal-exec.
+
+- The menu's Terminal, and applications that run in a terminal, use the
+  terminal chosen in `xdg-terminals.list` also without xdg-terminal-exec
+  installed.
+
+- Settings groups its pages and shows the save status in the header.
+  The file button shows which rc.xml is in use and can reload it.
+
+- Ctrl+F in Settings finds pages and controls by name.
 
 - Saving rc.xml in Settings keeps comments before the root element and
   handles a UTF-8 byte-order mark without duplicating the XML declaration.
@@ -22,11 +42,6 @@
 
 - Settings gives the selected window theme a border and separates each
   setting's description from its name.
-
-- Ctrl+F in Settings finds pages and controls by name.
-
-- Settings groups its pages and shows the save status in the header.
-  The file button shows which rc.xml is in use and can reload it.
 
 - Theme previews use the theme directory found by Settings, including
   themes outside the preview tool's installation directory.
@@ -83,17 +98,6 @@
   reporting success and releasing the suspend delay.
 
 - A frame that fails to draw is tried again after a short wait.
-
-- owlbox Settings has a Default Applications page: the web browser, email,
-  calendar, file manager, terminal, text editor, image viewer, music,
-  video, PDF viewer and archive manager. It saves them where all
-  applications read them (`mimeapps.list` and `xdg-terminals.list`). It
-  says when the default is an application that isn't installed, and when
-  GTK applications (Thunar) won't find the terminal without
-  xdg-terminal-exec.
-- The menu's Terminal, and applications that run in a terminal, use the
-  terminal chosen in `xdg-terminals.list` also without xdg-terminal-exec
-  installed.
 
 ## 0.9.0 (2026-12-07)
 
