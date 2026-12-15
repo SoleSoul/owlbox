@@ -22,6 +22,8 @@
   themes outside the preview tool's installation directory.
 
 - Settings shows custom monitor scales and all mirrored rotations.
+  The Appearance page uses owbox's scale limits and opens even if the
+  scale is invalid.
 
 - Brightness keys still succeed when a notification cannot be shown.
 

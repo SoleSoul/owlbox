@@ -908,6 +908,7 @@ def window_main():
         other = RcXml(win.rc.path)
         other.set("theme/name", "Clearlooks")
         display = "owbox/outputs/output[name=HEADLESS-1]/"
+        other.set("owbox/scale", "NaN")
         other.set(display + "scale", "1.200")
         other.set(display + "transform", "flipped-90")
         other.save()
@@ -932,6 +933,7 @@ def window_main():
             while child:
                 yield from choices(child)
                 child = child.get_next_sibling()
+        assert updated.scale_dropdown().get_selected_item().get_string() == "100%"
         selected = list(choices(updated.stack.get_visible_child()))
         assert "120%" in selected and "Mirrored, 90°" in selected, selected
         assert not updated.conflict.get_visible()

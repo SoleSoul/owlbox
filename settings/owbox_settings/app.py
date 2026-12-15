@@ -335,13 +335,16 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
             num = float(cur.rstrip("%")) / (100 if "%" in cur else 1)
         except ValueError:
             num = 1.0
+        # Match config_read_scale(), including non-positive values and
+        # NaN, which leave the default in effect.
+        num = min(4.0, max(0.5, num)) if num > 0 else 1.0
         nums = [1.0] + [float(v) for v in values[1:]]
         if num not in nums:
             # a scale written in rc.xml by hand
-            values.append(cur)
+            values.append(str(num))
             nums.append(num)
         dd = Gtk.DropDown.new_from_strings(
-            ["%d%%" % round(n * 100) for n in nums])
+            ["%g%%" % (n * 100) for n in nums])
         dd.set_selected(nums.index(num))
         dd.connect("notify::selected", lambda w, p: self.set_or_unset(
             "owbox/scale", values[w.get_selected()]))
