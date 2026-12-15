@@ -211,6 +211,25 @@ def test_pipe_menu(out):
     time.sleep(0.3)
     check("pipe menus can run Wayland clients", os.path.exists(selected))
     inp(out, "key", "Escape")
+
+    # XML, including its encoding declaration, belongs to the XML parser.
+    # UTF-16 also checks that a zero byte doesn't truncate the document.
+    payload = os.path.join(out, "pipe-output.xml")
+    with open(generator, "w") as f:
+        f.write('cat "%s"\n' % payload)
+    for encoding in ("ISO-8859-1", "UTF-16"):
+        selected = os.path.join(out, "selected-" + encoding)
+        xml = ('<?xml version="1.0" encoding="%s"?>'
+               '<openbox_pipe_menu><item label="Café">'
+               '<action name="Execute"><command>touch %s</command>'
+               '</action></item></openbox_pipe_menu>' % (encoding, selected))
+        with open(payload, "wb") as f:
+            f.write(xml.encode(encoding))
+        action(out, '<action name="ShowMenu"><menu>pipe</menu></action>')
+        inp(out, "key", "Down", "key", "Return")
+        time.sleep(.3)
+        check("pipe menu honors " + encoding, os.path.exists(selected))
+        inp(out, "key", "Escape")
     with open(rc, "w") as f:
         f.write(orig)
     time.sleep(0.7)

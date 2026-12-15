@@ -57,7 +57,7 @@ gboolean obt_xml_load_theme_file(ObtXmlInst *inst,
                                  const gchar *filename,
                                  const gchar *root_node);
 gboolean obt_xml_load_mem(ObtXmlInst *inst,
-                          gpointer data, guint len, const gchar *root_node);
+                          gconstpointer data, gsize len, const gchar *root_node);
 
 /* Returns true if an error is present. */
 gboolean obt_xml_last_error(ObtXmlInst *inst);

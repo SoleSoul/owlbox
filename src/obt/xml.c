@@ -300,7 +300,7 @@ gboolean obt_xml_load_theme_file(ObtXmlInst *i,
 
 
 gboolean obt_xml_load_mem(ObtXmlInst *i,
-                          gpointer data, guint len, const gchar *root_node)
+                          gconstpointer data, gsize len, const gchar *root_node)
 {
     gboolean r = FALSE;
 
@@ -308,7 +308,8 @@ gboolean obt_xml_load_mem(ObtXmlInst *i,
 
     xmlResetLastError();
 
-    i->doc = xmlParseMemory(data, len);
+    if (!len || len > G_MAXINT) return FALSE;
+    i->doc = xmlParseMemory(data, (gint)len);
     if (i->doc) {
         i->root = xmlDocGetRootElement(i->doc);
         if (!i->root) {

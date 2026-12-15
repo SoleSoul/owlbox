@@ -162,9 +162,13 @@ void menu_clear_pipe_caches(void)
     g_hash_table_foreach(menu_hash, clear_cache, NULL);
 }
 
-gboolean menu_pipe_parse(ObMenu *self, gchar *output)
+gboolean menu_pipe_parse(ObMenu *self, GBytes *output)
 {
-    if (obt_xml_load_mem(menu_parse_inst, output, strlen(output),
+    /* Let libxml2 decode the generator's declared character set. */
+    gsize len;
+    gconstpointer data = g_bytes_get_data(output, &len);
+
+    if (obt_xml_load_mem(menu_parse_inst, data, len,
                          "openbox_pipe_menu"))
     {
         menu_parse_state.pipe_creator = self;

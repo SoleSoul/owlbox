@@ -923,12 +923,12 @@ static void map_submenu(ObMenuFrame *self);
 
 static void pipe_ready(GObject *source, GAsyncResult *result, gpointer data)
 {
-    gchar *output = NULL;
+    GBytes *output = NULL;
     GError *err = NULL;
     GList *it;
 
-    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(source), result,
-                                         &output, NULL, &err);
+    g_subprocess_communicate_finish(G_SUBPROCESS(source), result,
+                                    &output, NULL, &err);
     /* The frame and even the menu may be gone after dismissal or reload.
        The callback holds a reference to this particular subprocess. */
     for (it = menu_frame_visible; it; it = it->next) {
@@ -952,7 +952,7 @@ static void pipe_ready(GObject *source, GAsyncResult *result, gpointer data)
         break;
     }
     g_clear_error(&err);
-    g_free(output);
+    g_clear_pointer(&output, g_bytes_unref);
 }
 
 static gboolean menu_frame_show(ObMenuFrame *self)
@@ -1003,8 +1003,8 @@ static gboolean menu_frame_show(ObMenuFrame *self)
             return FALSE;
         }
         self->cancel = g_cancellable_new();
-        g_subprocess_communicate_utf8_async(self->pipe, NULL, self->cancel,
-                                           pipe_ready, NULL);
+        g_subprocess_communicate_async(self->pipe, NULL, self->cancel,
+                                      pipe_ready, NULL);
     } else
         menu_frame_update(self);
 

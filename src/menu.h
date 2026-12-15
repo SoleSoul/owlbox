@@ -174,7 +174,7 @@ ObMenu* menu_new(const gchar *name, const gchar *title,
                  gboolean allow_shortcut_selection, gpointer data);
 void menu_free(ObMenu *menu);
 
-gboolean menu_pipe_parse(ObMenu *self, gchar *output);
+gboolean menu_pipe_parse(ObMenu *self, GBytes *output);
 /*! Clear a pipe-menu's entries */
 void menu_clear_pipe_caches(void);
 
