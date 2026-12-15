@@ -100,6 +100,27 @@ def main():
           key_label("S-Print") == "Shift+Print Screen",
           key_label("S-Print"))
 
+    editor = RcXml(path)
+    other = RcXml(path)
+    other.set("theme/name", "Clearlooks")
+    other.save()
+    editor.set("owbox/keyboard/repeatRate", "33")
+    editor.save()
+    merged = RcXml(path)
+    check("an independent external edit survives a save",
+          merged.get("theme/name") == "Clearlooks" and
+          merged.get("owbox/keyboard/repeatRate") == "33")
+    editor.set("theme/name", "Bear2")
+    try:
+        editor.save()
+    except OSError:
+        check("a concurrent theme edit is protected",
+              RcXml(path).get("theme/name") == "Clearlooks")
+    else:
+        check("a conflicting save fails", False)
+    merged.set("theme/name", "Onyx")
+    merged.save()
+
     # an older rc.xml, without some of owbox's default bindings, gets them
     # from the system's (XDG_CONFIG_DIRS)
     sysdir = os.path.join(tmp, "sys")

@@ -145,7 +145,11 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
             self.notice_button.set_visible(False)
 
     def on_make_copy(self, *args):
-        self.rc.copy_to_owbox()
+        try:
+            self.rc.copy_to_owbox()
+        except OSError as e:
+            self.error(_("Unable to copy settings: %s") % e)
+            return
         reconfigure()
         self.update_notice()
         self.fill_defaults()

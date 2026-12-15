@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Settings keeps independent edits made in another editor and warns
+  about conflicting changes.
+
 - Removing the current last desktop selects its predecessor.
 
 - Locking waits for a protected frame on every active monitor before

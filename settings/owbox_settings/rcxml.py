@@ -10,10 +10,13 @@
 of it: comments, sections the settings don't know, and the indentation are
 kept, and new elements are indented like their neighbours."""
 
+from copy import deepcopy
 import os
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+
+from gi.repository import Gio, GLib
 
 NS = "http://openbox.org/3.4/rc"
 XI = "http://www.w3.org/2001/XInclude"
@@ -71,33 +74,81 @@ def reconfigure():
         pass
 
 
+def _merge(base, edited, disk):
+    """Keep the live editor's element references. Merge into the disk tree."""
+    def value(old, new, current):
+        if old == new:
+            return current
+        if current == old or current == new:
+            return new
+        raise OSError("Conflicting changes. Reopen Settings to load rc.xml "
+                      "before editing this setting again.")
+
+    # If children were inserted, deleted or reordered on either side,
+    # only replace a whole subtree when the other side left it alone.
+    def children(e):
+        return [(c.tag, c.get("name"), c.get("key"), c.get("place"))
+                for c in e]
+
+    if edited.tag != disk.tag or children(base) != children(edited) or \
+            children(base) != children(disk):
+        old, new, current = (ET.tostring(e) for e in (base, edited, disk))
+        return disk if value(old, new, current) == current else deepcopy(edited)
+
+    disk.attrib = value(base.attrib, edited.attrib, disk.attrib).copy()
+    disk.text = value(base.text, edited.text, disk.text)
+    disk.tail = value(base.tail, edited.tail, disk.tail)
+    disk[:] = [_merge(a, b, c) for a, b, c in zip(base, edited, disk)]
+    return disk
+
+
 class RcXml:
     def __init__(self, path):
         self.path = path
         ET.register_namespace("", NS)
         ET.register_namespace("xi", XI)
+        with open(path, "rb") as f:
+            data = f.read()
+        self.root, self.prolog = self._parse(data)
+        self.tree = ET.ElementTree(self.root)
+        self._original = deepcopy(self.root)
+        self._path = path
+
+    @staticmethod
+    def _parse(data):
         parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-        self.tree = ET.parse(path, parser)
-        self.root = self.tree.getroot()
-        # the comments before the root element, which the tree can't hold
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        root = ET.fromstring(data, parser)
+        # The comments before the root element, which the tree can't hold.
+        text = data.decode("utf-8")
         start = text.find("?>") + 2 if text.startswith("<?xml") else 0
         end = text.find("<openbox_config", start)
-        self.prolog = text[start:end] if end >= 0 else "\n"
+        return root, text[start:end] if end >= 0 else "\n"
 
     # ---- the file ----
 
     def save(self, path=None):
         path = path or self.path
-        tmp = path + ".owbox-settings.tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write('<?xml version="1.0" encoding="UTF-8"?>')
-            f.write(self.prolog)
-            f.write(ET.tostring(self.root, encoding="unicode"))
-            f.write("\n")
-        os.replace(tmp, path)
-        self.path = path
+        file = Gio.File.new_for_path(path)
+        try:
+            if path == self._path:
+                _, data, etag = file.load_contents(None)
+                disk, prolog = self._parse(data)
+                root = _merge(self._original, self.root, disk)
+            else:
+                root, prolog = self.root, self.prolog
+            data = ('<?xml version="1.0" encoding="UTF-8"?>' + prolog +
+                    ET.tostring(root, encoding="unicode") + "\n").encode()
+            if path == self._path:
+                # A second writer during the merge must not lose its edit.
+                file.replace_contents(data, etag, False,
+                                      Gio.FileCreateFlags.NONE, None)
+            else:
+                with open(path, "xb") as f:
+                    f.write(data)
+        except (GLib.Error, ET.ParseError, UnicodeError) as e:
+            raise OSError(str(e)) from e
+        self._original = deepcopy(self.root)
+        self._path = self.path = path
 
     def is_user_file(self):
         return os.path.realpath(self.path).startswith(
