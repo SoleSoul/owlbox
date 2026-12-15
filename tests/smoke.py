@@ -216,6 +216,28 @@ def test_pipe_menu(out):
     time.sleep(0.7)
 
 
+def test_output_defaults(out):
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    before = outputs(out)[0]
+    rule = ('<output name="%s"><mode>1200x720@59.940</mode>'
+            '<scale>1.5</scale><transform>90</transform></output>')
+    with open(rc, "w") as f:
+        f.write(orig.replace("<outputs>", "<outputs>" + rule % before["name"]))
+    time.sleep(0.7)
+    o = outputs(out)[0]
+    check("fractional output scale and refresh",
+          o["scale"] == 1.5 and o["transform"] == "90" and
+          o["refresh"] == 59940 and o["width"] == 1200, o)
+    with open(rc, "w") as f:
+        f.write(orig)
+    time.sleep(0.7)
+    o = outputs(out)[0]
+    check("removing an output rule restores the defaults",
+          all(o[k] == before[k] for k in
+              ("width", "height", "refresh", "scale", "transform")), o)
+
+
 def test_reload_recovery(out):
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
@@ -1105,6 +1127,7 @@ def main():
         test_remove_desktop(out)
         test_desktop_names(out)
         test_reload_recovery(out)
+        test_output_defaults(out)
         test_scale(out)
         test_window_capture(out)
         test_lock(out)

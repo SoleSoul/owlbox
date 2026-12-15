@@ -47,6 +47,8 @@ struct _ObOutput {
       in the layout, with its windows */
     gboolean powered_off;
     gboolean configure_on_wake;
+    /* Backends without a mode list supply the default size themselves. */
+    gint default_width, default_height, default_refresh;
 
     /* Wait for presentation of a frame drawn under the session lock. */
     gboolean lock_pending, lock_submitted;

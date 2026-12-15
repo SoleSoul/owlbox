@@ -185,7 +185,12 @@ static void output_request_state(struct wl_listener *listener, void *data)
 {
     ObOutput *output = wl_container_of(listener, output, request_state);
     const struct wlr_output_event_request_state *event = data;
-    wlr_output_commit_state(output->wlr_output, event->state);
+    if (wlr_output_commit_state(output->wlr_output, event->state) &&
+        (event->state->committed & WLR_OUTPUT_STATE_MODE)) {
+        output->default_width = output->wlr_output->width;
+        output->default_height = output->wlr_output->height;
+        output->default_refresh = output->wlr_output->refresh;
+    }
 }
 
 static void output_destroy(struct wl_listener *listener, void *data)
@@ -260,19 +265,23 @@ static void configure_output(ObOutput *output)
             else if (!mode)
                 g_message("Output %s has no mode %dx%d, using its "
                           "preferred mode", o->name, oc->width, oc->height);
-        }
+        } else if (wl_list_empty(&o->modes) && output->default_width > 0 &&
+                   output->default_height > 0)
+            wlr_output_state_set_custom_mode(&state, output->default_width,
+                                             output->default_height,
+                                             output->default_refresh);
         if (!mode && !wl_list_empty(&o->modes))
             mode = wlr_output_preferred_mode(o);
         if (mode)
             wlr_output_state_set_mode(&state, mode);
 
-        if (oc && oc->scale > 0)
-            wlr_output_state_set_scale(&state, oc->scale);
-        if (oc && oc->transform >= 0)
-            wlr_output_state_set_transform(&state, oc->transform);
-        if (oc && oc->adaptive_sync >= 0)
-            wlr_output_state_set_adaptive_sync_enabled(&state,
-                                                       oc->adaptive_sync);
+        wlr_output_state_set_scale(&state, oc && oc->scale > 0 ? oc->scale : 1);
+        wlr_output_state_set_transform(&state, oc && oc->transform >= 0 ?
+                                       oc->transform : WL_OUTPUT_TRANSFORM_NORMAL);
+        if ((oc && oc->adaptive_sync >= 0) ||
+            o->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED)
+            wlr_output_state_set_adaptive_sync_enabled(
+                &state, oc && oc->adaptive_sync > 0);
     }
 
     if (!wlr_output_commit_state(o, &state) && enable) {
@@ -331,6 +340,9 @@ static void handle_new_output(struct wl_listener *listener, void *data)
 
     output = g_new0(ObOutput, 1);
     output->wlr_output = wlr_output;
+    output->default_width = wlr_output->width;
+    output->default_height = wlr_output->height;
+    output->default_refresh = wlr_output->refresh;
     wlr_output->data = output;
     wl_list_insert(server.outputs.prev, &output->link);
 
