@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pointer locks and confinement respect pointer focus, committed regions
+  and absolute pointer motion.
+
 - Slow pipe menus no longer block other Wayland clients.
 
 - Output management tests all monitors together and restores the previous

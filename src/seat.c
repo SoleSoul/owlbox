@@ -89,7 +89,7 @@ typedef struct {
 
 typedef struct {
     struct wlr_pointer_constraint_v1 *constraint;
-    struct wl_listener set_region;
+    struct wl_listener commit;
     struct wl_listener destroy;
 } ObConstraint;
 
@@ -191,6 +191,7 @@ static struct {
     struct wl_listener request_start_drag;
     struct wl_listener start_drag;
     struct wl_listener new_constraint;
+    struct wl_listener pointer_focus;
     struct wl_listener new_shortcuts_inhibitor;
     struct wl_listener new_idle_inhibitor;
     struct wl_listener new_virtual_keyboard;
@@ -1062,6 +1063,15 @@ static void tool_leave(void)
 /* The pointer enters the surface (if it isn't in it) and moves to sx,sy.
    A tablet tool does that with the tablet protocol when the surface takes
    it, and the client's pointer leaves then, as in GNOME. */
+static void notify_motion(guint32 time, double sx, double sy)
+{
+    if (seat.active_constraint &&
+        seat.active_constraint->type == WLR_POINTER_CONSTRAINT_V1_LOCKED)
+        return;
+    wlr_seat_pointer_notify_motion(server.seat, time, sx, sy);
+    update_constraint();
+}
+
 static void notify_enter(struct wlr_surface *surface, double sx, double sy,
                          guint32 time, gboolean motion)
 {
@@ -1077,7 +1087,7 @@ static void notify_enter(struct wlr_surface *surface, double sx, double sy,
     tool_leave();
     wlr_seat_pointer_notify_enter(server.seat, surface, sx, sy);
     if (motion)
-        wlr_seat_pointer_notify_motion(server.seat, time, sx, sy);
+        notify_motion(time, sx, sy);
 }
 
 static void notify_clear_focus(void)
@@ -1167,7 +1177,7 @@ static void pointer_update(guint32 time, gboolean motion)
         else
             wlr_seat_pointer_notify_clear_focus(server.seat);
         if (motion)
-            wlr_seat_pointer_notify_motion(server.seat, time, sx, sy);
+            notify_motion(time, sx, sy);
         return;
     }
 
@@ -1224,7 +1234,7 @@ static void pointer_update(guint32 time, gboolean motion)
         if (seat.tool && seat.tool->focused_surface)
             wlr_tablet_v2_tablet_tool_notify_motion(seat.tool, sx, sy);
         else if (motion)
-            wlr_seat_pointer_notify_motion(server.seat, time, sx, sy);
+            notify_motion(time, sx, sy);
         return;
     }
 
@@ -1281,7 +1291,10 @@ static void apply_constraint_motion(double *dx, double *dy)
     /* confined */
     s = c->surface;
     b = window_scene_buffer_for_surface(s);
-    if (!b) return;
+    if (!b) {
+        *dx = *dy = 0;
+        return;
+    }
     wlr_scene_node_coords(&b->node, &lx, &ly);
     sx = server.cursor->x - lx;
     sy = server.cursor->y - ly;
@@ -1290,7 +1303,8 @@ static void apply_constraint_motion(double *dx, double *dy)
     {
         *dx = sx2 - sx;
         *dy = sy2 - sy;
-    }
+    } else
+        *dx = *dy = 0;
 }
 
 static void handle_cursor_motion(struct wl_listener *listener, void *data)
@@ -1327,7 +1341,13 @@ static void handle_cursor_motion_absolute(struct wl_listener *listener,
         server.relative_pointer, server.seat,
         (uint64_t)ev->time_msec * 1000, lx - server.cursor->x,
         ly - server.cursor->y, lx - server.cursor->x, ly - server.cursor->y);
-    wlr_cursor_warp_absolute(server.cursor, &ev->pointer->base, ev->x, ev->y);
+    if (seat.active_constraint && !seat.pgrab && seat.press_owner != PRESS_OWBOX) {
+        double dx = lx - server.cursor->x, dy = ly - server.cursor->y;
+        apply_constraint_motion(&dx, &dy);
+        wlr_cursor_move(server.cursor, &ev->pointer->base, dx, dy);
+    } else
+        wlr_cursor_warp_absolute(server.cursor, &ev->pointer->base,
+                                 ev->x, ev->y);
     pointer_update(ev->time_msec, TRUE);
 }
 
@@ -1886,13 +1906,16 @@ static void handle_start_drag(struct wl_listener *listener, void *data)
 
 static void update_constraint(void)
 {
-    struct wlr_surface *focused =
-        server.seat->keyboard_state.focused_surface;
+    struct wlr_seat_pointer_state *p = &server.seat->pointer_state;
     struct wlr_pointer_constraint_v1 *c = NULL;
 
-    if (focused)
+    if (p->focused_surface && p->focused_surface ==
+        server.seat->keyboard_state.focused_surface)
         c = wlr_pointer_constraints_v1_constraint_for_surface(
-            server.pointer_constraints, focused, server.seat);
+            server.pointer_constraints, p->focused_surface, server.seat);
+    if (c && !pixman_region32_contains_point(&c->region, floor(p->sx),
+                                              floor(p->sy), NULL))
+        c = NULL;
     if (c == seat.active_constraint) return;
     if (seat.active_constraint)
         wlr_pointer_constraint_v1_send_deactivated(seat.active_constraint);
@@ -1901,11 +1924,17 @@ static void update_constraint(void)
         wlr_pointer_constraint_v1_send_activated(c);
 }
 
+static void constraint_changed(struct wl_listener *listener, void *data)
+{
+    update_constraint();
+}
+
 static void constraint_destroy(struct wl_listener *listener, void *data)
 {
     ObConstraint *c = wl_container_of(listener, c, destroy);
     if (seat.active_constraint == c->constraint)
         seat.active_constraint = NULL;
+    wl_list_remove(&c->commit.link);
     wl_list_remove(&c->destroy.link);
     g_free(c);
 }
@@ -1915,6 +1944,10 @@ static void handle_new_constraint(struct wl_listener *listener, void *data)
     struct wlr_pointer_constraint_v1 *constraint = data;
     ObConstraint *c = g_new0(ObConstraint, 1);
     c->constraint = constraint;
+    /* Check the committed input and constraint regions after wlroots
+       finishes applying them. Deactivation can destroy a one-shot. */
+    c->commit.notify = constraint_changed;
+    wl_signal_add(&constraint->surface->events.commit, &c->commit);
     c->destroy.notify = constraint_destroy;
     wl_signal_add(&constraint->events.destroy, &c->destroy);
     update_constraint();
@@ -2130,6 +2163,8 @@ void seat_init(void)
     server.pointer_gestures = wlr_pointer_gestures_v1_create(server.display);
     server.pointer_constraints =
         wlr_pointer_constraints_v1_create(server.display);
+    LISTEN(&server.seat->pointer_state.events.focus_change,
+           seat.pointer_focus, constraint_changed);
     LISTEN(&server.pointer_constraints->events.new_constraint,
            seat.new_constraint, handle_new_constraint);
 
@@ -2186,6 +2221,7 @@ void seat_finish(void)
     wl_list_remove(&seat.request_start_drag.link);
     wl_list_remove(&seat.start_drag.link);
     wl_list_remove(&seat.request_set_shape.link);
+    wl_list_remove(&seat.pointer_focus.link);
     wl_list_remove(&seat.new_constraint.link);
     wl_list_remove(&seat.new_shortcuts_inhibitor.link);
     wl_list_remove(&seat.new_idle_inhibitor.link);
