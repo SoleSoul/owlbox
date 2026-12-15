@@ -10,6 +10,16 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   other GPUs.
 - **Exercise the session lock** (swaylock, swayidle) and add the layer
   shell clients to the smoke test.
+- **Protocol clients in the smoke test**, for what was only checked by
+  hand: output management that fails halfway, pointer constraints,
+  decoration mode changes, removing a workspace and its coordinates,
+  paired `_NET_WM_STATE` changes, and a decimal-comma locale.
+- **Conflicts in owbox Settings**: after a setting was also changed in
+  another editor, nothing is saved until Settings is reopened. Save the
+  other settings, and offer to load the file again.
+- **Messages at run time**: `g_message()` while owbox runs is queued for a
+  dialog that is never shown, or logged (Openbox calls
+  `ob_debug_show_prompts()` in its event loop).
 - **HiDPI decorations**: render frames, menus and popups at the output's
   scale too, with the same code as owbox's scale (obrender drawing at a
   factor), so they're sharp on outputs at scale 2 and fractional scales.
