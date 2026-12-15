@@ -49,6 +49,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         self.desktop = desktop.DesktopSettings()
         self.desktop_id = 0
         self.unsaved = False
+        self.conflict_paths = set()
         self.connect("close-request", self.on_close_request)
 
         body = Gtk.Box()
@@ -193,6 +194,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         try:
             self.rc.save()
         except SaveConflict as e:
+            self.conflict_paths = set(e.paths)
             self.status.set_label(_("Conflicting changes"))
             result = (_("Other changes were saved.") if e.written else
                       _("No changes were written."))
@@ -205,6 +207,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                 return
         else:
             self.unsaved = False
+            self.conflict_paths = set()
             self.status.set_label(_("Saved"))
             self.conflict.set_visible(False)
         reconfigure()
@@ -212,12 +215,12 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         self.sync_titlebars(RcXml(self.rc.path))
 
     def reload_from_disk(self, button):
-        had_conflict = self.conflict.get_visible()
+        shown = self.conflict_paths
         try:
             self.flush()
-            # A pending save may have just uncovered a conflict. Let the
-            # user see the warning before discarding any of their edits.
-            if self.unsaved and not had_conflict:
+            # Only discard conflicts named when the user clicked Reload.
+            # A pending save can uncover more, even with a warning visible.
+            if self.conflict_paths - shown:
                 return
             rc = RcXml(self.rc.path)
         except OSError as e:

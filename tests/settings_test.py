@@ -1008,6 +1008,7 @@ def window_main():
         other = RcXml(win.rc.path)
         other.set("theme/name", "Clearlooks")
         display = "owbox/outputs/output[name=HEADLESS-1]/"
+        other.set("desktops/number", "6")
         other.set("owbox/scale", "NaN")
         other.set(display + "scale", "1.200")
         other.set(display + "transform", "flipped-90")
@@ -1023,6 +1024,16 @@ def window_main():
         win.flush()
         assert "Other changes were saved" in win.conflict_text.get_label()
         assert RcXml(win.rc.path).get_int("owbox/keyboard/repeatRate") == 37
+        # A second conflict is still pending when the user acts on the
+        # first warning. Keep the window and show both until acknowledged.
+        win.set("desktops/number", "9")
+        win.reload_from_disk(None)
+        assert win in a.get_windows() and win.unsaved
+        assert "theme/name" in win.conflict_text.get_label()
+        assert "desktops/number" in win.conflict_text.get_label()
+        assert win.rc.get_int("desktops/number") == 9
+        assert RcXml(win.rc.path).get_int("desktops/number") == 6
+        win.set("owbox/keyboard/repeatRate", "39")
         win.reload_from_disk(None)
         updated = next(w for w in a.get_windows()
                        if isinstance(w, app.SettingsWindow))
@@ -1042,7 +1053,8 @@ def window_main():
         assert "120%" in selected and "Mirrored, 90°" in selected, selected
         assert not updated.conflict.get_visible()
         assert updated.rc.get("theme/name") == "Clearlooks"
-        assert updated.rc.get_int("owbox/keyboard/repeatRate") == 37
+        assert updated.rc.get_int("desktops/number") == 6
+        assert updated.rc.get_int("owbox/keyboard/repeatRate") == 39
         updated.set("owbox/keyboard/repeatRate", "38")
         updated.close()
 

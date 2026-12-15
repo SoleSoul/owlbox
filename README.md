@@ -127,7 +127,8 @@ Changes apply as they are made. If you edit the same setting in another editor,
 Settings keeps the value on disk and saves independent edits. If it cannot
 tell which repeated entries changed, it leaves that group unsaved. The
 warning names the unsaved settings. **Reload from Disk** discards those
-edits and reads the file again.
+edits and reads the file again. If another conflict appears, Settings
+shows it first and waits for you to reload again.
 
 If you come from Openbox, it uses your Openbox
 rc.xml and offers to keep a separate copy for owbox, and its Autostart page
