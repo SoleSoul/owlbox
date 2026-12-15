@@ -224,12 +224,12 @@ class InputPages:
         for side in ("start", "end", "bottom"):
             getattr(outer, "set_margin_" + side)(24)
         outer.set_margin_top(12)
-        outer.append(label(_("Double click a binding to change it."),
+        outer.append(label(_("Double-click a binding or press Enter to change it."),
                            css="dim-label"))
         self.defaults_box = Gtk.Box(spacing=12)
         outer.append(self.defaults_box)
         self.fill_defaults()
-        self.keys_list = Gtk.ListBox()
+        self.keys_list = Gtk.ListBox(activate_on_single_click=False)
         self.keys_list.add_css_class("boxed-list")
         scroll = Gtk.ScrolledWindow(vexpand=True)
         scroll.set_child(self.keys_list)
@@ -239,11 +239,17 @@ class InputPages:
         buttons = Gtk.Box(spacing=6)
         add = Gtk.Button(label=_("Add…"))
         add.connect("clicked", lambda b: self.edit_binding(None))
-        edit = Gtk.Button(label=_("Change…"))
+        edit = Gtk.Button(label=_("Change…"), sensitive=False)
         edit.connect("clicked", lambda b: self.selected_binding() and
                      self.edit_binding(self.selected_binding()))
-        remove = Gtk.Button(label=_("Remove"))
+        remove = Gtk.Button(label=_("Remove"), sensitive=False)
         remove.connect("clicked", self.on_remove_binding)
+
+        def selected(box, row):
+            edit.set_sensitive(row is not None)
+            remove.set_sensitive(row is not None)
+
+        self.keys_list.connect("row-selected", selected)
         for b in (add, edit, remove):
             buttons.append(b)
         outer.append(buttons)

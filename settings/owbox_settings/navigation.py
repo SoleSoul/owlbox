@@ -172,6 +172,11 @@ class Sidebar(Gtk.Box):
         if ok:
             adjustment = viewport.get_vadjustment()
             adjustment.set_value(bounds.get_y() - adjustment.get_page_size() / 3)
+        # Select a matching key binding without opening its editor.
+        row = target.get_ancestor(Gtk.ListBoxRow)
+        if row and row.get_parent().get_selection_mode() == Gtk.SelectionMode.SINGLE:
+            row.get_parent().select_row(row)
+            row.grab_focus()
         control = target.get_mnemonic_widget()
         if control and control.is_sensitive():
             control.grab_focus()

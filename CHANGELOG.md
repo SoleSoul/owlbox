@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- In Key Bindings, click once to select a binding. Double-click or
+  press Enter to edit it.
+
 - Settings gives the selected window theme a border and separates each
   setting's description from its name.
 

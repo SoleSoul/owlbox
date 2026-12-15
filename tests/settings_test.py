@@ -859,6 +859,15 @@ def window_main():
             GLib.usleep(10000)
         assert scroll.get_value() > 0
         assert not win.unsaved
+        assert not win.keys_list.get_activate_on_single_click()
+        first = win.keys_list.get_row_at_index(0)
+        search.set_text(first.get_child().get_first_child().get_text())
+        search.emit("activate")
+        deadline = GLib.get_monotonic_time() + 2000000
+        while not win.selected_binding() and GLib.get_monotonic_time() < deadline:
+            GLib.MainContext.default().iteration(False)
+            GLib.usleep(10000)
+        assert win.keys_list.get_selected_row() == first
         # A theme outside the renderer's search path should have a preview.
         from owbox_settings.page_look import themes, theme_preview_path
         preview = theme_preview_path(dict(themes())["Preview test"])
