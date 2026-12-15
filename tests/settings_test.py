@@ -100,6 +100,21 @@ def main():
           key_label("S-Print") == "Shift+Print Screen",
           key_label("S-Print"))
 
+    for encoding in ("utf-8-sig", "iso-8859-1", "utf-16"):
+        declared = "UTF-8" if encoding == "utf-8-sig" else encoding
+        marked = os.path.join(tmp, encoding + ".xml")
+        note = "<!-- café <openbox_config> -->"
+        with open(marked, "w", encoding=encoding) as f:
+            f.write('<?xml version="1.0" encoding="%s"?>\n%s\n'
+                    '<openbox_config/>' % (declared, note))
+        editor = RcXml(marked)
+        editor.set("theme/name", "Bear2")
+        editor.save()
+        saved = open(marked, encoding="utf-8").read()
+        check("one XML declaration and the full comment from " + encoding,
+              saved.count("<?xml ") == 1 and note in saved and
+              RcXml(marked).get("theme/name") == "Bear2")
+
     plain = os.path.join(tmp, "plain.xml")
     with open(plain, "w") as f:
         f.write("<openbox_config><desktops><number>6</number></desktops>"

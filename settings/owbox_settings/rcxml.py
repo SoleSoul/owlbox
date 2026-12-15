@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from gi.repository import Gio, GLib
 
@@ -121,6 +122,34 @@ def _merge(base, edited, disk, conflicts, path=""):
     return edited, disk
 
 
+def _prolog(data):
+    """Keep everything between the declaration and the document element.
+    ElementTree drops it. Ask the XML parser for the root's byte offset,
+    since a comment or processing instruction can mention the root tag."""
+    parser = expat.ParserCreate()
+    encoding = None
+
+    def declaration(version, name, standalone):
+        nonlocal encoding
+        encoding = name
+
+    def start(name, attrs):
+        raise StopIteration(parser.CurrentByteIndex)
+
+    parser.XmlDeclHandler = declaration
+    parser.StartElementHandler = start
+    try:
+        parser.Parse(data, True)
+    except StopIteration as root:
+        if encoding is None:
+            encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8"
+        text = data[:root.value].decode(encoding).removeprefix("\ufeff")
+        if text.startswith("<?xml") and text[5:6].isspace():
+            text = text.partition("?>")[2]
+        return text
+    raise OSError("Missing document element")
+
+
 class RcXml:
     def __init__(self, path):
         self.path = path
@@ -130,7 +159,7 @@ class RcXml:
             data = f.read()
         try:
             self.root, self.prolog, self.plain = self._parse(data)
-        except (ET.ParseError, UnicodeError, LookupError) as e:
+        except (ET.ParseError, expat.ExpatError, ValueError, LookupError) as e:
             raise OSError(str(e)) from e
         if self.root.tag != q("openbox_config"):
             raise OSError("Unsupported rc.xml root or namespace")
@@ -149,11 +178,7 @@ class RcXml:
             for element in root.iter():
                 if isinstance(element.tag, str) and not element.tag.startswith("{"):
                     element.tag = q(element.tag)
-        # The comments before the root element, which the tree can't hold.
-        text = data.decode("utf-8")
-        start = text.find("?>") + 2 if text.startswith("<?xml") else 0
-        end = text.find("<openbox_config", start)
-        return root, text[start:end] if end >= 0 else "\n", plain
+        return root, _prolog(data), plain
 
     # ---- the file ----
 
@@ -187,7 +212,8 @@ class RcXml:
             else:
                 with open(path, "xb") as f:
                     f.write(data)
-        except (GLib.Error, ET.ParseError, UnicodeError, LookupError) as e:
+        except (GLib.Error, ET.ParseError, expat.ExpatError, ValueError,
+                LookupError) as e:
             raise OSError(str(e)) from e
         self._original = saved
         self.plain = plain

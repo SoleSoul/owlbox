@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Saving rc.xml in Settings keeps comments before the root element and
+  handles a UTF-8 byte-order mark without duplicating the XML declaration.
+
 - Settings contacts the sound server only while the Sound page is open.
 
 - In Key Bindings, click once to select a binding. Double-click or
