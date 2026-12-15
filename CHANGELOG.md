@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Window frames follow changes in the negotiated xdg decoration mode.
+
 - Pagers see the same desktop grid and starting corner as keyboard navigation.
 
 - Desktop names follow rc.xml edits and keep names assigned by pagers.

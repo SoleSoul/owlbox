@@ -61,6 +61,7 @@ typedef struct {
     gboolean size_requested;
 
     struct wlr_xdg_toplevel_decoration_v1 *decoration;
+    gboolean server_decorations;
     struct wl_listener decoration_request_mode;
     struct wl_listener decoration_destroy;
 
@@ -248,7 +249,8 @@ static void xdg_get_type(ObClient *self)
 
     /* clients drawing their own decorations are like X clients with Motif
        hints turning off the decorations */
-    if (!wants_server_decorations(x)) {
+    x->server_decorations = wants_server_decorations(x);
+    if (!x->server_decorations) {
         self->mwmhints.flags |= OB_MWM_FLAG_DECORATIONS;
         self->mwmhints.decorations = 0;
     }
@@ -559,6 +561,10 @@ static void handle_commit(struct wl_listener *l, void *data)
 
     if (c->managed) {
         struct wlr_xdg_toplevel_state *s = &x->toplevel->current;
+        /* The new decoration mode takes effect with the surface commit
+           for the acknowledged configure. */
+        if (x->server_decorations != wants_server_decorations(x))
+            decorations_changed(x);
         if (s->min_width != x->min_w || s->min_height != x->min_h ||
             s->max_width != x->max_w || s->max_height != x->max_h)
         {
