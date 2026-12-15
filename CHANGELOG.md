@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Closing Settings saves pending edits and offers to keep editing on failure.
+
 - Backlight command failures reach Settings and the brightness keys.
 
 - Settings preserves rc.xml files that omit the Openbox namespace.

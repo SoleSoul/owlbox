@@ -46,6 +46,8 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         self.save_id = 0
         self.desktop = desktop.DesktopSettings()
         self.desktop_id = 0
+        self.unsaved = False
+        self.connect("close-request", self.on_close_request)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.set_child(outer)
@@ -88,20 +90,44 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
 
     def changed(self):
         """Save soon, several quick changes (a slider) make one save"""
+        self.unsaved = True
         if self.save_id:
             GLib.source_remove(self.save_id)
         self.save_id = GLib.timeout_add(SAVE_DELAY, self.save_now)
 
-    def save_now(self):
+    def on_close_request(self, window):
+        if self.desktop_id:
+            GLib.source_remove(self.desktop_id)
+            self.desktop_done()
+        if self.save_id:
+            GLib.source_remove(self.save_id)
+        if self.unsaved:
+            self.save_now(closing=True)
+        return self.unsaved
+
+    def save_now(self, closing=False):
         self.save_id = 0
         try:
             self.rc.save()
         except OSError as e:
-            self.error(_("Unable to save %s: %s") % (self.rc.path, e))
+            message = _("Unable to save %s: %s") % (self.rc.path, e)
+            if closing:
+                dialog = Gtk.AlertDialog(message=message)
+                dialog.set_buttons([_("Keep Editing"), _("Discard Changes")])
+                dialog.set_cancel_button(0)
+                dialog.set_default_button(0)
+                dialog.choose(self, None, self.close_choice)
+            else:
+                self.error(message)
             return False
+        self.unsaved = False
         reconfigure()
         self.sync_titlebars()
         return False
+
+    def close_choice(self, dialog, result):
+        if dialog.choose_finish(result) == 1:
+            self.destroy()
 
     def error(self, text):
         d = Gtk.AlertDialog(message=text)

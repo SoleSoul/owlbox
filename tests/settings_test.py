@@ -238,6 +238,11 @@ def main():
           "Traceback" not in r.stderr,
           r.stdout + r.stderr[-2000:])
 
+    saved = os.path.join(cfg, "owbox", "rc.xml")
+    check("closing immediately saves the last edit",
+          os.path.isfile(saved) and
+          RcXml(saved).get_int("owbox/keyboard/repeatRate") == 38)
+
     if not failures:
         shutil.rmtree(tmp, ignore_errors=True)
     else:
@@ -805,7 +810,8 @@ def window_main():
         d = BindingDialog(win, win.panels_binding())
         print("the panels key keeps its launcher:", d.option())
         d.destroy()
-        a.quit()
+        win.set("owbox/keyboard/repeatRate", "38")
+        win.close()
 
     a.connect("activate", lambda *args: GLib.idle_add(show_pages))
     return a.run([sys.argv[0]])
