@@ -22,6 +22,7 @@ from .rcxml import (RcXml, SaveConflict, find_config, running_config,  # noqa: E
 from .keybinds import KeyBindings  # noqa: E402
 from . import desktop  # noqa: E402
 from .widgets import label, SAVE_DELAY  # noqa: E402
+from .navigation import Sidebar  # noqa: E402
 from .page_look import LookPages  # noqa: E402
 from .page_windows import WindowsPages  # noqa: E402
 from .page_input import InputPages  # noqa: E402
@@ -40,7 +41,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                      Gtk.ApplicationWindow):
     def __init__(self, app, rc):
         super().__init__(application=app, title=_("owbox Settings"))
-        self.set_default_size(820, 620)
+        self.set_default_size(920, 650)
         self.rc = rc
         self.keys = KeyBindings(self.rc)
         self.save_id = 0
@@ -49,11 +50,20 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         self.unsaved = False
         self.connect("close-request", self.on_close_request)
 
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.set_child(outer)
-        outer.append(self.notice())
+        body = Gtk.Box()
+        self.set_child(body)
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True)
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.sidebar = Sidebar(self.stack)
+        body.append(self.sidebar)
+        body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(content)
+        content.append(self.page_header())
+        content.append(Gtk.Separator())
+        content.append(self.notice())
         self.conflict = Gtk.Box(spacing=12, visible=False)
-        for side in ("start", "end", "bottom"):
+        for side in ("start", "end", "top", "bottom"):
             getattr(self.conflict, "set_margin_" + side)(8)
         self.conflict.append(Gtk.Image(icon_name="dialog-warning-symbolic"))
         self.conflict_text = label("")
@@ -63,46 +73,78 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                                    valign=Gtk.Align.CENTER)
         reload_button.connect("clicked", self.reload_from_disk)
         self.conflict.append(reload_button)
-        outer.append(self.conflict)
+        content.append(self.conflict)
+        content.append(self.stack)
 
-        body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        body.set_vexpand(True)
-        outer.append(body)
-        self.stack = Gtk.Stack()
-        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-        side = Gtk.StackSidebar(stack=self.stack)
-        side.set_size_request(180, -1)
-        body.append(side)
-        body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        self.stack.set_hexpand(True)
-        body.append(self.stack)
-
-        pages = [("theme", _("Theme"), self.page_theme),
-                 ("appearance", _("Appearance"), self.page_appearance),
-                 ("applications", _("Applications"),
-                  self.page_applications),
-                 ("defaults", _("Default Applications"), self.page_defaults),
-                 ("windows", _("Windows"), self.page_windows),
-                 ("panels", _("Launcher & Panels"),
-                  self.page_panels),
-                 ("displays", _("Displays"), self.page_displays),
-                 ("sound", _("Sound"), self.page_sound),
-                 ("desktops", _("Desktops"), self.page_desktops),
-                 ("keyboard", _("Keyboard"), self.page_keyboard),
-                 ("mouse", _("Mouse & Touchpad"), self.page_mouse),
-                 ("keys", _("Key Bindings"), self.page_keys),
-                 ("autostart", _("Autostart"), self.page_autostart),
-                 ("other", _("Other Settings"), self.page_other)]
-        for name, title, build in pages:
-            self.stack.add_titled(build(), name, title)
+        self.sidebar.group(_("Desktop"), [
+            ("theme", _("Window Theme"), "preferences-desktop-appearance",
+             self.page_theme),
+            ("appearance", _("Appearance"), "preferences-desktop-font",
+             self.page_appearance),
+            ("windows", _("Windows"), "focus-windows", self.page_windows),
+            ("desktops", _("Desktops"), "view-grid", self.page_desktops),
+            ("panels", _("Launcher & Panels"), "open-menu", self.page_panels),
+        ])
+        self.sidebar.group(_("Devices & Input"), [
+            ("displays", _("Displays"), "video-display", self.page_displays),
+            ("sound", _("Sound"), "audio-volume-high", self.page_sound),
+            ("keyboard", _("Keyboard"), "input-keyboard", self.page_keyboard),
+            ("mouse", _("Mouse & Touchpad"), "input-mouse", self.page_mouse),
+            ("keys", _("Key Bindings"), "preferences-desktop-keyboard-shortcuts",
+             self.page_keys),
+        ])
+        self.sidebar.group(_("Applications & System"), [
+            ("applications", _("Application Style"), "color-select",
+             self.page_applications),
+            ("defaults", _("Default Applications"), "preferences-desktop-apps",
+             self.page_defaults),
+            ("autostart", _("Autostart"), "system-run", self.page_autostart),
+            ("other", _("Other Settings"), "preferences-other", self.page_other),
+        ])
+        self.stack.connect("notify::visible-child-name", self.page_changed)
+        self.page_changed(self.stack, None)
         # rc.xml may have changed since, by hand
         self.sync_titlebars()
+
+    def page_header(self):
+        header = Gtk.Box(spacing=12, margin_start=24, margin_end=12,
+                         margin_top=10, margin_bottom=10)
+        self.page_title = Gtk.Label(xalign=0, hexpand=True)
+        header.append(self.page_title)
+        self.status = label(_("Changes apply automatically"), css="dim-label")
+        header.append(self.status)
+
+        menu = Gtk.MenuButton(icon_name="document-properties-symbolic",
+                              tooltip_text=_("Configuration file"))
+        menu.add_css_class("flat")
+        popover = Gtk.Popover()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                      margin_start=8, margin_end=8, margin_top=8, margin_bottom=8)
+        box.append(label(_("Configuration file"), css="heading"))
+        self.file_label = label("")
+        self.file_label.set_selectable(True)
+        self.file_label.set_max_width_chars(44)
+        box.append(self.file_label)
+        reload_button = Gtk.Button(label=_("Reload from Disk"))
+        reload_button.connect("clicked", self.reload_from_disk)
+        box.append(reload_button)
+        popover.set_child(box)
+        menu.set_popover(popover)
+        header.append(menu)
+        return header
+
+    def page_changed(self, stack, pspec):
+        title = stack.get_page(stack.get_visible_child()).get_title()
+        self.page_title.set_markup("<big><b>%s</b></big>" %
+                                   GLib.markup_escape_text(title))
+        self.sidebar.select(stack.get_visible_child_name())
 
     # ---- saving ----
 
     def changed(self):
         """Save soon, several quick changes (a slider) make one save"""
         self.unsaved = True
+        self.status.set_label(_("Saving…"))
         if self.save_id:
             GLib.source_remove(self.save_id)
         self.save_id = GLib.timeout_add(SAVE_DELAY, self.save_now)
@@ -121,6 +163,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         try:
             self.flush()
         except OSError as e:
+            self.status.set_label(_("Could not save"))
             message = _("Unable to save %s: %s") % (self.rc.path, e)
         else:
             if not self.unsaved:
@@ -138,6 +181,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         try:
             self.save_changes()
         except OSError as e:
+            self.status.set_label(_("Could not save"))
             self.error(_("Unable to save %s: %s") % (self.rc.path, e))
         return False
 
@@ -145,6 +189,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         try:
             self.rc.save()
         except SaveConflict as e:
+            self.status.set_label(_("Conflicting changes"))
             self.conflict_text.set_label(
                 _("Another editor changed %s. Your other edits are saved. "
                   "Reload to use the file’s version of these settings.") %
@@ -154,14 +199,20 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                 return
         else:
             self.unsaved = False
+            self.status.set_label(_("Saved"))
             self.conflict.set_visible(False)
         reconfigure()
         # GTK should follow the file, including changes from another editor.
         self.sync_titlebars(RcXml(self.rc.path))
 
     def reload_from_disk(self, button):
+        had_conflict = self.conflict.get_visible()
         try:
             self.flush()
+            # A pending save may have just uncovered a conflict. Let the
+            # user see the warning before discarding any of their edits.
+            if self.unsaved and not had_conflict:
+                return
             rc = RcXml(self.rc.path)
         except OSError as e:
             self.error(_("Unable to reload %s: %s") % (self.rc.path, e))
@@ -204,22 +255,20 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         return box
 
     def update_notice(self):
-        path = self.rc.path.replace(os.path.expanduser("~"), "~", 1)
+        self.file_label.set_label(self.rc.path)
+        self.notice_box.set_visible(not self.rc.is_user_file() or
+                                    self.rc.is_openbox_file())
         if not self.rc.is_user_file():
             self.notice_text.set_label(
-                _("These are the system's default settings (%s). Your changes "
-                  "will be saved in ~/.config/owbox.") % path)
+                _("Using system defaults. Your first change creates a "
+                  "personal copy in %s.") % os.path.dirname(owbox_config_path()))
             self.notice_button.set_visible(False)
         elif self.rc.is_openbox_file():
             self.notice_text.set_label(
-                _("You're using your Openbox settings (%s). Openbox keeps "
-                  "working with them, it ignores owbox's additions.") % path)
-            self.notice_button.set_label(_("Use separate settings for owbox"))
+                _("Editing your Openbox configuration. These changes also "
+                  "apply to Openbox."))
+            self.notice_button.set_label(_("Use a separate owbox file"))
             self.notice_button.set_visible(True)
-        else:
-            self.notice_text.set_label(_("Settings are saved in %s and apply "
-                                         "right away.") % path)
-            self.notice_button.set_visible(False)
 
     def on_make_copy(self, *args):
         try:

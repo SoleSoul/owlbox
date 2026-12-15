@@ -248,8 +248,8 @@ def main():
                        capture_output=True, text=True, timeout=60)
     subprocess.run([os.path.join(HERE, "stop.sh"), out])
     check("the window shows every page", r.stdout.strip() ==
-          "pages: theme appearance applications defaults windows panels "
-          "displays sound desktops keyboard mouse keys autostart other\n"
+          "pages: theme appearance windows desktops panels displays sound "
+          "keyboard mouse keys applications defaults autostart other\n"
           "the panels key keeps its launcher: owbox-launcher" and
           "Traceback" not in r.stderr,
           r.stdout + r.stderr[-2000:])
@@ -837,6 +837,9 @@ def window_main():
             shown.append(win.stack.get_page(child).get_name())
             child = child.get_next_sibling()
         print("pages:", " ".join(shown))
+        win.sidebar.pages.select_row(win.sidebar.rows["keyboard"])
+        assert win.stack.get_visible_child_name() == "keyboard"
+        assert win.page_title.get_text() == "Keyboard"
         # A theme outside the renderer's search path should have a preview.
         from owbox_settings.page_look import themes, theme_preview_path
         preview = theme_preview_path(dict(themes())["Preview test"])
@@ -862,7 +865,8 @@ def window_main():
         other.save()
         win.stack.set_visible_child_name("displays")
         win.set("theme/name", "Bear2")
-        win.flush()
+        # Reloading while a save is pending must show a new conflict first.
+        win.reload_from_disk(None)
         assert win.conflict.get_visible() and win.unsaved
         assert "theme/name" in win.conflict_text.get_label()
         win.set("owbox/keyboard/repeatRate", "37")
@@ -870,6 +874,7 @@ def window_main():
         updated = next(w for w in a.get_windows()
                        if isinstance(w, app.SettingsWindow))
         assert updated.stack.get_visible_child_name() == "displays"
+        assert updated.sidebar.pages.get_selected_row().page_name == "displays"
 
         def choices(widget):
             if isinstance(widget, app.Gtk.DropDown):

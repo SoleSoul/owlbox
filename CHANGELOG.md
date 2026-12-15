@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Settings groups its pages and shows the save status in the header.
+  The file button shows which rc.xml is in use and can reload it.
+
 - Theme previews use the theme directory found by Settings, including
   themes outside the preview tool's installation directory.
 

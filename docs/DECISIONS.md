@@ -123,7 +123,7 @@ since Openbox users usually set them for GTK and don't want to repeat it.
 **The look of applications is kept in GSettings** (org.gnome.desktop.interface),
 where GTK on Wayland, the settings portal (libadwaita, Electron, browsers)
 and owbox read it, so it works like under other desktops and other tools
-(nwg-look, gsettings) can change it too. owbox Settings' Applications page
+(nwg-look, gsettings) can change it too. owbox Settings' Application Style page
 also writes it to GTK's settings.ini, which GTK applications on X read
 (there is no XSETTINGS daemon), and the icon theme to qt5ct/qt6ct, Qt's
 own settings. Openbox users had LXAppearance, which writes only the X
@@ -135,7 +135,7 @@ header bar. owbox Settings writes org.gnome.desktop.wm.preferences (and
 settings.ini) from rc.xml instead: `button-layout` from the theme's
 `<titleLayout>` and the title bar click actions from the `Titlebar`
 mouse bindings. The keys are shared with GNOME, so it's a switch on the
-Applications page, on by default; turned off, it stops writing them.
+Application Style page, on by default; turned off, it stops writing them.
 
 **owbox's scale is the theme's.** `<owbox><scale>` makes frames, menus and
 popups larger without making applications larger (an output's scale does

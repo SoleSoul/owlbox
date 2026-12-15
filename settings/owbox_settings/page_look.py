@@ -6,7 +6,7 @@
 # the Free Software Foundation; either version 2 of the License, or
 # (at your option) any later version.
 
-"""The Theme, Appearance and Applications pages."""
+"""The Window Theme, Appearance and Application Style pages."""
 
 import hashlib
 import os
@@ -26,7 +26,7 @@ from .widgets import label, row, section, page_box, SAVE_DELAY  # noqa: E402
 
 
 class LookPages:
-    """Theme, Appearance and Applications"""
+    """Window Theme, Appearance and Application Style"""
 
     # ---- Appearance ----
 
@@ -80,7 +80,7 @@ class LookPages:
                        _("N icon, L title, I iconify, M maximize, C close, "
                          "S roll up, D all desktops, in their order.  "
                          "Applications drawing their own title bar follow "
-                         "(see the Applications page).")))
+                         "(see Application Style).")))
 
         box.append(section(_("Desktop")))
         own = self.own_themes_row()
@@ -109,7 +109,7 @@ class LookPages:
                                          "InactiveOnScreenDisplay"))))
         return scroll
 
-    # ---- Applications ----
+    # ---- Application Style ----
 
     def page_applications(self):
         scroll, box = page_box()
@@ -260,7 +260,7 @@ class LookPages:
                   "owbox/cursor/size")
 
     def own_themes_row(self):
-        """owbox's icons and cursor follow the Applications page, unless
+        """owbox's icons and cursor follow Application Style, unless
         rc.xml has its own (from earlier versions, or written by hand)"""
         own = [(p, self.rc.get(p)) for p in self.OWN_THEMES
                if self.rc.get(p)]
@@ -271,7 +271,7 @@ class LookPages:
                  "owbox/cursor/size": _("cursor size %s")}
         button = Gtk.Button(label=_("Use the applications' ones"))
         r = row(_("Icons and cursor"), button,
-                _("owbox uses its own: %s.  The Applications page sets "
+                _("owbox uses its own: %s.  Application Style sets "
                   "them for everything.") %
                 ", ".join(names[p] % v for p, v in own))
 
