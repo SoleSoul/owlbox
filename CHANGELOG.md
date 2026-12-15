@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Theme previews use the theme directory found by Settings, including
+  themes outside the preview tool's installation directory.
+
 - Settings shows custom monitor scales and all mirrored rotations.
 
 - Brightness keys still succeed when a notification cannot be shown.

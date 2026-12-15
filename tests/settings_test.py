@@ -233,9 +233,14 @@ def main():
     # owbox Settings' window, in that owbox, builds and shows every page
     cfg = os.path.join(tmp, "window-config")
     os.makedirs(cfg)
+    data = os.path.join(tmp, "data")
+    preview = os.path.join(data, "owbox", "themes", "Preview test")
+    os.makedirs(os.path.dirname(preview))
+    os.symlink(os.path.join(ROOT, "data", "themes", "Clearlooks"), preview)
     r = subprocess.run([os.path.join(HERE, "run.sh"), out, sys.executable,
                         __file__, "--window", path],
                        env=dict(os.environ, XDG_CONFIG_HOME=cfg,
+                                XDG_DATA_DIRS=data + ":/usr/local/share:/usr/share",
                                 XDG_CACHE_HOME=os.path.join(tmp, "cache"),
                                 GSETTINGS_BACKEND="keyfile",
                                 PATH=os.path.dirname(owbox) + os.pathsep +
@@ -832,6 +837,14 @@ def window_main():
             shown.append(win.stack.get_page(child).get_name())
             child = child.get_next_sibling()
         print("pages:", " ".join(shown))
+        # A theme outside the renderer's search path should have a preview.
+        from owbox_settings.page_look import themes, theme_preview_path
+        preview = theme_preview_path(dict(themes())["Preview test"])
+        deadline = GLib.get_monotonic_time() + 5000000
+        while not os.path.isfile(preview) and GLib.get_monotonic_time() < deadline:
+            GLib.MainContext.default().iteration(False)
+            GLib.usleep(10000)
+        assert open(preview, "rb").read(8) == b"\x89PNG\r\n\x1a\n"
         # the key's dialog keeps TogglePanels' launcher
         from owbox_settings.page_input import BindingDialog
         d = BindingDialog(win, win.panels_binding())

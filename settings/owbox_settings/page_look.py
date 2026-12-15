@@ -8,6 +8,7 @@
 
 """The Theme, Appearance and Applications pages."""
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -42,7 +43,7 @@ class LookPages:
         current = self.rc.get("theme/name", "Clearlooks")
         self.theme_children = {}
         pics = []
-        for name in themes():
+        for name, directory in themes():
             item = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             pic = Gtk.Picture()
             pic.set_size_request(220, 112)
@@ -53,7 +54,7 @@ class LookPages:
             child = item.get_parent()
             child.theme_name = name
             self.theme_children[name] = child
-            pics.append((name, pic))
+            pics.append((directory, pic))
             if name == current:
                 flow.select_child(child)
         flow.connect("child-activated",
@@ -294,22 +295,23 @@ class LookPages:
         (a process for each takes a while on a slow computer)."""
         waiting = []
         running = set()  # kept, or they are lost before they finish
-        for name, pic in pics:
-            path = theme_preview_path(name)
-            if os.path.isfile(path):
+        for directory, pic in pics:
+            path = theme_preview_path(directory)
+            if os.path.isfile(path) and os.path.getmtime(path) >= \
+                    os.path.getmtime(os.path.join(directory, "openbox-3", "themerc")):
                 pic.set_filename(path)
             else:
-                waiting.append((name, pic, path))
+                waiting.append((directory, pic, path))
 
         def render_next():
             if not waiting:
                 return
-            name, pic, path = waiting.pop(0)
+            directory, pic, path = waiting.pop(0)
             # a preview left half written isn't kept
-            tmp = path + ".part"
+            tmp = "%s.%d.part" % (path, id(pic))
             try:
                 p = Gio.Subprocess.new(
-                    [theme_renderer(), name, tmp, "300"],
+                    [theme_renderer(), directory, tmp, "300"],
                     Gio.SubprocessFlags.STDOUT_SILENCE |
                     Gio.SubprocessFlags.STDERR_SILENCE)
             except GLib.Error:
@@ -329,7 +331,7 @@ class LookPages:
             running.add(p)
             p.wait_check_async(None, rendered)
 
-        for i in range(min(len(waiting), os.cpu_count() or 2)):
+        for i in range(min(len(waiting), os.cpu_count() or 2, 4)):
             render_next()
 
     def font_button(self, places):
@@ -399,29 +401,32 @@ def cursor_themes():
 
 
 def themes():
-    """The installed Openbox themes"""
-    dirs = [os.path.join(GLib.get_user_data_dir(), "themes"),
-            os.path.expanduser("~/.themes")]
+    """Pass the actual directory to the renderer. Its build prefix may
+    differ from the settings application's data directories."""
+    # Match the compositor's search order (loaddb in render/theme.c).
+    dirs = [os.path.expanduser("~/.themes"),
+            os.path.join(GLib.get_user_data_dir(), "themes")]
     dirs += [os.path.join(d, "themes") for d in GLib.get_system_data_dirs()]
     dirs += [os.path.join(d, "owbox", "themes") for d in
              GLib.get_system_data_dirs()]
-    found = set()
+    found = {}
     for d in dirs:
         try:
             for name in os.listdir(d):
-                if os.path.isfile(os.path.join(d, name, "openbox-3",
-                                               "themerc")):
-                    found.add(name)
+                directory = os.path.abspath(os.path.join(d, name))
+                if os.path.isfile(os.path.join(directory, "openbox-3", "themerc")):
+                    found.setdefault(name, directory)
         except OSError:
             pass
-    return sorted(found, key=str.lower)
+    return sorted(found.items(), key=lambda item: item[0].lower())
 
 
-def theme_preview_path(name):
-    """Where the preview of a theme's title bars and menu is cached"""
+def theme_preview_path(directory):
+    """Keep differently installed themes with the same name distinct."""
     cache = os.path.join(GLib.get_user_cache_dir(), "owbox", "theme-previews")
     os.makedirs(cache, exist_ok=True)
-    return os.path.join(cache, name + ".png")
+    key = hashlib.sha256(os.fsencode(directory)).hexdigest()
+    return os.path.join(cache, key + ".png")
 
 
 def theme_renderer():
