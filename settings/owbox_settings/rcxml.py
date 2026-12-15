@@ -109,7 +109,7 @@ class RcXml:
         ET.register_namespace("xi", XI)
         with open(path, "rb") as f:
             data = f.read()
-        self.root, self.prolog = self._parse(data)
+        self.root, self.prolog, self.plain = self._parse(data)
         self.tree = ET.ElementTree(self.root)
         self._original = deepcopy(self.root)
         self._path = path
@@ -118,11 +118,18 @@ class RcXml:
     def _parse(data):
         parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
         root = ET.fromstring(data, parser)
+        # Openbox also accepts files without an XML namespace. Use one
+        # representation for queries and new elements in the editor.
+        plain = root.tag == "openbox_config"
+        if plain:
+            for element in root.iter():
+                if isinstance(element.tag, str) and not element.tag.startswith("{"):
+                    element.tag = q(element.tag)
         # The comments before the root element, which the tree can't hold.
         text = data.decode("utf-8")
         start = text.find("?>") + 2 if text.startswith("<?xml") else 0
         end = text.find("<openbox_config", start)
-        return root, text[start:end] if end >= 0 else "\n"
+        return root, text[start:end] if end >= 0 else "\n", plain
 
     # ---- the file ----
 
@@ -132,10 +139,17 @@ class RcXml:
         try:
             if path == self._path:
                 _, data, etag = file.load_contents(None)
-                disk, prolog = self._parse(data)
+                disk, prolog, plain = self._parse(data)
                 root = _merge(self._original, self.root, disk)
             else:
-                root, prolog = self.root, self.prolog
+                root, prolog, plain = self.root, self.prolog, self.plain
+            if root.tag != q("openbox_config"):
+                raise OSError("Unsupported rc.xml root or namespace")
+            if plain:
+                root = deepcopy(root)
+                for element in root.iter():
+                    if isinstance(element.tag, str):
+                        element.tag = element.tag.removeprefix(q(""))
             data = ('<?xml version="1.0" encoding="UTF-8"?>' + prolog +
                     ET.tostring(root, encoding="unicode") + "\n").encode()
             if path == self._path:
@@ -148,6 +162,7 @@ class RcXml:
         except (GLib.Error, ET.ParseError, UnicodeError) as e:
             raise OSError(str(e)) from e
         self._original = deepcopy(self.root)
+        self.plain = plain
         self._path = self.path = path
 
     def is_user_file(self):

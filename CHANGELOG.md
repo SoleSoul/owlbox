@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings preserves rc.xml files that omit the Openbox namespace.
+
 - Reloading rc.xml leaves sleeping monitors off until they wake.
 
 - Window frames follow changes in the negotiated xdg decoration mode.

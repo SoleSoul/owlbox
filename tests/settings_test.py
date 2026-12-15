@@ -100,6 +100,21 @@ def main():
           key_label("S-Print") == "Shift+Print Screen",
           key_label("S-Print"))
 
+    plain = os.path.join(tmp, "plain.xml")
+    with open(plain, "w") as f:
+        f.write("<openbox_config><desktops><number>6</number></desktops>"
+                "</openbox_config>")
+    editor = RcXml(plain)
+    check("reads unnamespaced desktops", editor.get_int("desktops/number") == 6)
+    editor.set("desktops/number", "3")
+    editor.set("theme/name", "Onyx")
+    editor.save()
+    text = open(plain).read()
+    check("keeps the plain namespace and one desktops section",
+          "xmlns" not in text and text.count("<desktops>") == 1 and
+          RcXml(plain).get_int("desktops/number") == 3 and
+          RcXml(plain).get("theme/name") == "Onyx")
+
     editor = RcXml(path)
     other = RcXml(path)
     other.set("theme/name", "Clearlooks")
