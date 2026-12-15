@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reloading rc.xml leaves sleeping monitors off until they wake.
+
 - Window frames follow changes in the negotiated xdg decoration mode.
 
 - Pagers see the same desktop grid and starting corner as keyboard navigation.

@@ -289,6 +289,12 @@ static void configure_output(ObOutput *output)
     }
     wlr_output_state_finish(&state);
 
+    if (o->enabled || !enable) {
+        output->powered_off = FALSE;
+        output->configure_on_wake = FALSE;
+    } else if (output->powered_off)
+        return; /* waking failed, keep the logical monitor */
+
     if (o->enabled) {
         struct wlr_output_layout_output *lo;
 
@@ -346,8 +352,15 @@ static void handle_new_output(struct wl_listener *listener, void *data)
 void output_reconfigure(void)
 {
     ObOutput *o;
-    wl_list_for_each(o, &server.outputs, link)
-        configure_output(o);
+    wl_list_for_each(o, &server.outputs, link) {
+        ObOutputConfig *oc = find_config(o->wlr_output);
+        /* A sleeping monitor stays in the layout. Apply its new mode
+           when waking, but honor an explicit disable immediately. */
+        if (o->powered_off && (!oc || oc->enabled != 0))
+            o->configure_on_wake = TRUE;
+        else
+            configure_output(o);
+    }
 }
 
 /* Prepare all the buffers and test the whole configuration, including
@@ -425,6 +438,8 @@ static void apply_manager_config(struct wlr_output_configuration_v1 *config,
             ObOutput *output = output_from_wlr(o);
 
             if (!output) continue;
+            output->powered_off = FALSE;
+            output->configure_on_wake = FALSE;
             if (head->state.enabled) {
                 struct wlr_output_layout_output *lo =
                     wlr_output_layout_add(server.output_layout, o,
@@ -483,6 +498,11 @@ void output_set_power(ObOutput *o, gboolean on)
     if (!o || o->powered_off == !on) return;
     /* a monitor turned off in the configuration isn't powered */
     if (!on && !o->wlr_output->enabled) return;
+    if (on && o->configure_on_wake) {
+        configure_output(o);
+        layers_lock_layout_changed();
+        return;
+    }
 
     wlr_output_state_init(&state);
     wlr_output_state_set_enabled(&state, on);

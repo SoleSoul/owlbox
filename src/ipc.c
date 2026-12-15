@@ -163,7 +163,7 @@ static void list_outputs(GString *out)
             "\"height\":%d,\"refresh\":%d,\"scale\":%g,\"current\":%s,"
             "\"transform\":",
             w->enabled || o->powered_off ? "true" : "false",
-            o->powered_off ? "false" : "true", o->area.x, o->area.y,
+            w->enabled ? "true" : "false", o->area.x, o->area.y,
             w->width, w->height, w->refresh, w->scale,
             o == current ? "true" : "false");
         json_string(out, transforms[w->transform & 7]);

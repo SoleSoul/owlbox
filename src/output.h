@@ -46,6 +46,7 @@ struct _ObOutput {
     /*! The monitor is turned off (idle, or wlr-output-power), but it stays
       in the layout, with its windows */
     gboolean powered_off;
+    gboolean configure_on_wake;
 
     /* Wait for presentation of a frame drawn under the session lock. */
     gboolean lock_pending, lock_submitted;

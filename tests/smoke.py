@@ -304,9 +304,24 @@ def test_idle(out):
     o = outputs(out)[0]
     check("idle turns the monitors off", not o["power"] and o["enabled"], o)
     check("and locks the screen", os.path.exists(flag))
+    run(out, OWBOX, "--reconfigure", timeout=5)
+    time.sleep(0.5)
+    # A sleeping output can reject screencopy or wait for the next
+    # frame. In both cases verify that capture works again after wake.
+    def capture():
+        try:
+            r = run(out, "grim", os.path.join(out, "power.png"), timeout=2)
+            return r.returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+
+    o = outputs(out)[0]
+    check("reload keeps idle monitors off",
+          o["enabled"] and not o["power"] and not capture(), o)
     inp(out, "move", "200", "200")
     time.sleep(0.3)
-    check("input turns them on", outputs(out)[0]["power"], outputs(out)[0])
+    check("input turns them on", outputs(out)[0]["power"] and capture(),
+          outputs(out)[0])
     with open(rc, "w") as f:
         f.write(orig)
     time.sleep(1.5)
