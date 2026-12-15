@@ -194,10 +194,12 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
             self.rc.save()
         except SaveConflict as e:
             self.status.set_label(_("Conflicting changes"))
+            result = (_("Other changes were saved.") if e.written else
+                      _("No changes were written."))
             self.conflict_text.set_label(
-                _("Another editor changed %s. Your other edits are saved. "
-                  "Reload to use the file’s version of these settings.") %
-                ", ".join(e.paths))
+                _("The file changed. Could not save %s. %s "
+                  "Reloading discards the unsaved edits.") %
+                (", ".join(e.paths), result))
             self.conflict.set_visible(True)
             if not e.written:
                 return

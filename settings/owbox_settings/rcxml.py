@@ -83,43 +83,39 @@ class SaveConflict(OSError):
         super().__init__(", ".join(self.paths))
 
 
-def _merge(base, edited, disk, conflicts, path=""):
-    """Merge into the disk tree and advance only the saved editor values.
+def _same(a, b):
+    """The following whitespace belongs to the parent, not this child."""
+    if a.tag != b.tag or a.attrib != b.attrib or a.text != b.text:
+        return False
+    return len(a) == len(b) and all(
+        _same(x, y) and x.tail == y.tail for x, y in zip(a, b))
 
-    Both edited and disk are private copies. Leave the live GTK bindings
-    alone and keep the previous baseline for each unresolved conflict.
-    """
-    def value(old, new, current):
-        if new == old:
-            return new, current
-        if current == old or current == new:
-            return new, new
-        conflicts.append(path or "rc.xml")
-        return old, current
 
-    # Avoid pairing the wrong entries after an insertion or reordering.
-    def children(e):
-        return [(c.tag, c.get("name"), c.get("key"), c.get("place"),
-                 c.get("match")) for c in e]
+def _identity(child):
+    attrs = tuple((k, child.get(k)) for k in ("name", "key", "place", "match")
+                  if k in child.attrib)
+    return child.tag, attrs
 
-    if edited.tag != disk.tag or children(base) != children(edited) or \
-            children(base) != children(disk):
-        old, new, current = (ET.tostring(e) for e in (base, edited, disk))
-        if new == old or new == current:
-            return edited, disk
-        if current == old:
-            return edited, edited
-        conflicts.append(path or "rc.xml")
-        return base, disk
 
-    edited.attrib, disk.attrib = value(base.attrib, edited.attrib, disk.attrib)
-    edited.text, disk.text = value(base.text, edited.text, disk.text)
-    edited.tail, disk.tail = value(base.tail, edited.tail, disk.tail)
-    for i, child in enumerate(edited):
-        tag = child.tag.split("}")[-1] if isinstance(child.tag, str) else "#comment"
-        name = "/".join(filter(None, (path, tag)))
-        edited[i], disk[i] = _merge(base[i], child, disk[i], conflicts, name)
-    return edited, disk
+def _children(saved, edited, disk):
+    """Group by identity, keeping indistinguishable siblings like desktop
+    names together. A rename must not save the removal but fail to save
+    the replacement (or vice versa), so group those by tag alone."""
+    before = {_identity(c) for c in saved}
+    after = {_identity(c) for c in edited}
+    removed = {tag for tag, attrs in before - after}
+    added = {tag for tag, attrs in after - before}
+    renamed = added & removed
+    for parent in (saved, edited, disk):
+        groups = {}
+        for child in parent:
+            key = (child.tag, ()) if child.tag in renamed else _identity(child)
+            groups.setdefault(key, []).append(child)
+        yield groups
+
+
+def _equal_group(a, b):
+    return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
 
 
 def _prolog(data):
@@ -182,19 +178,98 @@ class RcXml:
 
     # ---- the file ----
 
+    def _replace(self, parent, old, new, depth):
+        """Replace one group in place, keeping the other editor's order,
+        comments and indentation around it."""
+        for before, after in zip(old, new):
+            child = deepcopy(after)
+            child.tail = before.tail
+            parent[list(parent).index(before)] = child
+        for child in old[len(new):]:
+            self.remove(parent, child)
+        for child in new[len(old):]:
+            self._append(parent, deepcopy(child), depth)
+
+    def _merge(self, saved, edited, disk, conflicts, path=""):
+        """Apply local edits to two private trees, the editor's baseline
+        and the file. Never change GTK's live elements or absorb external
+        edits into the baseline. Return whether the file needs writing."""
+        written = False
+        for field in ("attrib", "text"):
+            old, new, current = (getattr(e, field) for e in (saved, edited, disk))
+            if old == new:
+                continue
+            # append() and remove() maintain indentation in each tree.
+            if field == "text" and (len(saved) or len(edited)) and not (
+                    (old or "").strip() or (new or "").strip()):
+                continue
+            if current != old and current != new:
+                conflicts.append(path or "rc.xml")
+                continue
+            setattr(saved, field, deepcopy(new))
+            setattr(disk, field, deepcopy(new))
+            written |= current != new
+
+        before, local, remote = _children(saved, edited, disk)
+        depth = path.count("/") + 1 if path else 0
+        for key in before | local:
+            old = before.get(key, [])
+            new = local.get(key, [])
+            current = remote.get(key, [])
+            if _equal_group(old, new):
+                continue
+            tag = key[0].split("}")[-1] if isinstance(key[0], str) else "#comment"
+            if key[1]:
+                tag += "[" + ",".join("%s=%s" % attr for attr in key[1]) + "]"
+            name = "/".join(filter(None, (path, tag)))
+            if _equal_group(new, current):
+                self._replace(saved, old, new, depth)
+            elif _equal_group(old, current):
+                self._replace(saved, old, new, depth)
+                self._replace(disk, current, new, depth)
+                written = True
+            elif (len(new) == len(current) == 1 and len(old) <= 1 and
+                  key[0] != q("keybind") and
+                  _identity(new[0]) == _identity(current[0])):
+                # Both editors may have created the same section. Compare
+                # their children against an initially empty section.
+                if not old:
+                    if not len(new[0]) or not len(current[0]):
+                        conflicts.append(name)
+                        continue
+                    section = ET.Element(key[0], dict(key[1]))
+                    old = [self._append(saved, section, depth)]
+                written |= self._merge(old[0], new[0], current[0],
+                                       conflicts, name)
+            else:
+                # Deletion against an edit, ambiguous siblings, or two
+                # edits to one binding. Never combine its action lists.
+                conflicts.append(name)
+        return written
+
     def save(self, path=None):
         path = path or self.path
         file = Gio.File.new_for_path(path)
         conflicts = []
-        saved = deepcopy(self.root)
         try:
             if path == self._path:
                 _, data, etag = file.load_contents(None)
-                disk, prolog, plain = self._parse(data)
-                saved, root = _merge(self._original, saved, disk, conflicts)
-                if conflicts and ET.tostring(saved) == ET.tostring(self._original):
-                    raise SaveConflict(conflicts, written=False)
+                root, prolog, plain = self._parse(data)
+                if root.tag != self.root.tag:
+                    raise OSError("Unsupported rc.xml root or namespace")
+                if _same(self._original, root):
+                    saved = deepcopy(self.root)
+                    root = self.root
+                else:
+                    saved = deepcopy(self._original)
+                    written = self._merge(saved, self.root, root, conflicts)
+                    if conflicts and not written:
+                        # Edits already identical on disk still advance
+                        # the baseline, even if another one conflicts.
+                        self._original = saved
+                        raise SaveConflict(conflicts, written=False)
             else:
+                saved = deepcopy(self.root)
                 root, prolog, plain = self.root, self.prolog, self.plain
             if root.tag != q("openbox_config"):
                 raise OSError("Unsupported rc.xml root or namespace")
@@ -287,6 +362,9 @@ class RcXml:
         e = ET.Element(q(tag), attrs or {})
         if text is not None:
             e.text = text
+        return self._append(parent, e, depth)
+
+    def _append(self, parent, e, depth):
         inner, outer = self._indent_of(parent)
         if inner is None:
             # rc.xml's sections start at the first column, and each level

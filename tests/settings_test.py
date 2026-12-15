@@ -224,6 +224,7 @@ def main():
           "[Appearance]\nstyle=Fusion\nicon_theme=Papirus\n\n"
           "[Fonts]\nfixed=x\n", qt)
 
+    check_merge(tmp)
     check_autostart(tmp)
     check_brightness(tmp)
     check_sound(tmp)
@@ -280,6 +281,95 @@ def main():
         print("output in", tmp)
     print("%d failed" % len(failures) if failures else "all passed")
     return 1 if failures else 0
+
+
+def check_merge(tmp):
+    path = os.path.join(tmp, "merge.xml")
+
+    def start(contents):
+        with open(path, "w") as f:
+            f.write("<openbox_config>" + contents + "</openbox_config>")
+        return RcXml(path), RcXml(path)
+
+    def conflict(editor, paths, written):
+        try:
+            editor.save()
+        except SaveConflict as e:
+            return e.paths == paths and e.written == written
+        return False
+
+    theme = "<theme><name>Onyx</name></theme>"
+    editor, other = start(theme)
+    other.set("theme/name", "Bear2")
+    other.save()
+    editor.set("owbox/keyboard/layout", "us")
+    editor.save()
+    disk = RcXml(path)
+    check("the first owbox setting merges with an external theme change",
+          disk.get("theme/name") == "Bear2" and
+          disk.get("owbox/keyboard/layout") == "us")
+
+    editor, other = start(theme)
+    other.set("owbox/keyboard/layout", "il")
+    other.save()
+    editor.set("owbox/keyboard/repeatRate", "32")
+    editor.save()
+    editor.set("owbox/keyboard/repeatRate", "33")
+    editor.save()
+    disk = RcXml(path)
+    check("two editors can add settings in the same new section",
+          disk.get("owbox/keyboard/layout") == "il" and
+          disk.get_int("owbox/keyboard/repeatRate") == 33 and
+          open(path).read().count("<keyboard>") == 1)
+
+    editor, other = start(theme + "<desktops><number>3</number></desktops>")
+    other.unset("desktops/number")
+    other.save()
+    editor.set("desktops/number", "5")
+    editor.set("owbox/scale", "1.2")
+    check("a deletion conflicts with an edit but allows another addition",
+          conflict(editor, ["desktops/number"], True) and
+          RcXml(path).get("desktops/number") is None and
+          RcXml(path).get("owbox/scale") == "1.2")
+    check("retrying a deletion conflict leaves the file alone",
+          conflict(editor, ["desktops/number"], False))
+
+    editor, other = start(theme + "<desktops><number>3</number></desktops>")
+    other.set("theme/name", "Bear2")
+    other.save()
+    editor.unset("desktops/number")
+    editor.save()
+    check("a local deletion merges with another editor's change",
+          RcXml(path).get("desktops/number") is None and
+          RcXml(path).get("theme/name") == "Bear2")
+
+    editor, other = start('<keyboard><keybind key="W-a"><action name="Exit"/>'
+                          '</keybind></keyboard>')
+    KeyBindings(other).add("W-b", "Execute", "foot")
+    other.save()
+    KeyBindings(editor).add("W-c", "Execute", "thunar")
+    editor.save()
+    keys = KeyBindings(RcXml(path))
+    check("independent bindings keep their keys and actions",
+          keys.find("W-b").option() == "foot" and
+          keys.find("W-c").option() == "thunar")
+
+    editor, other = RcXml(path), RcXml(path)
+    KeyBindings(other).add("W-d", "Exit")
+    other.save()
+    KeyBindings(editor).add("W-d", "Execute", "foot")
+    check("different actions added for one key are never combined",
+          conflict(editor, ["keyboard/keybind[key=W-d]"], False) and
+          len(KeyBindings(RcXml(path)).find("W-d").actions()) == 1)
+
+    editor, other = RcXml(path), RcXml(path)
+    KeyBindings(other).find("W-b").set_action("Execute", "xterm")
+    other.save()
+    KeyBindings(editor).find("W-b").key = "W-e"
+    check("a conflicting rename cannot create half a binding change",
+          conflict(editor, ["keyboard/keybind"], False) and
+          KeyBindings(RcXml(path)).find("W-e") is None and
+          KeyBindings(RcXml(path)).find("W-b").option() == "xterm")
 
 
 BRIGHTNESSCTL = r"""#!/bin/sh
@@ -905,6 +995,16 @@ def window_main():
         # conflicting edit stays visible until the user chooses reload.
         win.set("owbox/keyboard/repeatRate", "36")
         win.flush()
+        # A new sibling, even a comment, must not block another change.
+        text = open(win.rc.path).read().replace(
+            "</openbox_config>", "<!-- external edit --></openbox_config>")
+        with open(win.rc.path, "w") as f:
+            f.write(text)
+        win.set("desktops/number", "7")
+        win.flush()
+        assert not win.unsaved and not win.conflict.get_visible()
+        assert RcXml(win.rc.path).get_int("desktops/number") == 7
+        assert "<!-- external edit -->" in open(win.rc.path).read()
         other = RcXml(win.rc.path)
         other.set("theme/name", "Clearlooks")
         display = "owbox/outputs/output[name=HEADLESS-1]/"
@@ -918,7 +1018,11 @@ def window_main():
         win.reload_from_disk(None)
         assert win.conflict.get_visible() and win.unsaved
         assert "theme/name" in win.conflict_text.get_label()
+        assert "No changes were written" in win.conflict_text.get_label()
         win.set("owbox/keyboard/repeatRate", "37")
+        win.flush()
+        assert "Other changes were saved" in win.conflict_text.get_label()
+        assert RcXml(win.rc.path).get_int("owbox/keyboard/repeatRate") == 37
         win.reload_from_disk(None)
         updated = next(w for w in a.get_windows()
                        if isinstance(w, app.SettingsWindow))
