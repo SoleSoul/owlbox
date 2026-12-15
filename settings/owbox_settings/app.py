@@ -368,6 +368,22 @@ class SettingsApp(Gtk.Application):
         style = Gtk.CssProvider()
         style.load_from_data(b"""
             .owbox-pages > row { min-height: 32px; padding: 0 10px; }
+            .owbox-hint { opacity: 0.8; }
+            .owbox-themes > flowboxchild {
+                border: 2px solid transparent;
+                border-radius: 9px;
+                padding: 10px;
+                background-color: alpha(currentColor, 0.045);
+            }
+            .owbox-themes > flowboxchild:hover {
+                background-color: alpha(currentColor, 0.09);
+            }
+            .owbox-themes > flowboxchild:selected {
+                color: @theme_fg_color;
+                border-color: @theme_selected_bg_color;
+                background-color: alpha(@theme_selected_bg_color, 0.12);
+                font-weight: bold;
+            }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)

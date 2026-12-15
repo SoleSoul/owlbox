@@ -32,10 +32,12 @@ class LookPages:
 
     def page_theme(self):
         scroll, box = page_box()
-        box.append(label(_("The look of window frames, menus and popups.  "
-                           "Openbox themes work as they are."),
-                         css="dim-label"))
-        flow = Gtk.FlowBox()
+        intro = label(_("Select a theme for window frames, menus and popups."),
+                      css="dim-label")
+        intro.set_margin_top(10)
+        box.append(intro)
+        flow = Gtk.FlowBox(row_spacing=12, column_spacing=12, margin_top=16)
+        flow.add_css_class("owbox-themes")
         flow.set_selection_mode(Gtk.SelectionMode.SINGLE)
         flow.set_min_children_per_line(2)
         flow.set_max_children_per_line(3)
@@ -44,7 +46,7 @@ class LookPages:
         self.theme_children = {}
         pics = []
         for name, directory in themes():
-            item = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            item = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             pic = Gtk.Picture()
             pic.set_size_request(220, 112)
             pic.set_content_fit(Gtk.ContentFit.SCALE_DOWN)
@@ -57,9 +59,8 @@ class LookPages:
             pics.append((directory, pic))
             if name == current:
                 flow.select_child(child)
-        flow.connect("child-activated",
-                     lambda f, c: self.set("theme/name", c.theme_name))
         flow.connect("selected-children-changed", self.on_theme_selected)
+        flow.connect("child-activated", lambda f, c: f.select_child(c))
         box.append(flow)
         self.load_previews(pics)
         return scroll
