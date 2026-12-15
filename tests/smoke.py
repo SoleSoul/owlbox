@@ -216,6 +216,20 @@ def test_pipe_menu(out):
     time.sleep(0.7)
 
 
+def test_desktop_names(out):
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    default = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)["names"]
+    for name in ("Mail", "Chat", ""):
+        with open(rc, "w") as f:
+            f.write(orig.replace("<names>", "<names><name>%s</name>" % name)
+                    if name else orig)
+        time.sleep(0.6)
+        names = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)["names"]
+        check("reload desktop name " + (name or "defaults"),
+              names[0] == (name or default[0]), names)
+
+
 def test_remove_desktop(out):
     action(out, '<action name="GoToDesktop"><to>4</to></action>')
     action(out, '<action name="RemoveDesktopLast"/>')
@@ -1052,6 +1066,7 @@ def main():
     try:
         test_xdg(out)
         test_remove_desktop(out)
+        test_desktop_names(out)
         test_scale(out)
         test_window_capture(out)
         test_lock(out)

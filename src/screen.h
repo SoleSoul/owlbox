@@ -102,8 +102,6 @@ gboolean screen_showing_desktop();
 /*! Updates the desktop layout from the root property if available */
 void screen_update_layout(void);
 
-/*! Get desktop names from the root window property */
-void screen_update_desktop_names(void);
 /*! Rename a desktop (from a pager or the IPC) */
 void screen_set_desktop_name(guint desktop, const gchar *name);
 

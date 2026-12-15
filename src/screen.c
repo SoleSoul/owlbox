@@ -53,6 +53,9 @@ guint                  screen_last_desktop;
 ObScreenShowDestopMode screen_show_desktop_mode;
 ObDesktopLayout        screen_desktop_layout;
 gchar                **screen_desktop_names;
+static gboolean       *pager_names;
+
+static void screen_update_desktop_names(gboolean reload);
 guint32                screen_desktop_user_time = 0;
 
 static Size     screen_physical_size;
@@ -102,7 +105,7 @@ void screen_startup(gboolean reconfig)
         screen_update_layout();
         /* the number of desktops or their names can change in the config */
         screen_set_num_desktops(config_desktops_num);
-        screen_update_desktop_names();
+        screen_update_desktop_names(TRUE);
         return;
     } else {
         if (desktop_popup)
@@ -151,6 +154,7 @@ void screen_shutdown(gboolean reconfig)
 
     g_strfreev(screen_desktop_names);
     screen_desktop_names = NULL;
+    g_clear_pointer(&pager_names, g_free);
 }
 
 void screen_resize(void)
@@ -210,7 +214,7 @@ void screen_set_num_desktops(guint num)
 
     /* may be some unnamed desktops that we need to fill in with names
        (after updating the areas so the popup can resize) */
-    screen_update_desktop_names();
+    screen_update_desktop_names(FALSE);
 
     /* change our desktop if we're on one that no longer exists! */
     if (screen_desktop >= screen_num_desktops)
@@ -488,8 +492,10 @@ void screen_remove_desktop_at(guint rmdesktop)
        Surviving workspaces keep their identity as their indices change. */
     if (rmdesktop + 1 < screen_num_desktops) {
         gchar *name = screen_desktop_names[rmdesktop];
-        for (guint i = rmdesktop; i + 1 < screen_num_desktops; ++i)
+        for (guint i = rmdesktop; i + 1 < screen_num_desktops; ++i) {
             screen_desktop_names[i] = screen_desktop_names[i + 1];
+            pager_names[i] = pager_names[i + 1];
+        }
         screen_desktop_names[screen_num_desktops - 1] = name;
         toplevel_remove_desktop(rmdesktop);
     }
@@ -827,35 +833,27 @@ void screen_update_layout(void)
     }
 }
 
-void screen_update_desktop_names(void)
+static void screen_update_desktop_names(gboolean reload)
 {
     guint i;
     gchar **old = screen_desktop_names;
+    guint count = old ? g_strv_length(old) : 0;
+    GSList *it = config_desktops_names;
 
-    /* keep names that were set at runtime (by a pager, or the IPC) */
     screen_desktop_names = g_new0(gchar*, screen_num_desktops + 1);
-    i = 0;
-    if (old)
-        for (; old[i] && i < screen_num_desktops; ++i)
+    pager_names = g_renew(gboolean, pager_names, screen_num_desktops);
+    for (i = 0; i < screen_num_desktops; ++i) {
+        if (i >= count)
+            pager_names[i] = FALSE;
+        if (i < count && (!reload || pager_names[i]))
             screen_desktop_names[i] = g_strdup(old[i]);
-    g_strfreev(old);
-
-    if (i < screen_num_desktops) {
-        GSList *it;
-
-        it = g_slist_nth(config_desktops_names, i);
-
-        for (; i < screen_num_desktops; ++i) {
-            if (it && ((char*)it->data)[0]) /* not empty */
-                /* use the names from the config file when possible */
-                screen_desktop_names[i] = g_strdup(it->data);
-            else
-                /* make up a nice name if it's not though */
-                screen_desktop_names[i] = g_strdup_printf(_("desktop %i"),
-                                                          i + 1);
-            if (it) it = g_slist_next(it);
-        }
+        else if (it && ((gchar*)it->data)[0])
+            screen_desktop_names[i] = g_strdup(it->data);
+        else
+            screen_desktop_names[i] = g_strdup_printf(_("desktop %i"), i + 1);
+        if (it) it = g_slist_next(it);
     }
+    g_strfreev(old);
 
     /* resize the pager for these names */
     for (i = 0; i < screen_num_monitors && desktop_popup; i++) {
@@ -873,7 +871,8 @@ void screen_set_desktop_name(guint desktop, const gchar *name)
     if (desktop >= screen_num_desktops || !screen_desktop_names) return;
     g_free(screen_desktop_names[desktop]);
     screen_desktop_names[desktop] = g_strdup(name);
-    screen_update_desktop_names();
+    pager_names[desktop] = TRUE;
+    screen_update_desktop_names(FALSE);
 }
 
 void screen_show_desktop(ObScreenShowDestopMode show_mode, ObClient *show_only)

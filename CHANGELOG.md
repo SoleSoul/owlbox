@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop names follow rc.xml edits and keep names assigned by pagers.
+
 - Removing a workspace keeps the other workspaces, names and windows together.
 
 - X windows can change two states in one request, including both maximize axes.
