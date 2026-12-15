@@ -159,9 +159,9 @@ static gboolean load_file(ObtXmlInst *i,
                with extra nodes in it. */
             i->doc = xmlReadFile(path, NULL, (XML_PARSE_NOBLANKS |
                                               XML_PARSE_RECOVER));
-            xmlXIncludeProcessFlags(i->doc, (XML_PARSE_NOBLANKS |
-                                             XML_PARSE_RECOVER));
             if (i->doc) {
+                xmlXIncludeProcessFlags(i->doc, (XML_PARSE_NOBLANKS |
+                                                 XML_PARSE_RECOVER));
                 i->root = xmlDocGetRootElement(i->doc);
                 if (!i->root) {
                     xmlFreeDoc(i->doc);

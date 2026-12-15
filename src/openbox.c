@@ -83,6 +83,7 @@ static gboolean  no_autostart = FALSE;
 const gchar *const ob_config_domains[] = { "owbox", "openbox", NULL };
 
 static gchar    *loaded_config_file = NULL;
+static ObtXmlInst *pending_config = NULL;
 static GFileMonitor *config_monitor = NULL;
 static guint     config_reload_timer = 0;
 
@@ -114,39 +115,29 @@ static gboolean signal_handler(gpointer data)
 
 /*! Load rc.xml.  owbox reads its own config first, and then Openbox's, so
   it is a drop in replacement. */
+static gboolean read_config(ObtXmlInst *i, const gchar *path)
+{
+    if (path)
+        return obt_xml_load_file(i, path, "openbox_config");
+    return obt_xml_load_config_file_domains(i, ob_config_domains, "rc.xml",
+                                            "openbox_config");
+}
+
 static void load_config(gchar **xml_error_string)
 {
-    ObtXmlInst *i;
-    gboolean loaded = FALSE;
+    ObtXmlInst *i = pending_config;
+    gboolean loaded = i != NULL;
 
-    /* startup the parsing so everything can register sections
-       of the rc */
-    i = obt_xml_instance_new();
-
-    /* register all the available actions */
+    pending_config = NULL;
+    if (!i) {
+        i = obt_xml_instance_new();
+        loaded = read_config(i, config_file);
+    }
     actions_startup(reconfigure);
-    /* start up config which sets up with the parser */
     config_startup(i);
 
     g_free(loaded_config_file);
-    loaded_config_file = NULL;
-
-    /* parse/load user options */
-    if (config_file) {
-        if (obt_xml_load_file(i, config_file, "openbox_config")) {
-            loaded = TRUE;
-            loaded_config_file = g_strdup(config_file);
-        }
-    } else {
-        /* owbox's own config, or Openbox's */
-        if (obt_xml_load_config_file_domains(i, ob_config_domains, "rc.xml",
-                                             "openbox_config"))
-        {
-            loaded = TRUE;
-            loaded_config_file = obt_xml_last_loaded_file(i);
-        }
-    }
-
+    loaded_config_file = loaded ? obt_xml_last_loaded_file(i) : NULL;
     if (loaded) {
         ob_debug("Loaded config file %s", loaded_config_file);
         /* owbox: the scale comes first, the fonts are opened at it */
@@ -408,13 +399,33 @@ gint main(gint argc, gchar **argv)
     return exitcode;
 }
 
+/* Parse once, before tearing down any working settings. The file may
+   be temporarily empty or incomplete while an editor saves it. */
+static void request_reload(const gchar *path)
+{
+    ObtXmlInst *i;
+
+    if (pending_config) return;
+    i = obt_xml_instance_new();
+    if (!read_config(i, path) || obt_xml_last_error(i)) {
+        g_message("Keeping the current configuration. Cannot reload %s",
+                  path ? path : "rc.xml");
+        obt_xml_close(i);
+        obt_xml_instance_unref(i);
+        return;
+    }
+    pending_config = i;
+    reconfigure = TRUE;
+    ob_exit(0);
+}
+
 /* ObConf (and editors) save rc.xml, reload when that happens, Openbox
    needed "openbox --reconfigure" */
 static gboolean config_changed_timeout(gpointer data)
 {
     config_reload_timer = 0;
     ob_debug("The config file changed, reconfiguring");
-    ob_reconfigure();
+    request_reload(loaded_config_file ? loaded_config_file : config_file);
     return G_SOURCE_REMOVE;
 }
 
@@ -441,9 +452,10 @@ static void watch_config(void)
         g_object_unref(config_monitor);
         config_monitor = NULL;
     }
-    if (!loaded_config_file) return;
+    if (!loaded_config_file && !config_file) return;
 
-    f = g_file_new_for_path(loaded_config_file);
+    f = g_file_new_for_path(loaded_config_file ? loaded_config_file :
+                            config_file);
     config_monitor = g_file_monitor_file(f, G_FILE_MONITOR_WATCH_MOVES,
                                          NULL, NULL);
     g_object_unref(f);
@@ -646,8 +658,7 @@ void ob_restart(void)
 
 void ob_reconfigure(void)
 {
-    reconfigure = TRUE;
-    ob_exit(0);
+    request_reload(config_file);
 }
 
 void ob_exit(gint code)

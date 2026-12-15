@@ -216,6 +216,28 @@ def test_pipe_menu(out):
     time.sleep(0.7)
 
 
+def test_reload_recovery(out):
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    with open(rc, "w") as f:
+        f.write(orig.replace("<number>4</number>", "<number>6</number>"))
+    time.sleep(0.6)
+    for text in ("", "<openbox_config><desktops><number>2</number>"):
+        with open(rc, "w") as f:
+            f.write(text)
+        time.sleep(0.6)
+        d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+        check("incomplete saves keep the loaded configuration",
+              len(d["names"]) == 6 and
+              run(out, OWBOX, "--msg", "config-file").stdout.strip() == rc, d)
+    with open(rc + ".new", "w") as f:
+        f.write(orig)
+    os.replace(rc + ".new", rc)
+    time.sleep(0.6)
+    d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
+    check("automatic reload resumes after replacement", len(d["names"]) == 4, d)
+
+
 def test_desktop_names(out):
     rc = os.path.join(out, "rc.xml")
     orig = open(rc).read()
@@ -1082,6 +1104,7 @@ def main():
         test_xdg(out)
         test_remove_desktop(out)
         test_desktop_names(out)
+        test_reload_recovery(out)
         test_scale(out)
         test_window_capture(out)
         test_lock(out)

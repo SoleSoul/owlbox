@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- An incomplete rc.xml save keeps the current settings and the file watch.
+
 - Fractional output scales and refresh rates work in decimal-comma locales.
 
 - Closing Settings saves pending edits and offers to keep editing on failure.
