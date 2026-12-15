@@ -79,7 +79,9 @@ typedef struct {
     struct wl_listener request_configure;
     struct wl_listener request_move;
     struct wl_listener request_resize;
+    struct wl_event_source *state_idle;
     struct wl_listener request_minimize;
+    struct wl_listener request_sticky;
     struct wl_listener request_maximize;
     struct wl_listener request_fullscreen;
     struct wl_listener request_activate;
@@ -364,6 +366,7 @@ static void xw_change_state(ObClient *self)
 {
     struct wlr_xwayland_surface *xs = XW(self)->xs;
 
+    if (XW(self)->state_idle) return;
     /* this is the _NET_WM_STATE part of Openbox's client_change_state() */
     wlr_xwayland_surface_set_maximized(xs, self->max_horz, self->max_vert);
     wlr_xwayland_surface_set_fullscreen(xs, self->fullscreen);
@@ -503,6 +506,10 @@ static void map_window(ObXwSurface *x)
 
 static void unmap_window(ObXwSurface *x)
 {
+    if (x->state_idle) {
+        wl_event_source_remove(x->state_idle);
+        x->state_idle = NULL;
+    }
     if (x->unmanaged)
         unmanaged_hide(x);
     if (x->client) {
@@ -721,25 +728,58 @@ static void handle_request_resize(struct wl_listener *l, void *data)
         client_request_moveresize(c, moveresize_corner_from_edges(ev->edges));
 }
 
+static void publish_state(void *data)
+{
+    ObXwSurface *x = data;
+    x->state_idle = NULL;
+    if (x->client)
+        xw_change_state(x->client);
+}
+
+/* wlroots stores both atoms of a _NET_WM_STATE request in xs, then
+   signals each change separately. Don't overwrite the second request
+   while handling the first. Publish the accepted state after dispatch. */
+static ObClient* state_request(ObXwSurface *x)
+{
+    ObClient *c = client_of(x->xs);
+    if (c && !x->state_idle)
+        x->state_idle = wl_event_loop_add_idle(server.loop, publish_state, x);
+    return c;
+}
+
+static void handle_request_sticky(struct wl_listener *l, void *data)
+{
+    ObXwSurface *x = wl_container_of(l, x, request_sticky);
+    ObClient *c = state_request(x);
+    if (c)
+        client_set_desktop(c, x->xs->sticky ? DESKTOP_ALL : screen_desktop,
+                           FALSE, TRUE);
+}
+
 static void handle_request_minimize(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_minimize);
     struct wlr_xwayland_minimize_event *ev = data;
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_request_minimize(c, ev->minimize);
 }
 
 static void handle_request_maximize(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_maximize);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
 
     if (!c) return;
-    /* _NET_WM_STATE_MAXIMIZED_HORZ and _VERT separately, like Openbox */
-    if (x->xs->maximized_horz != c->max_horz)
-        client_maximize(c, x->xs->maximized_horz, 1);
-    if (x->xs->maximized_vert != c->max_vert)
-        client_maximize(c, x->xs->maximized_vert, 2);
+    gboolean horz = x->xs->maximized_horz;
+    gboolean vert = x->xs->maximized_vert;
+    if (horz == vert && horz != c->max_horz && vert != c->max_vert)
+        client_maximize(c, horz, 0);
+    else {
+        if (horz != c->max_horz)
+            client_maximize(c, horz, 1);
+        if (vert != c->max_vert)
+            client_maximize(c, vert, 2);
+    }
     /* the state may not have changed, tell it what it is */
     client_change_state(c);
 }
@@ -747,7 +787,7 @@ static void handle_request_maximize(struct wl_listener *l, void *data)
 static void handle_request_fullscreen(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_fullscreen);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_request_fullscreen(c, x->xs->fullscreen);
 }
 
@@ -770,14 +810,14 @@ static void handle_request_close(struct wl_listener *l, void *data)
 static void handle_request_shaded(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_shaded);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_shade(c, x->xs->shaded);
 }
 
 static void handle_request_skip_taskbar(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_skip_taskbar);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) {
         c->skip_taskbar = x->xs->skip_taskbar;
         client_change_state(c);
@@ -787,7 +827,7 @@ static void handle_request_skip_taskbar(struct wl_listener *l, void *data)
 static void handle_request_skip_pager(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_skip_pager);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) {
         c->skip_pager = x->xs->skip_pager;
         client_change_state(c);
@@ -797,14 +837,14 @@ static void handle_request_skip_pager(struct wl_listener *l, void *data)
 static void handle_request_above(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_above);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_set_layer(c, x->xs->above ? 1 : (c->below ? -1 : 0));
 }
 
 static void handle_request_below(struct wl_listener *l, void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_below);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_set_layer(c, x->xs->below ? -1 : (c->above ? 1 : 0));
 }
 
@@ -812,7 +852,7 @@ static void handle_request_demands_attention(struct wl_listener *l,
                                              void *data)
 {
     ObXwSurface *x = wl_container_of(l, x, request_demands_attention);
-    ObClient *c = client_of(x->xs);
+    ObClient *c = state_request(x);
     if (c) client_hilite(c, x->xs->demands_attention);
 }
 
@@ -941,6 +981,7 @@ static void handle_destroy(struct wl_listener *l, void *data)
     wl_list_remove(&x->request_move.link);
     wl_list_remove(&x->request_resize.link);
     wl_list_remove(&x->request_minimize.link);
+    wl_list_remove(&x->request_sticky.link);
     wl_list_remove(&x->request_maximize.link);
     wl_list_remove(&x->request_fullscreen.link);
     wl_list_remove(&x->request_activate.link);
@@ -996,6 +1037,7 @@ static void handle_new_surface(struct wl_listener *l, void *data)
            handle_request_configure);
     LISTEN(&xs->events.request_move, request_move, handle_request_move);
     LISTEN(&xs->events.request_resize, request_resize, handle_request_resize);
+    LISTEN(&xs->events.request_sticky, request_sticky, handle_request_sticky);
     LISTEN(&xs->events.request_minimize, request_minimize,
            handle_request_minimize);
     LISTEN(&xs->events.request_maximize, request_maximize,
