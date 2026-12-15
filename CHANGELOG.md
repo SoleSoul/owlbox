@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fractional output scales and refresh rates work in decimal-comma locales.
+
 - Closing Settings saves pending edits and offers to keep editing on failure.
 
 - Backlight command failures reach Settings and the brightness keys.

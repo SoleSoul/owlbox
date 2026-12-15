@@ -1294,13 +1294,21 @@ static void parse_owbox_outputs(xmlNodePtr node)
         if ((n = obt_xml_find_node(node->children, "enabled")))
             oc->enabled = obt_xml_node_bool(n);
         if ((n = obt_xml_find_node(node->children, "mode"))) {
-            gdouble refresh = 0;
+            gint end = 0;
+            gchar *tail;
             s = obt_xml_node_string(n);
-            if (sscanf(s, "%dx%d@%lf", &oc->width, &oc->height,
-                       &refresh) >= 2)
-                oc->refresh = (gint)(refresh * 1000);
-            else
+            g_strstrip(s);
+            if (sscanf(s, "%dx%d%n", &oc->width, &oc->height, &end) == 2 &&
+                oc->width > 0 && oc->height > 0 && s[end] == '@') {
+                gdouble hz = g_ascii_strtod(s + end + 1, &tail);
+                if (hz > 0 && hz <= (G_MAXINT - 0.5) / 1000 && !*tail)
+                    oc->refresh = (gint)(hz * 1000 + 0.5);
+            }
+            if (!end || oc->width <= 0 || oc->height <= 0 ||
+                (s[end] && !oc->refresh)) {
                 g_message(_("Invalid output mode \"%s\""), s);
+                oc->width = oc->height = 0;
+            }
             g_free(s);
         }
         if ((n = obt_xml_find_node(node->children, "scale"))) {

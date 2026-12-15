@@ -150,6 +150,7 @@ static void list_outputs(GString *out)
     wl_list_for_each(o, &server.outputs, link) {
         struct wlr_output *w = o->wlr_output;
         struct wlr_output_mode *m;
+        gchar scale[G_ASCII_DTOSTR_BUF_SIZE];
         gboolean first = TRUE;
 
         g_string_append(out, "{\"name\":");
@@ -160,11 +161,12 @@ static void list_outputs(GString *out)
         json_string(out, w->model);
         g_string_append_printf(out,
             ",\"enabled\":%s,\"power\":%s,\"x\":%d,\"y\":%d,\"width\":%d,"
-            "\"height\":%d,\"refresh\":%d,\"scale\":%g,\"current\":%s,"
+            "\"height\":%d,\"refresh\":%d,\"scale\":%s,\"current\":%s,"
             "\"transform\":",
             w->enabled || o->powered_off ? "true" : "false",
             w->enabled ? "true" : "false", o->area.x, o->area.y,
-            w->width, w->height, w->refresh, w->scale,
+            w->width, w->height, w->refresh,
+            g_ascii_formatd(scale, sizeof(scale), "%g", w->scale),
             o == current ? "true" : "false");
         json_string(out, transforms[w->transform & 7]);
         g_string_append(out, ",\"modes\":[");
