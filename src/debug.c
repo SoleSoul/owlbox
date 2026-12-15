@@ -147,6 +147,11 @@ static void prompt_handler(const gchar *log_domain, GLogLevelFlags log_level,
         log_handler(log_domain, log_level, message, data);
 }
 
+void ob_log_message(const gchar *message)
+{
+    log_handler(G_LOG_DOMAIN, G_LOG_LEVEL_MESSAGE, message, NULL);
+}
+
 static inline void log_argv(ObDebugType type,
                             const gchar *format, va_list args)
 {

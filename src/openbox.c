@@ -84,6 +84,7 @@ const gchar *const ob_config_domains[] = { "owbox", "openbox", NULL };
 
 static gchar    *loaded_config_file = NULL;
 static ObtXmlInst *pending_config = NULL;
+static ObPrompt *xmlprompt = NULL;
 static GFileMonitor *config_monitor = NULL;
 static guint     config_reload_timer = 0;
 
@@ -123,6 +124,27 @@ static gboolean read_config(ObtXmlInst *i, const gchar *path)
                                             "openbox_config");
 }
 
+static gchar* xml_error_message(ObtXmlInst *i)
+{
+    return g_strdup_printf(
+        _("XML syntax error in file \"%s\" line %d, %s"),
+        obt_xml_last_error_file(i), obt_xml_last_error_line(i),
+        obt_xml_last_error_message(i));
+}
+
+static void show_config_error(const gchar *message)
+{
+    const ObPromptAnswer close = { _("Close"), 0 };
+
+    ob_log_message(message);
+    /* Own the prompt until the next reload. Dismissing it only hides it,
+       so another save can safely replace it or clear it on success. */
+    prompt_unref(xmlprompt);
+    xmlprompt = prompt_new(message, _("owbox Syntax Error"), &close, 1,
+                           0, 0, NULL, NULL, NULL);
+    prompt_show(xmlprompt, NULL, FALSE);
+}
+
 static void load_config(gchar **xml_error_string)
 {
     ObtXmlInst *i = pending_config;
@@ -151,13 +173,8 @@ static void load_config(gchar **xml_error_string)
     else
         g_message(_("Unable to find a valid config file, using some simple defaults"));
 
-    if (obt_xml_last_error(i)) {
-        *xml_error_string = g_strdup_printf(
-            _("One or more XML syntax errors were found while parsing the owbox configuration files.  See stdout for more information.  The last error seen was in file \"%s\" line %d, with message: %s"),
-            obt_xml_last_error_file(i),
-            obt_xml_last_error_line(i),
-            obt_xml_last_error_message(i));
-    }
+    if (obt_xml_last_error(i))
+        *xml_error_string = xml_error_message(i);
 
     /* we're done with parsing now, kill it */
     obt_xml_instance_unref(i);
@@ -262,7 +279,6 @@ gint main(gint argc, gchar **argv)
 
     do {
         gchar *xml_error_string = NULL;
-        ObPrompt *xmlprompt = NULL;
 
         if (reconfigure)
             load_config(&xml_error_string);
@@ -336,9 +352,7 @@ gint main(gint argc, gchar **argv)
 
         /* look for parsing errors */
         if (xml_error_string) {
-            xmlprompt = prompt_show_message(xml_error_string,
-                                            _("owbox Syntax Error"),
-                                            _("Close"));
+            show_config_error(xml_error_string);
             g_free(xml_error_string);
             xml_error_string = NULL;
         }
@@ -408,8 +422,10 @@ static void request_reload(const gchar *path)
     if (pending_config) return;
     i = obt_xml_instance_new();
     if (!read_config(i, path) || obt_xml_last_error(i)) {
-        g_message("Keeping the current configuration. Cannot reload %s",
-                  path ? path : "rc.xml");
+        gchar *message = obt_xml_last_error(i) ? xml_error_message(i) :
+            g_strdup_printf(_("Unable to load %s"), path ? path : "rc.xml");
+        show_config_error(message);
+        g_free(message);
         obt_xml_close(i);
         obt_xml_instance_unref(i);
         return;

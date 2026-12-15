@@ -7,6 +7,7 @@
 - Removing a monitor rule restores the default mode, scale and rotation.
 
 - An incomplete rc.xml save keeps the current settings and the file watch.
+  Syntax errors appear in a dialog and in the log with the file and line.
 
 - Fractional output scales and refresh rates work in decimal-comma locales.
 

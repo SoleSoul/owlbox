@@ -39,6 +39,9 @@ void ob_debug_type(ObDebugType type, const gchar *a, ...);
 
 void ob_debug_enable(ObDebugType type, gboolean enable);
 
+/*! Log a message which already has its own dialog. */
+void ob_log_message(const gchar *message);
+
 void ob_debug_show_prompts(void);
 
 /*! Show wlroots' debug messages */

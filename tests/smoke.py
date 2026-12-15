@@ -244,7 +244,7 @@ def test_reload_recovery(out):
     with open(rc, "w") as f:
         f.write(orig.replace("<number>4</number>", "<number>6</number>"))
     time.sleep(0.6)
-    for text in ("", "<openbox_config><desktops><number>2</number>"):
+    for text in ("", "<openbox_config>\n<desktops><number>2</number>"):
         with open(rc, "w") as f:
             f.write(text)
         time.sleep(0.6)
@@ -252,12 +252,25 @@ def test_reload_recovery(out):
         check("incomplete saves keep the loaded configuration",
               len(d["names"]) == 6 and
               run(out, OWBOX, "--msg", "config-file").stdout.strip() == rc, d)
+    def syntax_dialog():
+        return [w["title"] for w in windows(out)] == ["owbox Syntax Error"]
+
+    log = open(os.path.join(out, "cache", "owbox", "owbox.log"),
+               errors="replace").read()
+    check("a bad reload reports its file and line and shows one dialog",
+          syntax_dialog() and rc + '" line 2' in log)
+    inp(out, "key", "Escape")
+    check("the syntax dialog can be dismissed", not wait_windows(out, 0))
+    run(out, OWBOX, "--reconfigure", timeout=5)
+    time.sleep(.3)
+    check("manual reload also reports syntax errors", syntax_dialog())
     with open(rc + ".new", "w") as f:
         f.write(orig)
     os.replace(rc + ".new", rc)
     time.sleep(0.6)
     d = json.loads(run(out, OWBOX, "--msg", "desktops").stdout)
-    check("automatic reload resumes after replacement", len(d["names"]) == 4, d)
+    check("automatic reload resumes and clears the error after replacement",
+          len(d["names"]) == 4 and not windows(out), d)
 
 
 def test_desktop_names(out):
