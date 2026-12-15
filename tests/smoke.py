@@ -188,6 +188,34 @@ def test_window_capture(out):
     wait_windows(out, 0)
 
 
+def test_pipe_menu(out):
+    # The generator needs a Wayland round trip to finish.
+    menu = os.path.join(out, "pipe.xml")
+    generator = os.path.join(out, "pipe.sh")
+    selected = os.path.join(out, "selected")
+    with open(generator, "w") as f:
+        f.write('timeout 3 grim "%s/pipe.png" || exit 1\n' % out)
+        f.write("echo '<openbox_pipe_menu><item label=\"Select\">"
+                "<action name=\"Execute\"><command>touch %s</command>"
+                "</action></item></openbox_pipe_menu>'\n" % selected)
+    with open(menu, "w") as f:
+        f.write('<openbox_menu><menu id="pipe" label="Pipe" '
+                'execute="sh %s"/></openbox_menu>' % generator)
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    with open(rc, "w") as f:
+        f.write(orig.replace("</file>", "</file><file>%s</file>" % menu, 1))
+    time.sleep(0.7)
+    action(out, '<action name="ShowMenu"><menu>pipe</menu></action>')
+    inp(out, "key", "Down", "key", "Return")
+    time.sleep(0.3)
+    check("pipe menus can run Wayland clients", os.path.exists(selected))
+    inp(out, "key", "Escape")
+    with open(rc, "w") as f:
+        f.write(orig)
+    time.sleep(0.7)
+
+
 def test_remove_desktop(out):
     action(out, '<action name="GoToDesktop"><to>4</to></action>')
     action(out, '<action name="RemoveDesktopLast"/>')
@@ -1032,6 +1060,7 @@ def main():
         test_panels(out)
         test_bars(out)
         test_stacked_outputs(out)
+        test_pipe_menu(out)
         test_menus(out)
         test_client_move(out)
         test_client_window_menu(out)

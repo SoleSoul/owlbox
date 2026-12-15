@@ -162,23 +162,8 @@ void menu_clear_pipe_caches(void)
     g_hash_table_foreach(menu_hash, clear_cache, NULL);
 }
 
-void menu_pipe_execute(ObMenu *self)
+gboolean menu_pipe_parse(ObMenu *self, gchar *output)
 {
-    gchar *output;
-    GError *err = NULL;
-
-    if (!self->execute)
-        return;
-    if (self->entries) /* the entries are already created and cached */
-        return;
-
-    if (!g_spawn_command_line_sync(self->execute, &output, NULL, NULL, &err)) {
-        g_message(_("Failed to execute command for pipe-menu \"%s\": %s"),
-                  self->name, err->message);
-        g_error_free(err);
-        return;
-    }
-
     if (obt_xml_load_mem(menu_parse_inst, output, strlen(output),
                          "openbox_pipe_menu"))
     {
@@ -186,11 +171,12 @@ void menu_pipe_execute(ObMenu *self)
         menu_parse_state.parent = self;
         obt_xml_tree_from_root(menu_parse_inst);
         obt_xml_close(menu_parse_inst);
+        menu_parse_state.pipe_creator = menu_parse_state.parent = NULL;
     } else {
         g_message(_("Invalid output from pipe-menu \"%s\""), self->execute);
     }
 
-    g_free(output);
+    return self->entries != NULL;
 }
 
 static ObMenu* menu_from_name(gchar *name)
@@ -492,22 +478,6 @@ void menu_show(gchar *name, const GravityPoint *pos, gint monitor,
     if (!menu_frame_show_topmenu(frame, pos, monitor, mouse, user_positioned))
         menu_frame_free(frame);
     else {
-        if (!mouse) {
-            /* select the first entry if it's not a submenu and we opened
-             * the menu with the keyboard, and skip all headers */
-            GList *it = frame->entries;
-            while (it) {
-                ObMenuEntryFrame *e = it->data;
-                if (e->entry->type == OB_MENU_ENTRY_TYPE_NORMAL) {
-                    menu_frame_select(frame, e, FALSE);
-                    break;
-                } else if (e->entry->type == OB_MENU_ENTRY_TYPE_SEPARATOR)
-                    it = g_list_next(it);
-                else
-                    break;
-            }
-        }
-
         /* reset the hide timer */
         if (!mouse)
             menu_can_hide = TRUE;

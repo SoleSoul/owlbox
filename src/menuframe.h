@@ -26,7 +26,7 @@
 #include "render/render.h"
 #include "obt/keyboard.h"
 
-#include <glib.h>
+#include <gio/gio.h>
 
 struct _ObClient;
 struct _ObMenu;
@@ -44,6 +44,13 @@ struct _ObMenuFrame
     ObFWin *window;
 
     struct _ObMenu *menu;
+
+    /* owbox: a pipe menu finishes loading after the show request. */
+    GSubprocess *pipe;
+    GCancellable *cancel;
+    GravityPoint position;
+    guint position_monitor;
+    gboolean mouse, user_positioned, select_next;
 
     /* The client that the visual instance of the menu is associated with for
        its actions */

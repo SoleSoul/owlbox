@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Slow pipe menus no longer block other Wayland clients.
+
 - Output management tests all monitors together and restores the previous
   configuration if a commit fails.
 

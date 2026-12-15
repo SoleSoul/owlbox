@@ -129,6 +129,12 @@ ObMenuFrame* menu_frame_new(ObMenu *menu, guint show_from, ObClient *client)
 void menu_frame_free(ObMenuFrame *self)
 {
     if (self) {
+        if (self->pipe) {
+            g_cancellable_cancel(self->cancel);
+            g_subprocess_force_exit(self->pipe);
+            g_object_unref(self->pipe);
+            g_object_unref(self->cancel);
+        }
         while (self->entries) {
             menu_entry_frame_free(self->entries->data);
             self->entries = g_list_delete_link(self->entries, self->entries);
@@ -810,7 +816,6 @@ static void menu_frame_update(ObMenuFrame *self)
     const Rect *a;
     gint h;
 
-    menu_pipe_execute(self->menu);
     menu_find_submenus(self->menu);
 
     self->selected = NULL;
@@ -913,6 +918,43 @@ static gboolean menu_frame_is_visible(ObMenuFrame *self)
     return !!(g_list_find(menu_frame_visible, self));
 }
 
+static void map_topmenu(ObMenuFrame *self);
+static void map_submenu(ObMenuFrame *self);
+
+static void pipe_ready(GObject *source, GAsyncResult *result, gpointer data)
+{
+    gchar *output = NULL;
+    GError *err = NULL;
+    GList *it;
+
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(source), result,
+                                         &output, NULL, &err);
+    /* The frame and even the menu may be gone after dismissal or reload.
+       The callback holds a reference to this particular subprocess. */
+    for (it = menu_frame_visible; it; it = it->next) {
+        ObMenuFrame *self = it->data;
+        if (self->pipe != G_SUBPROCESS(source))
+            continue;
+        g_clear_object(&self->pipe);
+        g_clear_object(&self->cancel);
+        if (err || !menu_pipe_parse(self->menu, output)) {
+            if (err) g_message("%s", err->message);
+            menu_frame_hide(self);
+            break;
+        }
+        menu_frame_update(self);
+        if (self->parent)
+            map_submenu(self);
+        else
+            map_topmenu(self);
+        if (self->select_next)
+            menu_frame_select_next(self);
+        break;
+    }
+    g_clear_error(&err);
+    g_free(output);
+}
+
 static gboolean menu_frame_show(ObMenuFrame *self)
 {
     GList *it;
@@ -942,7 +984,29 @@ static gboolean menu_frame_show(ObMenuFrame *self)
         }
     }
 
-    menu_frame_update(self);
+    if (self->menu->execute && !self->menu->entries) {
+        gchar **argv = NULL;
+        GError *err = NULL;
+
+        if (g_shell_parse_argv(self->menu->execute, NULL, &argv, &err))
+            self->pipe = g_subprocess_newv((const gchar *const *)argv,
+                                           G_SUBPROCESS_FLAGS_STDOUT_PIPE,
+                                           &err);
+        g_strfreev(argv);
+        if (!self->pipe) {
+            g_message("%s", err->message);
+            g_error_free(err);
+            if (!menu_frame_visible) {
+                ungrab_pointer();
+                ungrab_keyboard();
+            }
+            return FALSE;
+        }
+        self->cancel = g_cancellable_new();
+        g_subprocess_communicate_utf8_async(self->pipe, NULL, self->cancel,
+                                           pipe_ready, NULL);
+    } else
+        menu_frame_update(self);
 
     menu_frame_visible = g_list_prepend(menu_frame_visible, self);
 
@@ -956,13 +1020,27 @@ gboolean menu_frame_show_topmenu(ObMenuFrame *self, const GravityPoint *pos,
                                  gint monitor, gboolean mouse,
                                  gboolean user_positioned)
 {
-    gint px, py;
-    gint x, y;
-
     if (menu_frame_is_visible(self))
         return TRUE;
     if (!menu_frame_show(self))
         return FALSE;
+
+    self->position = *pos;
+    self->position_monitor = monitor;
+    self->mouse = mouse;
+    self->user_positioned = user_positioned;
+    if (!self->pipe)
+        map_topmenu(self);
+    return TRUE;
+}
+
+static void map_topmenu(ObMenuFrame *self)
+{
+    gint px, py, x, y;
+    const GravityPoint *pos = &self->position;
+    guint monitor = MIN(self->position_monitor, screen_num_monitors);
+    gboolean mouse = self->mouse;
+    gboolean user_positioned = self->user_positioned;
 
     if (self->menu->place_func) {
         x = pos->x.pos;
@@ -983,7 +1061,17 @@ gboolean menu_frame_show_topmenu(ObMenuFrame *self, const GravityPoint *pos,
             e->ignore_enters++;
     }
 
-    return TRUE;
+    /* Keyboard menus start at the first normal item, skipping headers. */
+    if (!mouse) {
+        GList *it;
+        for (it = self->entries; it; it = it->next) {
+            ObMenuEntryFrame *e = it->data;
+            if (e->entry->type == OB_MENU_ENTRY_TYPE_NORMAL)
+                menu_frame_select(self, e, FALSE);
+            if (e->entry->type != OB_MENU_ENTRY_TYPE_SEPARATOR)
+                break;
+        }
+    }
 }
 
 /*! Stop hiding an open submenu.
@@ -997,9 +1085,6 @@ static void remove_submenu_hide_timeout(ObMenuFrame *child)
 gboolean menu_frame_show_submenu(ObMenuFrame *self, ObMenuFrame *parent,
                                  ObMenuEntryFrame *parent_entry)
 {
-    gint x, y, dx, dy;
-    gint px, py;
-
     if (menu_frame_is_visible(self))
         return TRUE;
 
@@ -1021,6 +1106,16 @@ gboolean menu_frame_show_submenu(ObMenuFrame *self, ObMenuFrame *parent,
         return FALSE;
     }
 
+    if (!self->pipe)
+        map_submenu(self);
+    return TRUE;
+}
+
+static void map_submenu(ObMenuFrame *self)
+{
+    gint x, y, dx, dy;
+    gint px, py;
+
     menu_frame_place_submenu(self, &x, &y);
     menu_frame_move_on_screen(self, x, y, &dx, &dy);
 
@@ -1039,8 +1134,6 @@ gboolean menu_frame_show_submenu(ObMenuFrame *self, ObMenuFrame *parent,
         if (e && e->frame == self)
             e->ignore_enters++;
     }
-
-    return TRUE;
 }
 
 static void menu_frame_hide(ObMenuFrame *self)
@@ -1324,6 +1417,13 @@ void menu_frame_select_previous(ObMenuFrame *self)
 void menu_frame_select_next(ObMenuFrame *self)
 {
     GList *it = NULL, *start;
+
+    /* A submenu may have failed to start its generator. */
+    if (!self) return;
+    if (self->pipe) {
+        self->select_next = TRUE;
+        return;
+    }
 
     if (self->entries) {
         start = it = g_list_find(self->entries, self->selected);
