@@ -196,6 +196,14 @@ Pitfalls seen before:
   gnome-firmware) launched from a test session starts on the user's
   session bus, with their display. Give the test its own bus
   (`dbus-run-session`) when it launches applications.
+- For GTK tests on a private bus, also give the bus and its clients a
+  private `XDG_RUNTIME_DIR`. Otherwise the test's document portal can
+  take over `/run/user/UID/doc` and stop the user's portal. Use a fresh
+  scratch directory for each test, e.g.
+
+      runtime=$(mktemp -d) &&
+          XDG_RUNTIME_DIR="$runtime" dbus-run-session -- tests/settings_test.py
+
 - Test input changes with a window that draws its own titlebar too (GTK
   4, `foot -o csd.preferred=client`, tests/gtk4-window.py): it hands its
   press to owbox to be moved or resized, or to show its window menu.
