@@ -15,7 +15,8 @@ from gettext import gettext as _
 
 import gi
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .rcxml import (RcXml, SaveConflict, find_config, running_config,  # noqa: E402
                     owbox_config_path, reconfigure)
@@ -55,6 +56,9 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
         self.stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.sidebar = Sidebar(self.stack)
+        find = Gio.SimpleAction.new("find", None)
+        find.connect("activate", lambda *_: self.sidebar.search.grab_focus())
+        self.add_action(find)
         body.append(self.sidebar)
         body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -360,6 +364,13 @@ class SettingsApp(Gtk.Application):
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
+        self.set_accels_for_action("win.find", ["<Control>f"])
+        style = Gtk.CssProvider()
+        style.load_from_data(b"""
+            .owbox-pages > row { min-height: 32px; padding: 0 10px; }
+        """)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         # GTK 4.24 loses the styles of a theme kept in a gresource (like
         # WhiteSur) when it loads it again, as it does when the light or
         # dark preference changes, which this window changes: use GTK's own

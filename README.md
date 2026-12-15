@@ -120,8 +120,10 @@ in `/usr/share/owbox/examples`.
 
 ## Configuration
 
-Run **owbox Settings** (`owbox-settings`, also in owbox's menu). Changes
-apply as they are made. If you edit the same setting in another editor,
+Run **owbox Settings** (`owbox-settings`, also in owbox's menu). Press
+**Ctrl+F** to find a page or setting and **Enter** to open the first match.
+
+Changes apply as they are made. If you edit the same setting in another editor,
 Settings keeps the value on disk and saves your other edits. **Reload
 from Disk** reads the file again and discards the conflicting edits.
 

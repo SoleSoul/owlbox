@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ctrl+F in Settings finds pages and controls by name.
+
 - Settings groups its pages and shows the save status in the header.
   The file button shows which rc.xml is in use and can reload it.
 

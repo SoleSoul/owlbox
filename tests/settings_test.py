@@ -840,6 +840,25 @@ def window_main():
         win.sidebar.pages.select_row(win.sidebar.rows["keyboard"])
         assert win.stack.get_visible_child_name() == "keyboard"
         assert win.page_title.get_text() == "Keyboard"
+        search = win.sidebar.search
+        search.set_text("xyzzy")
+        assert win.sidebar.results.get_row_at_index(0) is None
+        search.emit("stop-search")
+        assert win.sidebar.pages.get_visible()
+        search.set_text("SCREEN lock")
+        search.emit("activate")
+        assert win.stack.get_visible_child_name() == "displays"
+        assert not search.get_text()
+        search.set_text("windows resistance")
+        search.emit("activate")
+        assert win.stack.get_visible_child_name() == "windows"
+        scroll = win.stack.get_visible_child().get_vadjustment()
+        deadline = GLib.get_monotonic_time() + 2000000
+        while scroll.get_value() == 0 and GLib.get_monotonic_time() < deadline:
+            GLib.MainContext.default().iteration(False)
+            GLib.usleep(10000)
+        assert scroll.get_value() > 0
+        assert not win.unsaved
         # A theme outside the renderer's search path should have a preview.
         from owbox_settings.page_look import themes, theme_preview_path
         preview = theme_preview_path(dict(themes())["Preview test"])

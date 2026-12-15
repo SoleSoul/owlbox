@@ -33,7 +33,9 @@ def row(title, widget, subtitle=None):
     box.set_margin_bottom(6)
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     texts.set_hexpand(True)
-    texts.append(label(title))
+    name = label(title)
+    name.set_mnemonic_widget(widget)
+    texts.append(name)
     if subtitle:
         texts.append(label(subtitle, css="dim-label"))
     box.append(texts)
