@@ -44,7 +44,8 @@
 - Removing the current last desktop selects its predecessor.
 
 - Locking waits for a protected frame on every active monitor before
-  reporting success and releasing the suspend delay.
+  reporting success and releasing the suspend delay. If drawing fails,
+  owbox waits briefly between retries so other clients can keep running.
 
 - owbox Settings has a Default Applications page: the web browser, email,
   calendar, file manager, terminal, text editor, image viewer, music,

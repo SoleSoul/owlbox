@@ -141,6 +141,24 @@ static void handle_layout_change(struct wl_listener *listener, void *data)
     seat_output_layout_changed();
 }
 
+static gboolean retry_lock_frame(gpointer data)
+{
+    ObOutput *o = data;
+
+    o->lock_retry_timer = 0;
+    if (o->lock_pending && !o->lock_submitted)
+        wlr_output_schedule_frame(o->wlr_output);
+    return G_SOURCE_REMOVE;
+}
+
+static void schedule_lock_retry(ObOutput *o)
+{
+    /* Scheduling a frame directly from a failed commit can keep the
+       Wayland idle queue busy forever. Yield to input and other clients. */
+    if (o->lock_pending && !o->lock_submitted && !o->lock_retry_timer)
+        o->lock_retry_timer = g_timeout_add(50, retry_lock_frame, o);
+}
+
 static void output_present(struct wl_listener *listener, void *data)
 {
     ObOutput *o = wl_container_of(listener, o, present);
@@ -151,7 +169,7 @@ static void output_present(struct wl_listener *listener, void *data)
         return;
     o->lock_submitted = FALSE;
     if (!ev->presented) {
-        wlr_output_schedule_frame(o->wlr_output);
+        schedule_lock_retry(o);
         return;
     }
     ob_debug("Lock frame presented on %s", o->wlr_output->name);
@@ -165,10 +183,10 @@ static void output_frame(struct wl_listener *listener, void *data)
     struct timespec now;
 
     if (!output->scene_output) return;
+    if (output->lock_pending && output->lock_retry_timer) return;
     if (wlr_scene_output_needs_frame(output->scene_output)) {
         if (!wlr_scene_output_commit(output->scene_output, NULL)) {
-            if (output->lock_pending)
-                wlr_output_schedule_frame(output->wlr_output);
+            schedule_lock_retry(output);
             return;
         }
         if (output->lock_pending && !output->lock_submitted) {
@@ -197,6 +215,7 @@ static void output_destroy(struct wl_listener *listener, void *data)
 {
     ObOutput *output = wl_container_of(listener, output, destroy);
 
+    if (output->lock_retry_timer) g_source_remove(output->lock_retry_timer);
     layers_output_destroyed(output);
 
     wl_list_remove(&output->present.link);

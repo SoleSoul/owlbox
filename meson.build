@@ -231,14 +231,16 @@ owbox_sources = files(
 	'src/xwayland.c',
 )
 
-executable(
+owbox_deps = [
+    obrender, obt, wayland_server, wlroots, xkbcommon, libinput, pixman,
+    libdrm, gio, gio_unix, libxml2, math, sfdo_basedir, sfdo_desktop,
+    sfdo_icon, librsvg, xcb, xcb_ewmh, xcb_icccm,
+]
+
+owbox = executable(
 	'owbox',
 	owbox_sources + protocols_src,
-	dependencies: [
-		obrender, obt, wayland_server, wlroots, xkbcommon, libinput, pixman,
-		libdrm, gio, gio_unix, libxml2, math, sfdo_basedir, sfdo_desktop,
-		sfdo_icon, librsvg, xcb, xcb_ewmh, xcb_icccm,
-	],
+	dependencies: owbox_deps,
 	include_directories: [root_inc, include_directories('src/render')],
 	c_args: ['-DG_LOG_DOMAIN="owbox"'],
 	install: true,
@@ -251,6 +253,14 @@ executable(
 	# owbox-settings shows theme previews with it
 	install: true,
 )
+
+# Use the same compositor objects, with simulated commit failures only
+# in this test binary.
+executable('owbox-test-render', 'tests/fail-frame.c',
+    objects: owbox.extract_all_objects(recursive: false),
+    dependencies: owbox_deps,
+    link_args: ['-Wl,--wrap=wlr_scene_output_commit'],
+    install: false)
 
 # the test tool for sending synthetic input
 wayland_client = dependency('wayland-client')

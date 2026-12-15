@@ -331,6 +331,48 @@ def test_lock(out):
               for o in outputs(out) if o["enabled"]))
 
 
+def test_lock_retry(out):
+    """A rejected lock frame must leave the event loop responsive."""
+    o = os.path.join(out, "lock-retry")
+    os.mkdir(o)
+    flag = os.path.join(o, "fail")
+    log = os.path.join(o, "owbox.log")
+    env = dict(os.environ, OWBOX=os.path.join(BUILD, "owbox-test-render"),
+               OWBOX_TEST_FAIL_FRAME=flag, OUTPUTS="1")
+    subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
+                    os.path.join(out, "rc.xml")], env=env, check=True)
+    try:
+        open(flag, "w").close()
+        with subprocess.Popen([os.path.join(HERE, "run.sh"), o,
+                               os.path.join(BUILD, "owbox-test-lock")]) as p:
+            try:
+                deadline = time.monotonic() + 3
+                while ("Rejected test frame" not in open(log).read() and
+                       time.monotonic() < deadline):
+                    time.sleep(.02)
+                time.sleep(.25)
+                reply = run(o, OWBOX, "--msg", "outputs", timeout=2)
+                count = open(log).read().count("Rejected test frame")
+                check("lock retries are paced and IPC stays responsive",
+                      1 < count < 20 and p.poll() is None and
+                      "HEADLESS-1" in reply.stdout, count)
+            finally:
+                os.unlink(flag)
+                try:
+                    status = p.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    p.terminate()
+                    status = p.wait(timeout=2)
+                check("lock completes after rendering recovers",
+                      status == 0 and
+                      "Lock frame presented" in open(log).read())
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), o])
+        text = open(log, errors="replace").read()
+        check("no lock retry sanitizer reports",
+              "ERROR: " not in text and "runtime error:" not in text)
+
+
 def test_idle(out):
     """<owbox><idle>: the monitors turn off, lock, and wake on input"""
     rc = os.path.join(out, "rc.xml")
@@ -1131,6 +1173,7 @@ def main():
         test_scale(out)
         test_window_capture(out)
         test_lock(out)
+        test_lock_retry(out)
         test_idle(out)
         test_idle_dbus(out)
         test_panels(out)
