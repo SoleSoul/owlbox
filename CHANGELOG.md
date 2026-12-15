@@ -3,16 +3,14 @@
 ## Unreleased
 
 - **The project is now called owlbox.** It was owbox until 0.9.0 (the
-  entries below use the new name). Nothing reads the old names: the
-  programs, the `<owlbox>` section of rc.xml, `~/.config/owlbox`, the
-  `OWLBOX_` variables, the session and the packages all changed. To keep
-  your settings, before starting owlbox:
+  entries below use the new name). The programs, the `<owlbox>` section of
+  rc.xml, `~/.config/owlbox`, the `OWLBOX_` variables, the session and the
+  packages all changed, and the old names aren't read.
 
-      mv ~/.config/owbox ~/.config/owlbox
-      sed -i 's/owbox/owlbox/g' ~/.config/owlbox/*
-
-  Do the same replacement in other files that name owbox's programs or
-  desktop, like `~/.config/waybar/config.jsonc`.
+  For a few months, `owlbox-session` moves `~/.config/owbox` to
+  `~/.config/owlbox` when there is no such directory yet, and changes the
+  name in its files. Change it yourself in other programs' files that run
+  owbox's, like `~/.config/waybar/config.jsonc`.
 
 - Saving rc.xml in Settings keeps comments before the root element and
   handles a UTF-8 byte-order mark without duplicating the XML declaration.

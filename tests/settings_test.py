@@ -225,6 +225,7 @@ def main():
           "[Fonts]\nfixed=x\n", qt)
 
     check_merge(tmp)
+    check_rename(tmp)
     check_autostart(tmp)
     check_brightness(tmp)
     check_sound(tmp)
@@ -281,6 +282,52 @@ def main():
         print("output in", tmp)
     print("%d failed" % len(failures) if failures else "all passed")
     return 1 if failures else 0
+
+
+def check_rename(tmp):
+    """owlbox-session moves the settings of owbox, its name until 0.9.0"""
+    home = os.path.join(tmp, "rename")
+    old, new = os.path.join(home, "owbox"), os.path.join(home, "owlbox")
+    os.makedirs(os.path.join(old, "scripts"))
+    with open(os.path.join(ROOT, "data", "owlbox-session")) as f:
+        script = f.read().replace("@sysconfdir@", home).replace(
+            "@bindir@", home + "/bin")
+    os.mkdir(home + "/bin")
+    for path, text in ((home + "/session", script),
+                       (home + "/bin/owlbox", '#!/bin/sh\necho "$OWLBOX_T"\n')):
+        with open(path, "w") as f:
+            f.write(text)
+        os.chmod(path, 0o755)
+    # a file kept elsewhere and linked, as with dotfiles in git
+    linked = os.path.join(home, "dotfiles.xml")
+    with open(linked, "w") as f:
+        f.write("<openbox_config><!-- FlowBox --><owbox><scale>1.5</scale>"
+                "</owbox><command>owbox-volume up</command>\n\n"
+                "</openbox_config>")
+    os.symlink(linked, os.path.join(old, "rc.xml"))
+    with open(os.path.join(old, "environment"), "w") as f:
+        f.write("export OWBOX_T=moved\n")
+
+    def session():
+        return subprocess.run([home + "/session"], capture_output=True,
+                              text=True, env=dict(os.environ,
+                                                  XDG_CONFIG_HOME=home))
+    r = session()
+    with open(linked) as f:
+        text = f.read()
+    check("the session moves owbox's settings and changes the name in them",
+          r.stdout == "moved\n" and not r.stderr and
+          not os.path.exists(old) and
+          sorted(os.listdir(new)) == ["environment", "rc.xml", "scripts"] and
+          os.path.islink(new + "/rc.xml") and
+          text == "<openbox_config><!-- FlowBox --><owlbox><scale>1.5</scale>"
+          "</owlbox><command>owlbox-volume up</command>\n\n"
+          "</openbox_config>", r.stdout + r.stderr + text)
+    os.mkdir(old)
+    r = session()
+    check("and leaves both alone when owlbox has its own",
+          r.stdout == "moved\n" and not r.stderr and os.path.isdir(old) and
+          not os.path.exists(new + "/owbox"), r.stdout + r.stderr)
 
 
 def check_merge(tmp):
