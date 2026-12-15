@@ -53,7 +53,7 @@ struct _ObOutput {
     /* Wait for presentation of a frame drawn under the session lock. */
     gboolean lock_pending, lock_submitted;
     guint32 lock_seq;
-    guint lock_retry_timer;
+    guint retry_timer; /* after a frame failed */
     struct wl_listener present;
     struct wl_listener frame;
     struct wl_listener request_state;

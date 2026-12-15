@@ -274,6 +274,16 @@ lock_code = custom_target('lock_client_c', input: lock_xml,
 executable('owbox-test-lock', 'tests/lock.c', lock_header, lock_code,
     dependencies: wayland_client, install: false)
 
+xdg_xml = wl_protocol_dir / 'stable/xdg-shell/xdg-shell.xml'
+xdg_header = custom_target('xdg_client_h', input: xdg_xml,
+    output: 'xdg-shell-client-protocol.h',
+    command: [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'])
+xdg_code = custom_target('xdg_client_c', input: xdg_xml,
+    output: 'xdg-shell-client-protocol.c',
+    command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
+executable('owbox-test-animate', 'tests/animate.c', xdg_header, xdg_code,
+    dependencies: wayland_client, install: false)
+
 input_protocols = []
 foreach xml : ['protocols/virtual-keyboard-unstable-v1.xml',
                'protocols/wlr-virtual-pointer-unstable-v1.xml']

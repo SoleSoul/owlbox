@@ -363,9 +363,36 @@ def test_lock(out):
               for o in outputs(out) if o["enabled"]))
 
 
-def test_lock_retry(out):
-    """A rejected lock frame must leave the event loop responsive."""
-    o = os.path.join(out, "lock-retry")
+def check_animation(o, flag, log):
+    """A window drawing on frame callbacks goes on after failed frames"""
+    dots = os.path.join(o, "dots")
+    with open(dots, "w") as f:
+        p = subprocess.Popen([os.path.join(HERE, "run.sh"), o,
+                              os.path.join(BUILD, "owbox-test-animate")],
+                             stdout=f)
+    try:
+        time.sleep(1)
+        before = os.path.getsize(dots)
+        open(flag, "w").close()
+        time.sleep(.2)
+        os.unlink(flag)
+        rejected = "Rejected test frame" in open(log).read()
+        time.sleep(.3)
+        recovered = os.path.getsize(dots)
+        time.sleep(1)
+        after = os.path.getsize(dots)
+        check("windows keep drawing after failed frames",
+              before > 10 and rejected and after > recovered + 10,
+              (before, rejected, recovered, after))
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
+
+
+def test_failed_frames(out):
+    """A rejected frame is tried again, and leaves the event loop
+    responsive, also when a lock waits for it."""
+    o = os.path.join(out, "failed-frames")
     os.mkdir(o)
     flag = os.path.join(o, "fail")
     log = os.path.join(o, "owbox.log")
@@ -374,17 +401,20 @@ def test_lock_retry(out):
     subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
                     os.path.join(out, "rc.xml")], env=env, check=True)
     try:
+        check_animation(o, flag, log)
+        earlier = open(log).read().count("Rejected test frame")
         open(flag, "w").close()
         with subprocess.Popen([os.path.join(HERE, "run.sh"), o,
                                os.path.join(BUILD, "owbox-test-lock")]) as p:
             try:
                 deadline = time.monotonic() + 3
-                while ("Rejected test frame" not in open(log).read() and
-                       time.monotonic() < deadline):
+                while (open(log).read().count("Rejected test frame") ==
+                       earlier and time.monotonic() < deadline):
                     time.sleep(.02)
                 time.sleep(.25)
                 reply = run(o, OWBOX, "--msg", "outputs", timeout=2)
-                count = open(log).read().count("Rejected test frame")
+                count = (open(log).read().count("Rejected test frame") -
+                         earlier)
                 check("lock retries are paced and IPC stays responsive",
                       1 < count < 20 and p.poll() is None and
                       "HEADLESS-1" in reply.stdout, count)
@@ -401,7 +431,7 @@ def test_lock_retry(out):
     finally:
         subprocess.run([os.path.join(HERE, "stop.sh"), o])
         text = open(log, errors="replace").read()
-        check("no lock retry sanitizer reports",
+        check("no failed frame sanitizer reports",
               "ERROR: " not in text and "runtime error:" not in text)
 
 
@@ -1205,7 +1235,7 @@ def main():
         test_scale(out)
         test_window_capture(out)
         test_lock(out)
-        test_lock_retry(out)
+        test_failed_frames(out)
         test_idle(out)
         test_idle_dbus(out)
         test_panels(out)
