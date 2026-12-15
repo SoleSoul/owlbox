@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Panels reserve space on their own monitor, including between stacked monitors.
+
 - Settings keeps independent edits made in another editor and warns
   about conflicting changes.
 

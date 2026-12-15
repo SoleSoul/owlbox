@@ -93,7 +93,7 @@ again: shutdown(reconfig=TRUE), then startup(reconfig=TRUE).
 | active grabs (grab.c) | flags: owbox keeps the keyboard or pointer events |
 | XRestackWindows | `stacking.c` `sync_scene()`: the scene trees follow `stacking_list` |
 | Xinerama heads | outputs (output.c), sorted left to right |
-| _NET_WM_STRUT_PARTIAL | the same for X clients, and layer-shell exclusive zones become struts (layers.c) |
+| _NET_WM_STRUT_PARTIAL | X struts stay desktop-wide. Layer-shell exclusive zones reduce each output's usable area (layers.c) |
 | _NET_ACTIVE_WINDOW, startup notification | xdg-activation (toplevel.c) |
 | _NET_CLIENT_LIST, pagers | foreign-toplevel and ext-workspace (toplevel.c) |
 | Motif hints for no decorations | xdg-decoration client-side mode, or no server-side decoration protocol (GTK 4) |

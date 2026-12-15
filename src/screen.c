@@ -30,7 +30,6 @@
 #include "focus_cycle.h"
 #include "popup.h"
 #include "output.h"
-#include "layers.h"
 #include "seat.h"
 #include "toplevel.h"
 #include "xwayland.h"
@@ -1072,19 +1071,6 @@ void screen_update_areas(void)
         if (c->strut.bottom)
             ADD_STRUT_TO_LIST(struts_bottom, c->desktop, &c->strut);
     }
-    /* layer shell surfaces (panels) reserve space like docks do */
-    for (it = layers_struts(); it; it = g_list_next(it)) {
-        StrutPartial *s = it->data;
-        if (s->left)
-            ADD_STRUT_TO_LIST(struts_left, DESKTOP_ALL, s);
-        if (s->top)
-            ADD_STRUT_TO_LIST(struts_top, DESKTOP_ALL, s);
-        if (s->right)
-            ADD_STRUT_TO_LIST(struts_right, DESKTOP_ALL, s);
-        if (s->bottom)
-            ADD_STRUT_TO_LIST(struts_bottom, DESKTOP_ALL, s);
-    }
-
     if (config_margins.left)
         ADD_STRUT_TO_LIST(struts_left, DESKTOP_ALL, &config_margins);
     if (config_margins.top)
@@ -1170,6 +1156,7 @@ Rect* screen_area(guint desktop, guint head, Rect *search)
     Rect *a;
     GSList *it;
     gint l, r, t, b;
+    gint left, right, top, bottom;
     guint i, d;
     gboolean us = search != NULL; /* user provided search */
 
@@ -1219,6 +1206,30 @@ Rect* screen_area(guint desktop, guint head, Rect *search)
         t = RECT_TOP(monitor_area[screen_num_monitors]);
         r = RECT_RIGHT(monitor_area[screen_num_monitors]);
         b = RECT_BOTTOM(monitor_area[screen_num_monitors]);
+    }
+
+    left = l; right = r; top = t; bottom = b;
+    /* A layer surface reserves its own monitor's edge. For a search
+       spanning monitors only the outside edges bound the whole area. */
+    for (i = 0; i < output_count(); ++i) {
+        const Rect *full = &monitor_area[i];
+        const Rect *usable = &output_nth(i)->usable;
+
+        if (head != SCREEN_AREA_ALL_MONITORS && head != i) continue;
+        if (head == i || RANGES_INTERSECT(search->x, search->width,
+                                          full->x, full->width)) {
+            if (head == i || RECT_TOP(*full) == top)
+                t = MAX(t, RECT_TOP(*usable));
+            if (head == i || RECT_BOTTOM(*full) == bottom)
+                b = MIN(b, RECT_BOTTOM(*usable));
+        }
+        if (head == i || RANGES_INTERSECT(search->y, search->height,
+                                          full->y, full->height)) {
+            if (head == i || RECT_LEFT(*full) == left)
+                l = MAX(l, RECT_LEFT(*usable));
+            if (head == i || RECT_RIGHT(*full) == right)
+                r = MIN(r, RECT_RIGHT(*usable));
+        }
     }
 
     for (d = 0; d < screen_num_desktops; ++d) {

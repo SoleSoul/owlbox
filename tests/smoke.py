@@ -483,6 +483,57 @@ def test_panels(out):
     wait_windows(out, 0)
 
 
+def test_stacked_outputs(out):
+    """A bar on an interior edge leaves both monitors usable."""
+    if not shutil.which("waybar"):
+        return
+    o = os.path.join(out, "stacked")
+    os.mkdir(o)
+    rc = os.path.join(o, "rc.xml")
+    with open(rc, "w") as f:
+        f.write(open(os.path.join(out, "rc.xml")).read().replace(
+            "<outputs>", '<outputs><output name="HEADLESS-1">'
+            '<position x="0" y="0"/></output><output name="HEADLESS-2">'
+            '<position x="0" y="720"/></output>'))
+    cfg = os.path.join(o, "bar.json")
+    with open(cfg, "w") as f:
+        json.dump(dict(layer="top", position="top", height=32), f)
+    subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file", rc],
+                   env=dict(os.environ, OUTPUTS="2", OWBOX=OWBOX), check=True)
+    clients = []
+
+    def start(*args):
+        clients.append(subprocess.Popen([os.path.join(HERE, "run.sh"), o,
+                                         *args], stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL))
+    try:
+        test_lock(o)
+        start("waybar", "-c", cfg, "-s",
+              os.path.join(ROOT, "data/examples/waybar/style.css"))
+        for y in (0, 720):
+            inp(o, "extent", 1280, 1440, "move", 500, y + 300)
+            start("foot", "-w", "500x300")
+            wait_windows(o, 1)
+            action(o, '<action name="Maximize"/>')
+            deadline = time.monotonic() + 6
+            while time.monotonic() < deadline:
+                w = windows(o)
+                if w and w[0]["y"] == y + 32:
+                    break
+                time.sleep(.1)
+            check("bar reserves its own edge at y=%d" % y,
+                  w and w[0]["y"] == y + 32 and
+                  w[0]["height"] + sum(w[0]["frame"][1::2]) == 688, w)
+            inp(o, "key", "alt+F4")
+            wait_windows(o, 0)
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), o])
+        for p in clients:
+            if p.poll() is None:
+                p.terminate()
+            p.wait(timeout=5)
+
+
 def test_bars(out):
     """The example waybar's bars take their space from maximized windows,
     and auto-hidden ones don't"""
@@ -980,6 +1031,7 @@ def main():
         test_idle_dbus(out)
         test_panels(out)
         test_bars(out)
+        test_stacked_outputs(out)
         test_menus(out)
         test_client_move(out)
         test_client_window_menu(out)

@@ -40,6 +40,7 @@ struct _ObOutput {
 
     /*! The output's area in the layout, in logical (scaled) pixels */
     Rect area;
+    Rect usable; /* after layer-shell exclusive zones */
     /*! Is the output part of the layout (enabled) */
     gboolean in_layout;
     /*! The monitor is turned off (idle, or wlr-output-power), but it stays

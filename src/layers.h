@@ -17,8 +17,7 @@
 */
 
 /* Layer shell surfaces (panels, docks, wallpapers, launchers, notifications)
-   and the session lock.  Panels reserve space with an exclusive zone, which
-   becomes a strut, just like an X panel's _NET_WM_STRUT_PARTIAL. */
+   and the session lock. Panels reserve space on their own output. */
 
 #ifndef __ob_layers_h
 #define __ob_layers_h
@@ -65,10 +64,6 @@ void layers_arrange_all(void);
 void layers_lock_layout_changed(void);
 void layers_lock_check_presented(void);
 void layers_output_destroyed(struct _ObOutput *output);
-
-/*! The struts (StrutPartial*) reserved by the layer surfaces, one per
-  output */
-GList* layers_struts(void);
 
 /*! Should clicks on this layer surface be handled like clicks on the root
   window (wallpapers in the background layer) */

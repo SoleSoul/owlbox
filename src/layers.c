@@ -37,7 +37,6 @@
 #include <wlr/types/wlr_xdg_shell.h>
 
 static GList *surfaces = NULL; /* ObLayerSurface* */
-static GList *struts = NULL;   /* StrutPartial* */
 /*! The layer surface that holds the keyboard (exclusive interactivity) */
 static ObLayerSurface *exclusive = NULL;
 
@@ -76,8 +75,6 @@ static void arrange_output(ObOutput *o)
 {
     struct wlr_box full, usable;
     gint layer;
-    StrutPartial *strut;
-    const Rect *all;
 
     if (!o->in_layout) return;
 
@@ -93,43 +90,9 @@ static void arrange_output(ObOutput *o)
          layer >= ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND; --layer)
         arrange_layer(o, layer, &full, &usable, FALSE);
 
-    /* the space taken from the output becomes a strut, measured from the
-       edges of the whole screen like X struts are */
-    if (usable.x == full.x && usable.y == full.y &&
-        usable.width == full.width && usable.height == full.height)
-        return;
-    all = screen_physical_area_all_monitors();
-    strut = g_slice_new0(StrutPartial);
-    if (usable.y > full.y) {
-        strut->top = usable.y - all->y;
-        strut->top_start = full.x;
-        strut->top_end = full.x + full.width - 1;
-    }
-    if (usable.y + usable.height < full.y + full.height) {
-        strut->bottom = all->y + all->height - (usable.y + usable.height);
-        strut->bottom_start = full.x;
-        strut->bottom_end = full.x + full.width - 1;
-    }
-    if (usable.x > full.x) {
-        strut->left = usable.x - all->x;
-        strut->left_start = full.y;
-        strut->left_end = full.y + full.height - 1;
-    }
-    if (usable.x + usable.width < full.x + full.width) {
-        strut->right = all->x + all->width - (usable.x + usable.width);
-        strut->right_start = full.y;
-        strut->right_end = full.y + full.height - 1;
-    }
-    struts = g_list_prepend(struts, strut);
-}
-
-static void free_struts(void)
-{
-    GList *it;
-    for (it = struts; it; it = g_list_next(it))
-        g_slice_free(StrutPartial, it->data);
-    g_list_free(struts);
-    struts = NULL;
+    /* Exclusive zones belong to this output, even on an interior edge. */
+    RECT_SET(o->usable, usable.x, usable.y, MAX(1, usable.width),
+             MAX(1, usable.height));
 }
 
 /* ---- panels (owbox) ---- */
@@ -227,21 +190,12 @@ void layers_arrange_all(void)
 {
     ObOutput *o;
 
-    free_struts();
     wl_list_for_each(o, &server.outputs, link)
         arrange_output(o);
 
-    /* the screen's strut lists point at the struts freed above, so they
-       are made again whenever the screen is set up (a reconfigure too,
-       which arranges the panels in panels_startup) */
     if (ob_state() == OB_STATE_RUNNING ||
         ob_state() == OB_STATE_RECONFIGURING)
         screen_update_areas();
-}
-
-GList* layers_struts(void)
-{
-    return struts;
 }
 
 /* ---- keyboard ---- */
@@ -653,5 +607,4 @@ void layers_finish(void)
 {
     wl_list_remove(&new_surface.link);
     wl_list_remove(&new_lock.link);
-    free_struts();
 }
