@@ -1,5 +1,7 @@
 # owlbox — a Wayland compositor based on Openbox
 
+<img src="data/artwork/moonrise.svg" align="right" width="96" height="96" alt="An owl perched on a branch against a lavender moon">
+
 owlbox is a stacking Wayland compositor based on
 [Openbox](http://openbox.org): built from Openbox's window management code,
 for people who like Openbox and want to use Wayland. The name is short for
