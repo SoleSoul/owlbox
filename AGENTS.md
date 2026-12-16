@@ -196,10 +196,10 @@ Pitfalls seen before:
   gnome-firmware) launched from a test session starts on the user's
   session bus, with their display. Give the test its own bus
   (`dbus-run-session`) when it launches applications.
-- For GTK tests on a private bus, also give the bus and its clients a
-  private `XDG_RUNTIME_DIR`. Otherwise the test's document portal can
-  take over `/run/user/UID/doc` and stop the user's portal. Use a fresh
-  scratch directory for each test, e.g.
+- When running any test on a private bus (the smoke test too), also give
+  the bus and its clients a private `XDG_RUNTIME_DIR`. Otherwise the
+  test's document portal can take over `/run/user/UID/doc` and stop the
+  user's portal. Use a fresh scratch directory for each test, e.g.
 
       runtime=$(mktemp -d) &&
           XDG_RUNTIME_DIR="$runtime" dbus-run-session -- tests/settings_test.py
