@@ -745,6 +745,16 @@ def check_sound(tmp):
     check_sound_helper(tmp)
 
 
+def ended(pid):
+    """If a process ended. It stays as a zombie where nothing reaps orphans,
+    as in CI's container."""
+    try:
+        with open("/proc/%d/stat" % pid) as f:
+            return f.read().rpartition(")")[2].split()[0] in "ZX"
+    except OSError:
+        return True
+
+
 def check_sound_helper(tmp):
     """The programs the Sound page listens to stop with it, however it
     ends"""
@@ -771,7 +781,7 @@ def check_sound_helper(tmp):
         pid = int(p.stdout.readline() or 0)
         gone = False
         for i in range(50):
-            if pid and not os.path.exists("/proc/%d" % pid):
+            if pid and ended(pid):
                 gone = True
                 break
             time.sleep(0.1)
