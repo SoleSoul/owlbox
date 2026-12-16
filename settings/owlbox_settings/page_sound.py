@@ -28,6 +28,24 @@ from .widgets import label, row, section, page_box  # noqa: E402
 LEVEL_RATE = 8000
 LEVEL_CHUNK = LEVEL_RATE // 20 * 2
 
+# Runs a program until our end of the shell's input closes. That happens
+# however Settings ends, also when it's killed or the session ends under it.
+# pactl alone would stay, as it ignores that nobody reads its output. The
+# shell gives up the output, so that it ends when the program does.
+HELPER = 'trap : INT HUP TERM; "$@" & exec >&-; read x; kill $!'
+
+
+def helper_start(*argv):
+    """Run a program whose output we read while the page shows"""
+    return Gio.Subprocess.new(["sh", "-c", HELPER, "sh"] + list(argv),
+                              Gio.SubprocessFlags.STDIN_PIPE |
+                              Gio.SubprocessFlags.STDOUT_PIPE |
+                              Gio.SubprocessFlags.STDERR_SILENCE)
+
+
+def helper_stop(proc):
+    proc.get_stdin_pipe().close(None)
+
 
 class SoundControls:
     """The rows of an output or an input"""
@@ -210,9 +228,7 @@ class SoundPages:
         if not shutil.which("pactl"):
             return
         try:
-            self.sound_events = Gio.Subprocess.new(
-                ["pactl", "subscribe"], Gio.SubprocessFlags.STDOUT_PIPE |
-                Gio.SubprocessFlags.STDERR_SILENCE)
+            self.sound_events = helper_start("pactl", "subscribe")
         except GLib.Error:
             return
         stream = Gio.DataInputStream.new(self.sound_events.get_stdout_pipe())
@@ -229,6 +245,7 @@ class SoundPages:
             return
         if line is None:
             # the server went away: show it, and listen when it's back
+            helper_stop(self.sound_events)
             self.sound_events = None
             self.sound_queue_refresh()
             return
@@ -248,14 +265,12 @@ class SoundPages:
         if self.sound_meter or not dev or not shutil.which("parec"):
             return
         try:
-            self.sound_meter = Gio.Subprocess.new(
-                ["parec", "--device=" + dev["name"], "--raw",
-                 "--format=s16le", "--channels=1",
-                 "--rate=%d" % LEVEL_RATE, "--latency-msec=50",
-                 "--client-name=owlbox Settings",
-                 "--stream-name=Input level"],
-                Gio.SubprocessFlags.STDOUT_PIPE |
-                Gio.SubprocessFlags.STDERR_SILENCE)
+            self.sound_meter = helper_start(
+                "parec", "--device=" + dev["name"], "--raw",
+                "--format=s16le", "--channels=1",
+                "--rate=%d" % LEVEL_RATE, "--latency-msec=50",
+                "--client-name=owlbox Settings",
+                "--stream-name=Input level")
         except GLib.Error:
             return
         self.sound_meter_device = dev["name"]
@@ -281,7 +296,7 @@ class SoundPages:
 
     def sound_meter_stop(self):
         if self.sound_meter:
-            self.sound_meter.force_exit()
+            helper_stop(self.sound_meter)
             self.sound_meter = None
         self.sound_in.level.set_value(0)
 
@@ -291,5 +306,5 @@ class SoundPages:
             self.sound_refresh_id = 0
         self.sound_meter_stop()
         if self.sound_events:
-            self.sound_events.force_exit()
+            helper_stop(self.sound_events)
             self.sound_events = None

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -741,6 +742,45 @@ def check_sound(tmp):
               "set-default-sink analog", "set-sink-port analog speaker",
               "set-sink-volume analog 52429 26214",
               "set-source-mute mic 1"], open(calls).read())
+    check_sound_helper(tmp)
+
+
+def check_sound_helper(tmp):
+    """The programs the Sound page listens to stop with it, however it
+    ends"""
+    # like pactl, it doesn't end when nobody reads its output
+    helper = "import os, signal, time\n" \
+        "signal.signal(signal.SIGPIPE, signal.SIG_IGN)\n" \
+        "print(os.getpid(), flush=True)\ntime.sleep(60)\n"
+    code = """if 1:
+        import os, signal, sys
+        from owlbox_settings.page_sound import helper_start, helper_stop
+        p = helper_start(sys.executable, "-c", sys.argv[1])
+        pid = p.get_stdout_pipe().read_bytes(20, None).get_data().decode()
+        print(pid.strip(), flush=True)
+        if sys.argv[2] == "stop":
+            helper_stop(p)
+            sys.stdin.read()
+        os.kill(os.getpid(), signal.SIGKILL)
+    """
+    for how, name in (("stop", "when the page is left"),
+                      ("kill", "when Settings is killed")):
+        p = subprocess.Popen([sys.executable, "-c", code, helper, how],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             text=True, cwd=os.path.join(ROOT, "settings"))
+        pid = int(p.stdout.readline() or 0)
+        gone = False
+        for i in range(50):
+            if pid and not os.path.exists("/proc/%d" % pid):
+                gone = True
+                break
+            time.sleep(0.1)
+        p.stdin.close()
+        p.wait(timeout=10)
+        p.stdout.close()
+        check("the sound server's listeners stop " + name, gone, pid)
+        if pid and not gone:
+            os.kill(pid, 9)
 
 
 def check_other(tmp):

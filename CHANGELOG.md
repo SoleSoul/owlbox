@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The Sound page of owlbox Settings no longer leaves `pactl subscribe`
+  running when Settings is killed or the session ends while it's open.
+
 ## 0.10.0 (2026-12-15)
 
 - **The project is now called owlbox.** It was owbox until 0.9.0 (the
