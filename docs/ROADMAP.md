@@ -41,3 +41,13 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 - live window thumbnails in the Alt-Tab dialog
 - screenshots and screen sharing of a powered-off monitor (wlroots refuses
   a disabled output; it needs rendering the capture offscreen)
+- packages for other distributions. Undecided; the user doesn't want to
+  maintain them, so the aim would be to help the distributions' own
+  packagers. On 2026-12-17, 0.10.0 compiled unchanged, with only the
+  distribution's packages, on Fedora 44 and 45, Debian testing and Ubuntu
+  26.10 (only compiled: no package made, no smoke test). Debian 13 (wlroots
+  0.18) and Ubuntu 26.04 (0.19) are too old without bundling wlroots.
+  openSUSE Tumbleweed has wlroots 0.20, but no libsfdo was found. Options:
+  build on those distributions in CI, so that it stays easy to package;
+  or also packaging files, with a deb and an rpm for each release of a
+  distribution, built before tagging and attached to the GitHub release
