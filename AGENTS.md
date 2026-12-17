@@ -213,6 +213,9 @@ Pitfalls seen before:
       runtime=$(mktemp -d) &&
           XDG_RUNTIME_DIR="$runtime" dbus-run-session -- tests/settings_test.py
 
+- `gsettings set` in a test changes the user's own settings, even on a private
+  bus, unless `HOME` and `XDG_CONFIG_HOME` are set before `dbus-run-session`:
+  dconf's service saves them, with the bus's environment.
 - Test input changes with a window that draws its own titlebar too (GTK
   4, `foot -o csd.preferred=client`, tests/gtk4-window.py): it hands its
   press to Owlbox to be moved or resized, or to show its window menu.
