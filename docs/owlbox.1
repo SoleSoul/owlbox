@@ -166,11 +166,15 @@ laptop's screen through its backlight device with \fBbrightnessctl\fR(1),
 an external monitor over DDC/CI with \fBddcutil\fR(1).  \fBget\fR and
 \fBset\fR read and set it in percent.
 .SH SCREENSHOTS
-\fBowlbox\-screenshot\fR saves a screenshot with \fBgrim\fR(1) in
-\fIPictures/Screenshots\fR and copies it to the clipboard: of every
-monitor (\fBscreen\fR, the default), of an area chosen with
-\fBslurp\fR(1) (\fBarea\fR), or of the focused window (\fBwindow\fR).
-The default rc.xml binds it to Print, Shift+Print and Alt+Print.
+\fBowlbox\-screenshot\fR takes a screenshot with \fBgrim\fR(1) and copies
+it to the clipboard with \fBwl\-copy\fR(1): of every monitor
+(\fBscreen\fR, the default), of an area chosen with \fBslurp\fR(1)
+(\fBarea\fR), or of the focused window (\fBwindow\fR).  A click on its
+notification, or on the Save button if it shows one, saves it in
+\fIPictures/Screenshots\fR.  It is saved at once if it can't be copied or
+the notification can't be clicked.
+The default rc.xml binds Print to an area, Shift+Print to the screen and
+Alt+Print to the window.
 .SH DESKTOP REPORT
 \fBowlbox\-report\fR shows which of the programs that complete a desktop
 (a panel, a launcher, a wallpaper and so on) are installed, missing or not

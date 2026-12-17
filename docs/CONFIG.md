@@ -321,9 +321,12 @@ the level and show it in a notification. The volume keys use `pactl` (for
 PulseAudio and PipeWire). The brightness keys change the monitor the user
 is on: a laptop's screen with `brightnessctl`, an external monitor over
 DDC/CI with `ddcutil`. The media keys run `playerctl`, and Print Screen
-runs `owlbox-screenshot`: Print for the whole screen, Alt+Print for the
-focused window, Shift+Print for an area chosen with the mouse (`slurp`).
-Screenshots go to `Pictures/Screenshots` and the clipboard.
+runs `owlbox-screenshot`: Print for an area chosen with the mouse (`slurp`),
+Shift+Print for the whole screen, Alt+Print for the focused window.
+Screenshots go to the clipboard, and a click on the notification, or its
+Save button if it shows one, saves them in `Pictures/Screenshots`. Without
+`wl-copy`, or a notification daemon that supports actions, they are saved at
+once.
 
 An rc.xml of your own (or Openbox's) doesn't get new default bindings:
 Owlbox Settings' Key Bindings page offers to add them.

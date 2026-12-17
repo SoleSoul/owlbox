@@ -376,15 +376,18 @@
   <keybind key="XF86MonBrightnessDown">
     <action name="Execute"><command>owlbox-brightness down</command></action>
   </keybind>
-  <!-- owlbox-screenshot saves screenshots in Pictures/Screenshots -->
+  <!-- owlbox-screenshot copies a screenshot to the clipboard, and a click on
+       its notification (or Save button) saves it in Pictures/Screenshots.
+       Print chooses an area, Shift+Print takes the whole screen, Alt+Print
+       the window -->
   <keybind key="Print">
-    <action name="Execute"><command>owlbox-screenshot screen</command></action>
+    <action name="Execute"><command>owlbox-screenshot area</command></action>
   </keybind>
   <keybind key="A-Print">
     <action name="Execute"><command>owlbox-screenshot window</command></action>
   </keybind>
   <keybind key="S-Print">
-    <action name="Execute"><command>owlbox-screenshot area</command></action>
+    <action name="Execute"><command>owlbox-screenshot screen</command></action>
   </keybind>
 </keyboard>
 

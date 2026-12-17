@@ -169,7 +169,7 @@ the command to install them. It installs nothing itself.
 | Notifications | `mako` | `swaync`, `dunst` | Any daemon that provides `org.freedesktop.Notifications` works. The volume and brightness keys show their level through it. |
 | Screen locker | `swaylock` | `gtklock` | Owlbox runs it when the monitors turn off, before suspending, and from the menu's *Lock Screen*. No *swayidle* is needed. |
 | Authentication agent | `polkit-gnome` | `lxqt-policykit` | Owlbox starts an installed one, see [Polkit](https://wiki.archlinux.org/title/Polkit#Authentication_agents). |
-| Screenshots | `grim`, `slurp` | | Print Screen, Alt+Print Screen (the window) and Shift+Print Screen (an area) run `owlbox-screenshot`, which uses them. |
+| Screenshots | `grim`, `slurp` | | Print Screen (an area), Shift+Print Screen (the whole screen) and Alt+Print Screen (the window) copy a screenshot to the clipboard with `owlbox-screenshot`. It needs `wl-clipboard` for that. Click the notification, or its *Save* button if it shows one (Xfce's), to save the picture in `Pictures/Screenshots`. *dunst* uses the middle button by default. |
 | Clipboard | `wl-clipboard`, `wl-clip-persist` | `cliphist` | *wl-clip-persist* keeps copied text after the program it came from closes. |
 | Volume, media and brightness keys | `libpulse` (*pactl*), `playerctl`, `brightnessctl`, `ddcutil` | | The default bindings use them. *ddcutil* sets the brightness of external monitors over DDC/CI, from the keys and Owlbox Settings' *Displays* page; some monitors need DDC/CI turned on in their own menu. |
 | Audio settings | `pavucontrol` | `pwvucontrol` | Owlbox Settings' *Sound* page chooses the devices and sets their volume; *pavucontrol* sets each application's volume and the devices' profiles. |

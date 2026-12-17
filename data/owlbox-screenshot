@@ -1,11 +1,13 @@
 #!/bin/sh
-# Take a screenshot with grim and save it in Pictures/Screenshots.
+# Take a screenshot with grim and copy it to the clipboard.
 #
 #   owlbox-screenshot [screen|area|window]
 #
 # screen is every monitor, area is one chosen with the mouse (slurp), window
-# is the focused window.  The default Print Screen bindings run this.  The
-# picture is also copied to the clipboard when wl-copy is installed.
+# is the focused window.  The default Print Screen bindings run this.  A
+# click on the notification it shows, or on its Save button, saves the picture
+# too, in Pictures/Screenshots.  Where it can't be copied (without wl-copy) or the
+# notification can't be clicked, it's saved at once.
 
 what=${1:-screen}
 
@@ -14,14 +16,11 @@ if ! command -v grim >/dev/null 2>&1; then
     exit 1
 fi
 
-# the Pictures folder, from xdg-user-dirs' file
-dirs=${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs
-[ -r "$dirs" ] && . "$dirs"
-dir=${XDG_PICTURES_DIR:-$HOME/Pictures}
-[ "$dir" = "$HOME" ] && dir=$HOME/Pictures
-dir=$dir/Screenshots
-mkdir -p "$dir" || exit 1
-file=$dir/Screenshot-$(date +%Y-%m-%d-%H%M%S).png
+tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/owlbox-screenshot.XXXXXX") || exit 1
+trap 'rm -rf "${tmp:?}"' EXIT
+trap 'exit 1' HUP INT TERM
+name=Screenshot-$(date +%Y-%m-%d-%H%M%S).png
+file=$tmp/$name
 
 case $what in
     screen)
@@ -39,7 +38,38 @@ case $what in
         exit 2 ;;
 esac
 
-command -v wl-copy >/dev/null 2>&1 && wl-copy -t image/png < "$file"
-command -v notify-send >/dev/null 2>&1 &&
-    notify-send -a owlbox -i "$file" "Screenshot saved" "$file"
+notify() {
+    command -v notify-send >/dev/null 2>&1 && notify-send -a owlbox "$@"
+}
+
+# whether the notification daemon tells about clicks
+clickable() {
+    gdbus call --session --timeout 5 --dest org.freedesktop.Notifications \
+        --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.GetCapabilities 2>/dev/null |
+        grep -q "'actions'"
+}
+
+save() {
+    # the Pictures folder, from xdg-user-dirs' file
+    dirs=${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs
+    [ -r "$dirs" ] && . "$dirs"
+    dir=${XDG_PICTURES_DIR:-$HOME/Pictures}
+    [ "$dir" = "$HOME" ] && dir=$HOME/Pictures
+    dir=$dir/Screenshots
+    if mkdir -p "$dir" && cp "$file" "$dir/$name"; then
+        notify -i "$dir/$name" "Screenshot saved" "$dir/$name"
+        exit 0
+    fi
+    notify -u critical "The screenshot could not be saved" "$dir/$name"
+    exit 1
+}
+
+command -v wl-copy >/dev/null 2>&1 && wl-copy -t image/png < "$file" || save
+clickable || save
+# "default" is a click on the notification itself, or a button in daemons that
+# close it on a click (Xfce's).  This waits until it closes
+action=$(notify -t 10000 -i "$file" -A default=Save \
+                "Screenshot copied" "Click to save it") || save
+[ -n "$action" ] && save
 exit 0

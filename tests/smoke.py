@@ -875,6 +875,71 @@ def test_report(out):
         check(name + ": Escape closes it", not wait_windows(out, 0))
 
 
+def test_screenshot(out):
+    """owlbox-screenshot copies the picture, and saves it when its
+    notification is clicked, or at once when it can't be copied or clicked.
+    With stand-ins for the clipboard and the notification daemon."""
+    d = os.path.join(out, "screenshot")
+    stubs = os.path.join(d, "bin")
+    runtime = os.environ["XDG_RUNTIME_DIR"]
+    os.makedirs(stubs)
+    copied, told = os.path.join(d, "copied"), os.path.join(d, "told")
+    for name, script in (
+            ("gdbus", 'echo "([$CAPS],)"'),
+            ("wl-copy", '[ -z "$NO_COPY" ] && cat > "%s"' % copied),
+            ("slurp", '[ -n "$AREA" ] && echo "$AREA"'),
+            ("notify-send", 'echo "$@" >> "%s"\n'
+             'case "$*" in *default=*) echo "$CLICK";; esac' % told)):
+        with open(os.path.join(stubs, name), "w") as f:
+            f.write("#!/bin/sh\n" + script + "\n")
+        os.chmod(os.path.join(stubs, name), 0o755)
+    left = set(os.listdir(runtime))
+
+    def shoot(what, **env):
+        for path in (copied, told):
+            if os.path.exists(path):
+                os.remove(path)
+        home = tempfile.mkdtemp(dir=d)
+        base = {k: v for k, v in os.environ.items()
+                if k not in ("XDG_CONFIG_HOME", "XDG_PICTURES_DIR")}
+        r = run(out, os.path.join(ROOT, "data", "owlbox-screenshot"), what,
+                env={**base, "HOME": home, "CAPS": "'body', 'actions'",
+                     "PATH": stubs + ":" + os.environ["PATH"], **env})
+        saved = os.path.join(home, "Pictures", "Screenshots")
+        files = [open(os.path.join(saved, f), "rb").read()
+                 for f in os.listdir(saved)] if os.path.isdir(saved) else []
+        clip = open(copied, "rb").read() if os.path.exists(copied) else b""
+        said = open(told).read() if os.path.exists(told) else ""
+        return files, clip, said, r
+
+    png = b"\x89PNG"
+    files, clip, said, r = shoot("screen")
+    check("a screenshot is copied, not saved", not files and
+          clip.startswith(png) and "Click to save" in said and
+          r.returncode == 0, (len(files), said, r))
+    files, clip, said, r = shoot("screen", CLICK="default")
+    check("clicking its notification saves it", files == [clip] and
+          clip.startswith(png) and "Screenshot saved" in said,
+          (len(files), said, r))
+    for name, env in (("without actions in notifications",
+                       {"CAPS": "'body'"}),
+                      ("that can't be copied", {"NO_COPY": "1"})):
+        files, clip, said, r = shoot("screen", **env)
+        check("a screenshot %s is saved at once" % name,
+              len(files) == 1 and files[0].startswith(png) and
+              "Click to save" not in said, (len(files), said, r))
+    files, clip, said, r = shoot("area", AREA="10,20 30x40")
+    check("an area is copied", clip.startswith(png) and
+          (int.from_bytes(clip[16:20], "big"),
+           int.from_bytes(clip[20:24], "big")) == (30, 40), r)
+    files, clip, said, r = shoot("area")
+    check("cancelling the choice of an area takes nothing",
+          not files and not clip and not said and r.returncode == 0, r)
+    new = [f for f in set(os.listdir(runtime)) - left
+           if f.startswith("owlbox-screenshot")]
+    check("no temporary pictures are left", not new, new)
+
+
 def test_edit_config(out):
     """The menu's Edit Configuration opens rc.xml in the default text editor,
     not in the application for XML, and copies the system's file first. In an
@@ -1459,6 +1524,7 @@ def main():
         test_pipe_menu(out)
         test_menus(out)
         test_report(out)
+        test_screenshot(out)
         test_edit_config(out)
         test_client_move(out)
         test_client_window_menu(out)
