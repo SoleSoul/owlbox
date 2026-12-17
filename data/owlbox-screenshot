@@ -58,7 +58,7 @@ save() {
     [ "$dir" = "$HOME" ] && dir=$HOME/Pictures
     dir=$dir/Screenshots
     if mkdir -p "$dir" && cp "$file" "$dir/$name"; then
-        notify -i "$dir/$name" "Screenshot saved" "$dir/$name"
+        notify -t 10000 -i "$dir/$name" "Screenshot saved" "$dir/$name"
         exit 0
     fi
     notify -u critical "The screenshot could not be saved" "$dir/$name"
