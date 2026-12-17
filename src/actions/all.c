@@ -43,6 +43,7 @@ void action_all_startup(void)
     /* owlbox */
     action_snap_startup();
     action_togglepanels_startup();
+    action_editconfig_startup();
     /* 3.4-compatibility */
     action_shadelowerraise_startup();
 }

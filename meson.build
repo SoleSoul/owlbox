@@ -149,6 +149,7 @@ owlbox_sources = files(
 	'src/actions/directionalwindows.c',
 	'src/actions/dock.c',
 	'src/actions/dockautohide.c',
+	'src/actions/editconfig.c',
 	'src/actions/execute.c',
 	'src/actions/exit.c',
 	'src/actions/focus.c',

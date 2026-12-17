@@ -15,6 +15,9 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 - Choosing Settings in the menu says what to install when PyGObject or GTK 4
   is missing, where nothing happened before.
 - The menu's Terminal skips a chosen terminal that is no longer installed.
+- The menu's Edit Configuration opens the configuration file in use in your
+  text editor, where it often opened a web browser. If you have a `menu.xml` of
+  your own, use the new `EditConfig` action in it.
 
 ## 0.11.0 (2026-12-17)
 

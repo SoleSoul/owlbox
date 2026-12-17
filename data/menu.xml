@@ -28,9 +28,7 @@
     <action name="Reconfigure" />
   </item>
   <item label="Edit Configuration">
-    <action name="Execute">
-      <command>xdg-open ~/.config/owlbox/rc.xml</command>
-    </action>
+    <action name="EditConfig" />
   </item>
 </menu>
 

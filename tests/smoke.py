@@ -875,6 +875,84 @@ def test_report(out):
         check(name + ": Escape closes it", not wait_windows(out, 0))
 
 
+def test_edit_config(out):
+    """The menu's Edit Configuration opens rc.xml in the default text editor,
+    not in the application for XML, and copies the system's file first. In an
+    Owlbox of its own, with its own applications and configuration."""
+    d = os.path.join(out, "edit-config")
+    apps = os.path.join(d, "data", "applications")
+    home = os.path.join(d, "home")
+    system = os.path.join(d, "system", "owlbox")
+    for path in (apps, home, system):
+        os.makedirs(path)
+    rc = open(os.path.join(ROOT, "data", "rc.xml")).read()
+    with open(os.path.join(system, "rc.xml"), "w") as f:
+        f.write(rc)
+    opened = os.path.join(d, "opened")
+    # the browser has no field code for the file, and the editor has one
+    for name, field in (("browser", ""), ("editor", " %F")):
+        script = os.path.join(d, name)
+        with open(script, "w") as f:
+            f.write('#!/bin/sh\necho %s "$@" >> "%s"\n' % (name, opened))
+        os.chmod(script, 0o755)
+        with open(os.path.join(apps, name + ".desktop"), "w") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=%s\n"
+                    "Exec=%s%s\n" % (name, script, field))
+    mimeapps = os.path.join(home, "mimeapps.list")
+
+    def defaults(text):
+        with open(mimeapps, "w") as f:
+            f.write("[Default Applications]\napplication/xml=browser.desktop\n"
+                    "text/xml=browser.desktop\n" + text)
+        time.sleep(1)
+
+    def edit():
+        if os.path.exists(opened):
+            os.remove(opened)
+        action(d, '<action name="EditConfig"/>')
+        time.sleep(1)
+        return open(opened).read().strip() if os.path.exists(opened) else ""
+
+    defaults("text/plain=editor.desktop\n")
+    subprocess.run([os.path.join(HERE, "headless.sh"), d], check=True,
+                   env=dict(os.environ, OWLBOX=OWLBOX, XDG_CONFIG_HOME=home,
+                            XDG_CONFIG_DIRS=os.path.join(d, "system"),
+                            XDG_DATA_HOME=os.path.join(d, "data-home"),
+                            XDG_DATA_DIRS=os.path.join(d, "data")))
+    try:
+        mine = os.path.join(home, "owlbox", "rc.xml")
+        got = edit()
+        check("Edit Configuration opens the text editor, with a copy of the "
+              "system's file", got == "editor " + mine and
+              open(mine).read() == rc, got)
+        used = run(d, OWLBOX, "--msg", "config-file", timeout=5).stdout
+        check("the copy is the file in use", used.strip() == mine, used)
+        with open(mine, "a") as f:
+            f.write("<!-- mine -->\n")
+        time.sleep(1.5)  # reloaded on change
+        got = edit()
+        check("the user's file is opened as it is",
+              got == "editor " + mine and "<!-- mine -->" in
+              open(mine).read(), got)
+        defaults("text/plain=browser.desktop\n")
+        got = edit()
+        check("an application that doesn't say where files go gets it last",
+              got == "browser " + mine, got)
+        defaults("")
+        got = edit()
+        w = windows(d)
+        check("without a text editor, a dialog says so", not got and
+              len(w) == 1 and w[0]["title"] == "Owlbox", (got, w))
+        run(d, "grim", os.path.join(out, "no-editor.png"))
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), d])
+    log = open(os.path.join(d, "owlbox.log"), errors="replace").read()
+    bad = [l for l in log.splitlines() if "CRITICAL" in l or
+           "Sanitizer" in l and "ERROR" in l or "runtime error:" in l]
+    check("no critical messages or sanitizer reports in its log", not bad,
+          bad[:3])
+
+
 def test_menus(out):
     # With the default theme and fonts, the root menu at 700,200 has
     # Applications at y+62 and Windows at y+84. The first item in the
@@ -1381,6 +1459,7 @@ def main():
         test_pipe_menu(out)
         test_menus(out)
         test_report(out)
+        test_edit_config(out)
         test_client_move(out)
         test_client_window_menu(out)
         test_share_menu_press(out)

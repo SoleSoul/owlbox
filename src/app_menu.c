@@ -31,6 +31,7 @@
 #include "icons.h"
 #include "gettext.h"
 
+#include <gio/gio.h>
 #include <sfdo-desktop.h>
 #include <libxml/parser.h>
 #include <string.h>
@@ -139,8 +140,9 @@ static void set_icon(ObMenuEntry *e, RrImage *img, gboolean submenu)
 }
 
 /*! An Execute action that runs the application, the same as one written
-  in menu.xml, with startup notification */
-static ObActionsAct* execute_action(struct sfdo_desktop_entry *e)
+  in menu.xml, with startup notification.  It opens the file, if not NULL */
+static ObActionsAct* execute_action(struct sfdo_desktop_entry *e,
+                                    const gchar *file)
 {
     struct sfdo_desktop_exec_command *cmd;
     const gchar **args;
@@ -151,7 +153,7 @@ static ObActionsAct* execute_action(struct sfdo_desktop_entry *e)
     ObActionsAct *act = NULL;
     size_t i;
 
-    cmd = sfdo_desktop_exec_format(sfdo_desktop_entry_get_exec(e), NULL);
+    cmd = sfdo_desktop_exec_format(sfdo_desktop_entry_get_exec(e), file);
     if (!cmd) goto done;
     args = sfdo_desktop_exec_command_get_args(cmd, NULL);
 
@@ -168,6 +170,14 @@ static ObActionsAct* execute_action(struct sfdo_desktop_entry *e)
         gchar *q = g_shell_quote(args[i]);
         if (i) g_string_append_c(command, ' ');
         g_string_append(command, q);
+        g_free(q);
+    }
+    /* as GLib does for an Exec without a field code */
+    if (file &&
+        !sfdo_desktop_exec_get_has_target(sfdo_desktop_entry_get_exec(e)))
+    {
+        gchar *q = g_shell_quote(file);
+        g_string_append_printf(command, " %s", q);
         g_free(q);
     }
     sfdo_desktop_exec_command_destroy(cmd);
@@ -208,6 +218,35 @@ done:
     return act;
 }
 
+gboolean app_menu_open_file(const gchar *path, const gchar *mime)
+{
+    struct sfdo_desktop_db *db = icons_desktop_db();
+    struct sfdo_desktop_entry *e = NULL;
+    GAppInfo *app;
+    const gchar *id;
+    ObActionsAct *act;
+    GSList *acts;
+
+    /* GIO reads mimeapps.list, as xdg-open and Owlbox Settings do */
+    if (!(app = g_app_info_get_default_for_type(mime, FALSE))) return FALSE;
+    if (db && (id = g_app_info_get_id(app))) {
+        gsize len = strlen(id);
+        if (g_str_has_suffix(id, ".desktop")) len -= strlen(".desktop");
+        e = sfdo_desktop_db_get_entry_by_id(db, id, len);
+    }
+    g_object_unref(app);
+    if (!e || !sfdo_desktop_entry_get_exec(e) ||
+        !(act = execute_action(e, path)))
+        return FALSE;
+
+    acts = g_slist_prepend(NULL, act);
+    actions_run_acts(acts, OB_USER_ACTION_MENU_SELECTION, 0, -1, -1, 0,
+                     OB_FRAME_CONTEXT_NONE, NULL);
+    g_slist_free(acts);
+    actions_act_unref(act);
+    return TRUE;
+}
+
 static gboolean category_update(ObMenuFrame *frame, gpointer data)
 {
     ObMenu *menu = frame->menu;
@@ -223,7 +262,7 @@ static gboolean category_update(ObMenuFrame *frame, gpointer data)
         ObMenuEntry *e;
 
         if (entry_category(entries[i]) != cat) continue;
-        if (!(act = execute_action(entries[i]))) continue;
+        if (!(act = execute_action(entries[i], NULL))) continue;
         e = menu_add_normal(menu, -1,
                             sfdo_desktop_entry_get_name(entries[i], NULL),
                             g_slist_prepend(NULL, act), FALSE);

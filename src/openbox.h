@@ -64,5 +64,10 @@ void ob_exit_with_error(const gchar *msg) G_GNUC_NORETURN;
 
 /*! The path of the configuration file in use, or NULL */
 const gchar* ob_config_file(void);
+/*! The path of the configuration file for the user to edit: the one in use,
+  or when it is the system's, a copy of it in ~/.config/owlbox, which is made
+  and loaded.  Free it.  Returns NULL and sets the error when it can't be
+  copied */
+gchar* ob_config_file_to_edit(GError **error);
 
 #endif

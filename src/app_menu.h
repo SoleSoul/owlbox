@@ -24,4 +24,8 @@
 void app_menu_startup(gboolean reconfig);
 void app_menu_shutdown(gboolean reconfig);
 
+/*! Open a file in the default application for a MIME type, whatever the
+  file's own type is.  Returns FALSE when no application opens the type */
+gboolean app_menu_open_file(const gchar *path, const gchar *mime);
+
 #endif

@@ -274,6 +274,14 @@ for `GoToDesktop` with directions. In Openbox a pager sets this layout.
 installed of fuzzel, wofi, rofi, tofi and bemenu.
 
 ```xml
+<action name="EditConfig"/>
+```
+
+`EditConfig` opens the rc.xml in use in the default text editor (the one for
+`text/plain`, *Text editor* in Owlbox Settings). When that is the system's
+file, it is copied to `~/.config/owlbox/` first.
+
+```xml
 <keybind key="Super_L" tap="yes">
 ```
 

@@ -485,6 +485,40 @@ const gchar* ob_config_file(void)
     return loaded_config_file;
 }
 
+gchar* ob_config_file_to_edit(GError **error)
+{
+    const gchar *home = g_get_user_config_dir();
+    gchar *path, *dir;
+
+    if (config_file) return g_strdup(config_file);
+    if (loaded_config_file && g_str_has_prefix(loaded_config_file, home) &&
+        G_IS_DIR_SEPARATOR(loaded_config_file[strlen(home)]))
+        return g_strdup(loaded_config_file);
+
+    path = g_build_filename(home, ob_config_domains[0], "rc.xml", NULL);
+    if (loaded_config_file && !g_file_test(path, G_FILE_TEST_EXISTS)) {
+        gchar *text;
+        gsize len;
+        gboolean ok;
+
+        dir = g_path_get_dirname(path);
+        g_mkdir_with_parents(dir, 0755);
+        g_free(dir);
+        ok = g_file_get_contents(loaded_config_file, &text, &len, error);
+        if (ok) {
+            ok = g_file_set_contents(path, text, len, error);
+            g_free(text);
+        }
+        if (!ok) {
+            g_free(path);
+            return NULL;
+        }
+        /* use the copy from now on, and watch it for changes */
+        ob_reconfigure();
+    }
+    return path;
+}
+
 static void print_version(void)
 {
     g_print("owlbox %s\n", OWLBOX_VERSION);
