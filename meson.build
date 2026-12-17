@@ -1,7 +1,7 @@
 project(
 	'owlbox',
 	'c',
-	version: '0.10.0',
+	version: '0.11.0',
 	license: 'GPL-2.0-or-later',
 	meson_version: '>=1.3.0',
 	default_options: [

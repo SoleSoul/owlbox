@@ -2,7 +2,7 @@
 
 Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
-## Unreleased
+## 0.11.0 (2026-12-17)
 
 ### New
 
