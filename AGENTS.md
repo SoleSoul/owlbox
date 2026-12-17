@@ -268,12 +268,14 @@ whole release:
 1. Choose the version: X.Y+1.0 with new features, X.Y.Z+1 with only
    fixes.
 2. Set the version in `meson.build` and the `.TH` line of docs/owlbox.1,
-   and rename CHANGELOG.md's `## Unreleased` to `## X.Y.Z (date)`.
+   and rename CHANGELOG.md's `## Unreleased` to `## X.Y.Z (date)`. Edit
+   that section as a whole first: about ten short entries at most.
 3. Commit `owlbox X.Y.Z`, push main and wait for its CI to pass (`gh run
    watch`). If it fails, fix it and push again.
 4. Tag it (`git tag -a vX.Y.Z -m "owlbox X.Y.Z"`) and push the tag.
-5. `gh release create vX.Y.Z --title "owlbox X.Y.Z"`, with the CHANGELOG
-   section as the notes.
+5. `tools/release-notes.py X.Y.Z | gh release create vX.Y.Z --title
+   "owlbox X.Y.Z" --notes-file -`. It prints the CHANGELOG section with its
+   lines joined, as GitHub shows each line break.
 6. Update the AUR `owlbox` package. Its clone and steps are on the user's
    machine in `~/ai/AUR` (see its AGENTS.md); pushing needs the user's SSH
    key unlocked. `owlbox-git` needs nothing.
