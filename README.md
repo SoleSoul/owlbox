@@ -53,7 +53,8 @@ For **Owlbox Settings**, install `python-gobject` and `gtk4`.
 For X applications, install `xorg-xwayland`.
 
 - **Try it in a window** with `owlbox --no-autostart` inside a Wayland or X
-  session. This skips your startup programs.
+  session. To keep apps like Thunar on the right desktop, use a
+  [separate session bus](docs/GUIDE.md#trying-owlbox-in-a-window).
 - **Start a full session** by choosing **owlbox** at login or running
   `owlbox-session` from a text console.
 

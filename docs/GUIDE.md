@@ -35,13 +35,34 @@ supports Wayland sessions, or run `owlbox-session` from a
 [SSH agent](https://wiki.archlinux.org/title/SSH_keys#SSH_agents) started
 by systemd.
 
-Run `owlbox` inside a Wayland or X session to open it in a window. Use
-`owlbox --no-autostart` to skip autostart scripts and XDG applications.
-
 Owlbox starts the [user](https://wiki.archlinux.org/title/Systemd/User) unit
 `owlbox-session.target`, which is bound to `graphical-session.target`, so
 user services that belong to the graphical session (for example
 `waybar.service`) start and stop with it.
+
+### Trying owlbox in a window
+
+Run `owlbox --no-autostart` inside a Wayland or X session to skip startup
+programs. Both desktops still share a D-Bus session. If you open Thunar
+in the test window first, Super+E on the main desktop can open folders
+in the test window too.
+
+To keep launches separate, give the test session its own bus and runtime
+directory. On Wayland, keep the full path to the outer display.
+
+```sh
+(
+    case ${WAYLAND_DISPLAY-} in
+        ''|/*) ;;
+        *) export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ;;
+    esac
+    runtime=$(mktemp -d) || exit 1
+    XDG_RUNTIME_DIR="$runtime" XDG_CACHE_HOME="$runtime/cache" \
+        dbus-run-session -- owlbox --no-autostart
+)
+```
+
+The two sessions still share configuration files.
 
 ## Configuration
 
