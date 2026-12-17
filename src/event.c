@@ -82,6 +82,9 @@ static guint unfocus_delay_timeout_id = 0;
 static ObClient *unfocus_delay_timeout_client = NULL;
 /*! The client whose titlebar buttons show a hover state */
 static ObClient *hover_client = NULL;
+/*! The mouse button holding down a titlebar button and its context */
+static guint pb = 0;
+static ObFrameContext pcon = OB_FRAME_CONTEXT_NONE;
 /*! The client the pointer was last in, for leave events */
 static ObClient *pointer_client = NULL;
 
@@ -89,8 +92,11 @@ extern guint button;
 
 static void client_dest(ObClient *client, gpointer data)
 {
-    if (hover_client == client)
+    if (hover_client == client) {
         hover_client = NULL;
+        pb = 0;
+        pcon = OB_FRAME_CONTEXT_NONE;
+    }
     if (pointer_client == client)
         pointer_client = NULL;
 }
@@ -270,71 +276,60 @@ static void clear_hover(ObClient *client, gboolean press_too)
     }
 }
 
+/* Like LeaveNotify with NotifyGrab in Openbox. The release may go
+   to the grab instead of the frame. */
+void event_cancel_frame_buttons(void)
+{
+    clear_hover(hover_client, TRUE);
+    hover_client = NULL;
+    pb = 0;
+    pcon = OB_FRAME_CONTEXT_NONE;
+}
+
 /* The frame's titlebar buttons are drawn pressed and hovered, this is the
    part of Openbox's event_handle_client() for button and motion events */
 static void event_handle_client(ObClient *client, ObEvent *e)
 {
     ObFrameContext con;
     gboolean *but;
-    static gint px = -1, py = -1;
-    static guint pb = 0;
-    static ObFWin *pwin = NULL;
-    static ObFrameContext pcon = OB_FRAME_CONTEXT_NONE;
 
     switch (e->type) {
     case OB_EVENT_BUTTON_PRESS:
-        /* save where the press occured for the first button pressed */
-        if (!pb) {
+        /* Wheel buttons are instant clicks. Menus and interactive actions
+           grab the pointer and handle their own presses. */
+        if (pb || (e->button >= 4 && e->button <= 7) || grab_on_keyboard())
+            break;
+
+        /* Only save a press that draws a titlebar button. A press on
+           the client is replayed, a drag can start a move or resize,
+           and the frame won't get those releases. */
+        con = frame_context(client, e->win, e->x, e->y);
+        con = mouse_button_frame_context(con, e->button, e->state);
+        but = context_to_button(client->frame, con, TRUE);
+        if (but) {
             pb = e->button;
-            px = e->x;
-            py = e->y;
-            pwin = e->win;
-
-            pcon = frame_context(client, e->win, px, py);
-            pcon = mouse_button_frame_context(pcon, e->button,
-                                              e->state);
+            pcon = con;
+            *but = TRUE;
+            frame_adjust_state(client->frame);
         }
-        /* fall through */
+        break;
     case OB_EVENT_BUTTON_RELEASE:
-        /* Wheel buttons don't draw because they are an instant click, so it
-           is a waste of resources to go drawing it.
-           if the user is doing an interactive thing, or has a menu open then
-           the mouse is grabbed (possibly) and if we get these events we don't
-           want to deal with them
-        */
-        if (!(e->button == 4 || e->button == 5) &&
-            !grab_on_keyboard())
-        {
-            /* use where the press occured */
-            con = frame_context(client, pwin, px, py);
-            con = mouse_button_frame_context(con, e->button,
-                                             e->state);
-
-            /* button presses on CLIENT_CONTEXTs are not accompanied by a
-               release because they are Replayed to the client */
-            if ((e->type == OB_EVENT_BUTTON_RELEASE ||
-                 CLIENT_CONTEXT(con, client)) &&
-                e->button == pb)
-            {
-                pb = 0, px = py = -1, pcon = OB_FRAME_CONTEXT_NONE;
-                pwin = NULL;
-            }
-
-            but = context_to_button(client->frame, con, TRUE);
-            if (but) {
-                /* a button is drawn pressed only while the pointer is in
-                   it, like X does with its implicit grab */
-                *but = (e->type == OB_EVENT_BUTTON_PRESS);
-                frame_adjust_state(client->frame);
-            }
+        if (pb && e->button == pb) {
+            but = context_to_button(client->frame, pcon, TRUE);
+            *but = FALSE;
+            pb = 0;
+            pcon = OB_FRAME_CONTEXT_NONE;
+            frame_adjust_state(client->frame);
         }
         break;
     case OB_EVENT_MOTION:
-        /* when there is a grab on the pointer, we won't get enter/leave
-           notifies, but we still get motion events */
-        if (grab_on_pointer()) break;
-
-        con = frame_context(client, e->win, e->x, e->y);
+        /* While pressed, motion goes to the original frame element even
+           outside it, like X's implicit grab. */
+        if (pb && e->win && (e->x < 0 || e->y < 0 ||
+                            e->x >= e->win->width || e->y >= e->win->height))
+            con = OB_FRAME_CONTEXT_NONE;
+        else
+            con = frame_context(client, e->win, e->x, e->y);
         switch (con) {
         case OB_FRAME_CONTEXT_MAXIMIZE:
         case OB_FRAME_CONTEXT_CLOSE:
@@ -381,12 +376,6 @@ void event_pointer_enter(ObClient *client, gboolean motion)
     ObClient *old = pointer_client;
 
     pointer_client = client;
-
-    /* the LeaveNotify of the old frame */
-    if (hover_client && hover_client != client) {
-        clear_hover(hover_client, FALSE);
-        hover_client = NULL;
-    }
 
     if (grab_on_keyboard())
         return;
@@ -445,18 +434,19 @@ gboolean event_pointer(ObEvent *e)
     if (menu_frame_visible && e->type == OB_EVENT_MOTION)
         event_handle_menu(e);
 
+    /* The LeaveNotify of the old frame, even when focus follows
+       mouse is ignoring enters. */
+    if (hover_client && hover_client != e->client)
+        event_cancel_frame_buttons();
+
     /* clicks on the buttons of owlbox's dialogs */
     if (event_prompt(e) && !grab_on_pointer() && !menu_frame_visible &&
         prompt_mouse_event(event_prompt(e), e))
         return TRUE;
 
-    if (e->client && e->client->frame) {
-        if (e->type == OB_EVENT_MOTION && !hover_client)
-            hover_client = e->client;
+    if (e->client && e->client->frame && !grab_on_pointer()) {
+        hover_client = e->client;
         event_handle_client(e->client, e);
-    } else if (hover_client && e->type == OB_EVENT_MOTION) {
-        clear_hover(hover_client, FALSE);
-        hover_client = NULL;
     }
 
     if (e->type == OB_EVENT_MOTION && !grab_on_pointer() &&

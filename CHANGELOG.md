@@ -6,6 +6,9 @@
   Moonrise Light and the classic Openbox themes are available in Settings
   under Window Theme. An existing theme choice in `rc.xml` still takes precedence.
 
+- Title bar buttons keep highlighting under the pointer after scrolling,
+  dragging a window or opening its menu.
+
 - The Sound page of owlbox Settings no longer leaves `pactl subscribe`
   running when Settings is killed or the session ends while it's open.
 

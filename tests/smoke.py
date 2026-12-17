@@ -102,6 +102,21 @@ def test_xdg(out):
     check("Alt-drag moves", (w["x"], w["y"]) ==
           (w0["x"] - 100, w0["y"] + 50), w)
 
+    # The move took the release, and scrolling sends instant clicks.
+    # Neither should leave a mouse button held down on the frame.
+    # The default layout puts Close at the right end of the title bar.
+    half = w["frame"][1] // 2
+    close = (w["x"] + w["frame"][0] + w["width"] - half, w["y"] + half)
+    normal = pixel(out, *close)
+    inp(out, "move", *close, "sleep", 150)
+    hover = pixel(out, *close)
+    check("Close highlights after a drag", hover != normal)
+    inp(out, "move", *title_point(w), "sleep", 150)
+    check("leaving Close clears the highlight", pixel(out, *close) == normal)
+    inp(out, "move", x - 100, y + 50, "scroll", "down", "move", *close,
+        "sleep", 150)
+    check("Close highlights after scrolling", pixel(out, *close) == hover)
+
     test_shade_decorate(out)
 
     inp(out, "key", "alt+F4")

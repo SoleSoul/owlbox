@@ -457,6 +457,7 @@ void seat_pointer_grabbed(gboolean grabbed)
     if (grabbed) {
         /* the client loses the pointer during a grab, like the LeaveNotify
            NotifyGrab in X */
+        event_cancel_frame_buttons();
         wlr_seat_pointer_notify_clear_focus(server.seat);
         tablet_tools_leave();
         seat.press_owner = PRESS_OWLBOX;
@@ -2057,6 +2058,7 @@ void seat_set_locked(gboolean locked)
 {
     seat.locked = locked;
     if (locked) {
+        event_cancel_frame_buttons();
         panels_hide();
         wlr_seat_keyboard_notify_clear_focus(server.seat);
         wlr_seat_pointer_notify_clear_focus(server.seat);

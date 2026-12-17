@@ -104,6 +104,8 @@ gboolean event_key(ObEvent *e);
 /*! A button was pressed or released, or the pointer moved.  Returns TRUE if
   owlbox used the event and it should not go to the client. */
 gboolean event_pointer(ObEvent *e);
+/*! A grab or the lock screen takes the pointer away from the frame. */
+void event_cancel_frame_buttons(void);
 /*! The pointer entered a new client (or none) through motion (motion is
   TRUE) or because windows moved under it */
 void event_pointer_enter(struct _ObClient *client, gboolean motion);
