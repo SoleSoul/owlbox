@@ -257,7 +257,9 @@ See docs/ARCHITECTURE.md for the map. Quick pointers:
 
 ## Packaging
 
-The Arch packages are on the AUR (see Releasing). `meson install` installs
+The Arch packages are on the AUR (see Releasing). To package unpushed
+commits, run makepkg on a copy of `owlbox-git`'s PKGBUILD with
+`source=("git+file:///path/to/owlbox")`. `meson install` installs
 the defaults to `$sysconfdir/xdg/owlbox`, the session to
 `$datadir/wayland-sessions`, and the themes to `$datadir/owlbox/themes`.
 
