@@ -267,8 +267,22 @@ the defaults to `$sysconfdir/xdg/owlbox`, the session to
 
 Owlbox is on GitHub (SoleSoul/owlbox, whose CI runs the smoke and settings
 tests on Arch) and the AUR (`owlbox` from the release tarball, `owlbox-git`
-from the latest commit). When the user asks for a new version, do the
-whole release:
+from the latest commit).
+
+When the user asks whether it's time for a release, check each of these and
+report it before the verdict, however the question is worded ("not yet,
+right?" and "it's time, right?" get the same answer). It's time when:
+
+- `## Unreleased` in the CHANGELOG has something users would want;
+- the user has confirmed in their session the last release's fixes, and
+  the unreleased changes that tests can't cover (HANDOFF.md says what is
+  still waiting);
+- no known regression is open, and the tests pass.
+
+A tested fix for a serious bug in the last release (a crash, lost data or
+settings, a session that doesn't start) is reason enough by itself.
+
+When the user asks for a new version, do the whole release:
 
 1. Choose the version: X.Y+1.0 with new features, X.Y.Z+1 with only
    fixes.
