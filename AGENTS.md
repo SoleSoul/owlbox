@@ -33,7 +33,9 @@ docs/DECISIONS.md for why, and docs/ROADMAP.md for what's next.
 ## Git
 
 - Work on main. Commit finished, tested work without asking. Push, tag
-  and release only when the user asks.
+  and release only when the user asks. The exception: when CI fails on
+  pushed commits, push the tested fix without asking, if nothing else
+  unpushed goes with it.
 - The subject says what changed, as the user sees it ("Unsnap restores
   maximized windows"), with an area prefix for what isn't the compositor
   (`Settings:`, `Docs:`, `CI:`). Release commits are `owlbox X.Y.Z`.
