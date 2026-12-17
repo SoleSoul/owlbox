@@ -10,8 +10,8 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   conflicts with owbox too.
 - **More of Owlbox Settings**: mouse bindings, the menus, per-application
   rules, margins, monitor arrangement by dragging.
-- **Owlbox's Waybar and Fuzzel configurations without copying**: use the
-  ones in `data/examples` when the user has none, without writing to
+- **Owlbox's Waybar, Fuzzel and swaync configurations without copying**: use
+  the ones in `data/examples` when the user has none, without writing to
   `~/.config`.
 - **A wallpaper picker** in Owlbox Settings, showing it with swaybg.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,

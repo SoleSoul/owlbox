@@ -68,8 +68,9 @@ save() {
 command -v wl-copy >/dev/null 2>&1 && wl-copy -t image/png < "$file" || save
 clickable || save
 # "default" is a click on the notification itself, or a button in daemons that
-# close it on a click (Xfce's).  This waits until it closes
-action=$(notify -t 10000 -i "$file" -A default=Save \
+# close it on a click (Xfce's).  This waits until it closes, and -e keeps it
+# out of the daemon's history, where a click would do nothing
+action=$(notify -e -t 10000 -i "$file" -A default=Save \
                 "Screenshot copied" "Click to save it") || save
 [ -n "$action" ] && save
 exit 0

@@ -1,0 +1,139 @@
+/* swaync for Owlbox: notifications in the panels' dark glass.
+   Copy it with config.json to ~/.config/swaync.  swaync's own style
+   (/etc/xdg/swaync/style.css) is loaded first, this changes it. */
+
+:root {
+    --cc-bg: rgba(18, 18, 24, 0.92);
+    --noti-bg: 18, 18, 24;
+    --noti-bg-alpha: 0.92;
+    --noti-bg-darker: rgb(12, 12, 16);
+    --noti-bg-hover: rgba(255, 255, 255, 0.06);
+    --noti-bg-focus: rgba(255, 255, 255, 0.06);
+    --noti-border-color: rgba(255, 255, 255, 0.1);
+    --noti-close-bg: rgba(255, 255, 255, 0.12);
+    --noti-close-bg-hover: rgba(255, 255, 255, 0.24);
+    --text-color: #e6e6ea;
+    --text-color-disabled: rgba(230, 230, 234, 0.4);
+    --bg-selected: #8ab4f8;
+    --border-radius: 14px;
+    --notification-icon-size: 40px;
+    --notification-group-icon-size: 20px;
+    --notification-shadow: none;
+    --font-size-summary: 14px;
+    --font-size-body: 13px;
+}
+
+* {
+    font-family: "Noto Sans", "Font Awesome 7 Free", sans-serif;
+}
+
+/* ---- a notification ---- */
+
+.notification-row .notification-background {
+    padding: 4px 8px;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+    padding: 8px 10px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+    border-radius: 8px;
+    margin: 2px 12px 2px 2px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+    color: rgba(230, 230, 234, 0.8);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+    font-size: 12px;
+    font-weight: normal;
+    color: rgba(230, 230, 234, 0.55);
+}
+
+.notification-row .notification-background .notification.critical {
+    border-color: #ff6b6b;
+}
+
+.notification-row .notification-background .notification.critical .notification-default-action .notification-content .text-box .summary {
+    color: #ff6b6b;
+}
+
+/* the level of the volume and brightness keys */
+progressbar trough,
+progressbar progress {
+    min-height: 4px;
+    border: none;
+    border-radius: 2px;
+}
+
+progressbar trough {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+progressbar progress {
+    background: #8ab4f8;
+}
+
+/* ---- buttons ---- */
+
+.notification-row .notification-background .notification .notification-action > button,
+.widget-title > button {
+    font-size: 13px;
+    font-weight: normal;
+    color: #e6e6ea;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.notification-row .notification-background .notification .notification-action > button:hover,
+.widget-title > button:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---- the panel of past notifications (swaync-client -t) ---- */
+
+.control-center {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-center .notification-row .notification-background .notification {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* the one chosen with the keyboard */
+.notification-group:focus,
+.notification-row:focus {
+    border-radius: 14px;
+}
+
+/* a stack of them, where the ones behind must not show through */
+.control-center .notification-group.collapsed .notification-row .notification {
+    background: rgb(32, 32, 38);
+}
+
+.widget {
+    margin: 4px 8px;
+}
+
+.widget-title > label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.widget-dnd label {
+    font-size: 13px;
+}
+
+.widget-dnd switch:checked {
+    background: #8ab4f8;
+}

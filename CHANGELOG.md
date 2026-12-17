@@ -4,6 +4,11 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ## Unreleased
 
+### New
+
+- **A swaync configuration** that matches the Waybar and Fuzzel ones, for
+  notifications, is in `/usr/share/owlbox/examples`.
+
 ### Changed
 
 - Screenshots go to the clipboard only. Click the notification, or its Save

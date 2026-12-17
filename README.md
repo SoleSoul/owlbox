@@ -104,10 +104,10 @@ anything by name.
 | `Super+←` / `Super+→` | Snap left or right |
 | `Super+↑` / `Super+↓` | Maximize or restore |
 | Tap `Super` | Show the panels and launcher until you pick a window or press `Esc` |
-| `Print Screen` | Capture the screen (`Alt` for a window, `Shift` for an area) |
+| `Print Screen` | Copy an area of the screen (`Shift` for the whole screen, `Alt` for a window) |
 
 To start Waybar with the session, open **Launcher & Panels** in Settings.
-[Waybar and Fuzzel configurations](data/examples) made for Owlbox are in
+[Waybar, Fuzzel and swaync configurations](data/examples) made for Owlbox are in
 `/usr/share/owlbox/examples`.
 
 ## Moving from Openbox

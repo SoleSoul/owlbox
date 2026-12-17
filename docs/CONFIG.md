@@ -177,8 +177,8 @@ windows. Without it they stay where they are, and TogglePanels still raises
 them above the dimmed windows.
 
 `/usr/share/owlbox/examples` has a waybar configuration made for this (a
-thin bar at the top, and the windows in the middle of the bottom) and a
-matching fuzzel one.
+thin bar at the top, and the windows in the middle of the bottom) and
+matching ones for fuzzel and swaync (notifications).
 
 ```xml
   <scale>1.5</scale>
