@@ -242,6 +242,13 @@ instead() {
     case $1 in waybar) echo config style-dark.css style-light.css ;; esac
 }
 
+# whether two text files are the same.  Not with cmp, which a small system
+# may lack (it's in diffutils)
+same() {
+    [ -f "$2" ] && [ -r "$2" ] &&
+        [ "$(cat "$1" && echo .)" = "$(cat "$2" && echo .)" ]
+}
+
 # what the user has for an application: none, owlbox or own
 config_state() {
     state=
@@ -251,7 +258,7 @@ config_state() {
     for f in "$examples/$1"/*; do
         mine=$confdir/$1/${f##*/}
         if ! there "$mine"; then s=none
-        elif cmp -s "$f" "$mine"; then s=owlbox
+        elif same "$f" "$mine"; then s=owlbox
         else echo own && return
         fi
         # only some of the files: putting them in place adds the others
@@ -292,7 +299,7 @@ put_config() {
     done
     for f in "$examples/$1"/*; do
         mine=$to_dir/${f##*/}
-        cmp -s "$f" "$mine" && continue
+        same "$f" "$mine" && continue
         # the whole new file is there before the old one goes
         tmp=$(mktemp "$mine.XXXXXX") || return 1
         if ! cat "$f" > "$tmp" || ! chmod 644 "$tmp" ||
@@ -314,7 +321,7 @@ reload() {
             swaync-client -R -sw >/dev/null 2>&1 &&
             swaync-client -rs -sw >/dev/null 2>&1 ;;
     waybar)
-        for p in $(pgrep -u "$(id -u)" -x waybar); do
+        for p in $(pgrep -u "$(id -u)" -x waybar 2>/dev/null); do
             env=$(tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null)
             printf '%s\n' "$env" | grep -qxF "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" &&
                 printf '%s\n' "$env" |
