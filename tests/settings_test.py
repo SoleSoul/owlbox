@@ -543,6 +543,9 @@ def check_brightness(tmp):
         os.makedirs(d)
     for name, text in (("brightnessctl", BRIGHTNESSCTL),
                        ("ddcutil", DDCUTIL),
+                       # the real one would start a notification daemon on
+                       # the test's bus, shown in the user's session
+                       ("notify-send", "#!/bin/sh\necho 42\n"),
                        ("owlbox", "#!/bin/sh\necho '{\"name\":\"DP-1\","
                         "\"current\":false}'\necho '{\"name\":\"eDP-1\","
                         "\"current\":true}'\n")):
@@ -614,11 +617,11 @@ def check_brightness(tmp):
     r = brightness("up")
     check("the keys change the current monitor",
           r[0] == 0 and r[2] == "intel_backlight set 5%+\n", r)
-    # Keep notify-send (including a service on the session bus) out of
-    # these checks unless the test supplies it.
+    # only these in PATH, so that notify-send can be absent
     for tool in ("cat", "readlink", "awk", "mv"):
         os.symlink(shutil.which(tool), os.path.join(bindir, tool))
     notify = os.path.join(bindir, "notify-send")
+    os.unlink(notify)
     for service, status in (("absent", None), ("unavailable", 1), ("ready", 0)):
         if status is not None:
             with open(notify, "w") as f:
@@ -629,7 +632,6 @@ def check_brightness(tmp):
               r[0] == 0 and r[2] == "intel_backlight set 5%-\n", r)
     check("the notification ID is saved on success",
           open(os.path.join(run, "owlbox-brightness.id")).read().strip() == "42")
-    os.unlink(notify)
     remove("intel_backlight")
     backlight("nvidia_0", "raw", drm)
     r = brightness("get", "eDP-1")
