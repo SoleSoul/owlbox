@@ -90,12 +90,6 @@ sudo ninja -C build install
 Meson's default prefix `/usr/local` also works, but some display managers
 only look for sessions in `/usr/share/wayland-sessions`.
 
-On Arch you can instead build a package from the last commit in your checkout.
-
-```sh
-cd dist/arch && makepkg -si
-```
-
 </details>
 
 ## First steps

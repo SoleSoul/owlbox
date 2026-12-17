@@ -36,8 +36,7 @@ docs/DECISIONS.md for why, and docs/ROADMAP.md for what's next.
   and release only when the user asks.
 - The subject says what changed, as the user sees it ("Unsnap restores
   maximized windows"), with an area prefix for what isn't the compositor
-  (`Settings:`, `Docs:`, `CI:`, `dist/arch:`). Release commits are
-  `owlbox X.Y.Z`.
+  (`Settings:`, `Docs:`, `CI:`). Release commits are `owlbox X.Y.Z`.
 - End commit messages with a `Co-Authored-By:` line naming the agent's
   model, like `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
@@ -258,12 +257,9 @@ See docs/ARCHITECTURE.md for the map. Quick pointers:
 
 ## Packaging
 
-`dist/arch/PKGBUILD` builds the committed HEAD (`makepkg -si` in that
-directory). makepkg changes `pkgver=` in it on each build: never commit
-that, restore it with `git checkout dist/arch/PKGBUILD`. `meson install`
-installs the defaults to
-`$sysconfdir/xdg/owlbox`, the session to `$datadir/wayland-sessions`, and
-the themes to `$datadir/owlbox/themes`.
+The Arch packages are on the AUR (see Releasing). `meson install` installs
+the defaults to `$sysconfdir/xdg/owlbox`, the session to
+`$datadir/wayland-sessions`, and the themes to `$datadir/owlbox/themes`.
 
 ## Releasing
 
