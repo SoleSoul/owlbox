@@ -2,23 +2,53 @@
 
 <img align="right" src="data/artwork/moonrise.svg" width="88" height="88" alt="An owl perched on a branch against a lavender moon">
 
-**Owlbox is a stacking Wayland compositor based on [Openbox](http://openbox.org).**
-Keep your Openbox themes, menus, shortcuts and window rules. Wayland and
-X applications share the same desktops and Alt+Tab switcher.
+**Owlbox is a stacking Wayland compositor for Linux.** It manages your windows:
+they float and overlap, snap to halves and quarters of the screen, and spread
+over several desktops. It draws their frames, the desktop menu and the Alt+Tab
+switcher, and has a settings application.
 
-[Install and run](#install-and-run) · [Moving from Openbox](#moving-from-openbox) ·
+The panels, launcher and wallpaper are separate programs that you choose.
+Owlbox is based on Openbox, so Openbox's themes and configuration work too.
+
+[Install](#install) · [First steps](#first-steps) ·
 [User guide](docs/GUIDE.md) · [Configuration](docs/CONFIG.md) · [Changelog](CHANGELOG.md)
 
-![The desktop menu beside Owlbox Settings, with Moonrise selected next to Moonrise Light](docs/images/owlbox.png)
+![An Owlbox desktop with Owlbox Settings, a terminal and the desktop menu, over a wallpaper of an owl against the moon](docs/images/owlbox.png)
 
-## Install and run
+## Features
 
-Owlbox includes its own Moonrise and Moonrise Light themes and the classic
-Openbox themes. You don't need to install Openbox.
+- **Mouse or keyboard:** drag a window to an edge to snap it, or press Super
+  and an arrow key. Every shortcut can be changed.
+- **Owlbox Settings:** themes, displays, sound, keyboard,
+  touchpad, shortcuts, default applications and autostart.
+- **Panels when you want them:** keep them on screen, or hide them until you
+  tap Super.
+- **Themes:** Moonrise, dark and light, and the classic Openbox ones.
+- **The everyday things:** screen locking, media keys, screenshots, screen
+  sharing, input methods, drawing tablets and X applications.
+
+Some of these use other programs. The
+[setup guide](docs/GUIDE.md#a-complete-desktop) lists what to install for each.
+
+## Install
 
 On **Arch Linux**, install [owlbox](https://aur.archlinux.org/packages/owlbox)
-from the AUR with `yay -S owlbox` or your preferred helper.
-[owlbox-git](https://aur.archlinux.org/packages/owlbox-git) tracks the latest commit.
+from the AUR:
+
+```sh
+yay -S owlbox
+sudo pacman -S --needed python-gobject gtk4 xorg-xwayland foot waybar fuzzel
+```
+
+The second line adds what Owlbox Settings needs, support for X applications,
+a terminal, panels and a launcher.
+
+Then choose **Owlbox** at login, or run `owlbox-session` from a text console.
+To try it first, run `owlbox --no-autostart` in your current desktop: it
+[opens in a window](docs/GUIDE.md#trying-owlbox-in-a-window).
+
+[owlbox-git](https://aur.archlinux.org/packages/owlbox-git) follows the latest
+commit. On other distributions, build it from source.
 
 <details>
 <summary><strong>Build from source</strong></summary>
@@ -49,20 +79,10 @@ cd dist/arch && makepkg -si
 
 </details>
 
-For **Owlbox Settings**, install `python-gobject` and `gtk4`.
-For X applications, install `xorg-xwayland`.
-
-- **Try it in a window** with `owlbox --no-autostart` inside a Wayland or X
-  session. To keep apps like Thunar on the right desktop, use a
-  [separate session bus](docs/GUIDE.md#trying-owlbox-in-a-window).
-- **Start a full session** by choosing **Owlbox** at login or running
-  `owlbox-session` from a text console.
-
 ## First steps
 
-With the default menu, right-click the desktop to browse installed applications.
-Choose **Owlbox → Settings** or run `owlbox-settings`. Press **Ctrl+F** to
-find a setting and **Enter** to open the first match.
+Right-click the desktop to open your applications, or choose
+**Owlbox → Settings**. In Settings, press **Ctrl+F** to find anything by name.
 
 | Default shortcut | Action |
 | --- | --- |
@@ -72,11 +92,14 @@ find a setting and **Enter** to open the first match.
 | Tap Super | Show the panels and launcher until you pick a window or press Esc |
 | Print Screen | Capture the screen, or hold Alt for a window or Shift for an area |
 
-The [setup guide](docs/GUIDE.md#a-complete-desktop) lists what to install for
-panels, a launcher, screen locking, media keys, screenshots and screen sharing.
-[Waybar and Fuzzel examples](data/examples) install in `/usr/share/owlbox/examples`.
+To start Waybar with the session, open **Launcher & Panels** in Settings.
+[Waybar and Fuzzel configurations](data/examples) made for Owlbox are in
+`/usr/share/owlbox/examples`.
 
 ## Moving from Openbox
+
+Owlbox runs [Openbox](http://openbox.org)'s window management code, so your
+themes, menus, shortcuts and window rules keep working.
 
 Owlbox looks for `rc.xml` and `menu.xml` in `~/.config/owlbox/` first, then
 in `~/.config/openbox/`. By default, it reloads `rc.xml` when you save it.
@@ -91,7 +114,7 @@ for differences in window behavior.
 
 ## Project
 
-Owlbox runs Openbox's window management code on
+Owlbox is a compositor written in C on
 [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots).
 It's in early development and used daily on NVIDIA hardware (DRM) with
 Waybar, swaybg, Fuzzel and browser screen sharing. Multiple monitors and
