@@ -29,8 +29,7 @@ optdepends=('xorg-xwayland: X applications'
             'ddcutil: the brightness of external monitors'
             'polkit-gnome: password prompts for administrator actions'
             'swaylock: locking the screen'
-            'libnotify: the volume, brightness and screenshot notifications'
-            'openbox: more themes')
+            'libnotify: the volume, brightness and screenshot notifications')
 provides=('owlbox')
 conflicts=('owlbox')
 backup=('etc/xdg/owlbox/rc.xml' 'etc/xdg/owlbox/menu.xml'

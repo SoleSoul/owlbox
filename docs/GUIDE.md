@@ -51,10 +51,11 @@ Right-click the desktop and choose *owlbox → Settings* in the default menu,
 or run `owlbox-settings`. Press **Ctrl+F** to find a page or setting and
 **Enter** to open the first match.
 
-- **Desktop** lets you preview Openbox themes, adjust window behavior,
-  configure desktops and choose a launcher and panels. Under *Appearance*
-  you can [enlarge the window frames](#larger-decorations) independently
-  of applications.
+- **Desktop** lets you adjust window behavior, configure desktops and
+  choose a launcher and panels. In *Window Theme*, choose *Moonrise*
+  (the default), *Moonrise Light* or any Openbox theme for window frames,
+  menus and popups. In *Appearance*, you can [enlarge the window frames](#larger-decorations)
+  independently of applications.
 - **Devices & Input** covers displays, brightness, sound, keyboard layouts,
   mouse and touchpad. To add a shortcut, open *Key Bindings*, press the
   keys and choose an action.

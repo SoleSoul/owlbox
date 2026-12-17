@@ -101,8 +101,10 @@ autostart directories are started too.
 Shell variable assignments read by \fBowlbox\-session\fR, which also
 points \fBSSH_AUTH_SOCK\fR at the SSH agent systemd started.
 .PP
-Themes are Openbox themes, found in \fI~/.local/share/themes\fR,
-\fI~/.themes\fR and \fI/usr/share/themes\fR (\fINAME/openbox\-3/themerc\fR).
+The default theme is Moonrise.
+Owlbox looks for Openbox themes (\fINAME/openbox\-3/themerc\fR) in
+\fI~/.themes\fR and the XDG data directories' \fIthemes\fR subdirectories
+before trying its bundled themes in \fI/usr/share/owlbox/themes\fR.
 .SH COMMANDS
 \fBowlbox \-\-msg\fR sends a command over owlbox's socket
 (\fB$OWLBOX_SOCK\fR, set for programs owlbox runs).  The reply starts with

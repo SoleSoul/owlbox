@@ -37,7 +37,7 @@ def main():
     original = open(path).read()
 
     rc = RcXml(path)
-    check("reads the theme", rc.get("theme/name") == "Clearlooks")
+    check("reads the default theme", rc.get("theme/name") == "Moonrise")
     check("reads an owlbox setting", rc.get_int("owlbox/keyboard/repeatRate") == 25)
     check("reads an attribute path",
           rc.get("theme/font[place=ActiveWindow]/size") == "8",
@@ -255,7 +255,7 @@ def main():
     data = os.path.join(tmp, "data")
     preview = os.path.join(data, "owlbox", "themes", "Preview test")
     os.makedirs(os.path.dirname(preview))
-    os.symlink(os.path.join(ROOT, "data", "themes", "Clearlooks"), preview)
+    os.symlink(os.path.join(ROOT, "data", "themes", "Moonrise Light"), preview)
     r = subprocess.run([os.path.join(HERE, "run.sh"), out, sys.executable,
                         __file__, "--window", path],
                        env=dict(os.environ, XDG_CONFIG_HOME=cfg,

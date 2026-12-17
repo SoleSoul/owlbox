@@ -42,7 +42,7 @@ add_project_arguments(
 	'-DOWLBOX_SYSCONFDIR="@0@"'.format(sysconfdir / 'xdg'),
 	'-DCONFIGDIR="@0@"'.format(sysconfdir / 'xdg'),
 	'-DDATADIR="@0@"'.format(datadir),
-	'-DDEFAULT_THEME="Clearlooks"',
+	'-DDEFAULT_THEME="Moonrise"',
 	'-DUSE_LIBRSVG',
 	language: 'c',
 )
@@ -363,7 +363,7 @@ install_data('data/xdg-desktop-portal-wlr/owlbox',
 # example configurations of companion programs (waybar, fuzzel)
 install_subdir('data/examples', install_dir: owlbox_datadir,
 	strip_directory: false)
-# Openbox's themes, for when Openbox isn't installed
+# Keep the bundled themes separate from system-wide Openbox themes.
 install_subdir('data/themes', install_dir: owlbox_datadir,
 	strip_directory: false)
 install_man('docs/owlbox.1')

@@ -9,9 +9,12 @@ X applications share the same desktops and Alt+Tab switcher.
 [Install and run](#install-and-run) · [Moving from Openbox](#moving-from-openbox) ·
 [User guide](docs/GUIDE.md) · [Configuration](docs/CONFIG.md) · [Changelog](CHANGELOG.md)
 
-![The desktop menu beside Owlbox Settings, with Clearlooks selected in the theme previews](docs/images/owlbox.png)
+![The desktop menu beside Owlbox Settings, with Moonrise selected next to Moonrise Light](docs/images/owlbox.png)
 
 ## Install and run
+
+Owlbox includes its own Moonrise and Moonrise Light themes and the classic
+Openbox themes. You don't need to install Openbox.
 
 On **Arch Linux**, install [owlbox](https://aur.archlinux.org/packages/owlbox)
 from the AUR with `yay -S owlbox` or your preferred helper.

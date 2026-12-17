@@ -1,0 +1,79 @@
+! Moonrise for owlbox
+
+border.width: 1
+padding.width: 6
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.label.text.justify: center
+
+! Window frames
+window.*.label.bg: ParentRelative
+
+window.active.border.color: #555961
+window.active.title.bg: Flat Gradient Vertical
+window.active.title.bg.color: #40434a
+window.active.title.bg.colorTo: #33363c
+window.active.title.separator.color: #25272a
+window.active.label.text.color: #fafbfc
+
+window.inactive.border.color: #383a3e
+window.inactive.title.bg: Flat Solid
+window.inactive.title.bg.color: #25272a
+window.inactive.title.separator.color: #1c1d20
+window.inactive.label.text.color: #aaadb2
+
+! Title bar buttons
+window.*.button.*.unpressed.bg: ParentRelative
+window.active.button.*.unpressed.image.color: #e5e8ee
+window.inactive.button.*.unpressed.image.color: #9fa2aa
+window.*.button.*.disabled.bg: ParentRelative
+window.*.button.*.disabled.image.color: #71747b
+window.*.button.*.hover.bg: Flat Solid
+window.*.button.*.hover.bg.color: #b5c3ec
+window.*.button.*.hover.image.color: #101726
+window.*.button.*.pressed.bg: Flat Solid
+window.*.button.*.pressed.bg.color: #93a7da
+window.*.button.*.pressed.image.color: #101726
+window.*.button.close.hover.bg.color: #ffa7b3
+window.*.button.close.pressed.bg.color: #ef8194
+
+! Menus
+menu.overlap: 2
+menu.border.color: #565a62
+menu.title.bg: Flat Solid
+menu.title.bg.color: #34373e
+menu.title.text.color: #e5e8ee
+menu.title.text.justify: center
+menu.items.bg: Flat Solid
+menu.items.bg.color: #24262a
+menu.items.text.color: #eeeff3
+menu.items.disabled.text.color: #94979e
+menu.items.active.bg: Flat Solid
+menu.items.active.bg.color: #b5c3ec
+menu.items.active.text.color: #101726
+menu.items.active.disabled.text.color: #4e566a
+menu.separator.color: #41444a
+menu.separator.padding.width: 8
+menu.separator.padding.height: 3
+
+! Switcher, popups and dialogs
+osd.bg: Flat Solid
+osd.bg.color: #24262a
+osd.active.label.bg: ParentRelative
+osd.active.label.text.color: #b5c3ec
+osd.inactive.label.bg: ParentRelative
+osd.inactive.label.text.color: #c1c4cb
+osd.hilight.bg: Flat Solid
+osd.hilight.bg.color: #b5c3ec
+osd.unhilight.bg: Flat Solid
+osd.unhilight.bg.color: #4b505c
+osd.button.unpressed.bg: Flat Solid
+osd.button.unpressed.bg.color: #34373e
+osd.button.unpressed.text.color: #eeeff3
+osd.button.focused.bg: Flat Solid
+osd.button.focused.bg.color: #b5c3ec
+osd.button.focused.text.color: #101726
+osd.button.pressed.bg: Flat Solid
+osd.button.pressed.bg.color: #93a7da
+osd.button.pressed.text.color: #101726

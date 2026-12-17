@@ -42,7 +42,7 @@ class LookPages:
         flow.set_min_children_per_line(2)
         flow.set_max_children_per_line(3)
         flow.set_homogeneous(True)
-        current = self.rc.get("theme/name", "Clearlooks")
+        current = self.rc.get("theme/name", "Moonrise")
         self.theme_children = {}
         pics = []
         for name, directory in themes():

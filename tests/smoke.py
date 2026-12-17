@@ -806,9 +806,9 @@ def test_bars(out):
 
 
 def test_menus(out):
-    # the root menu at 700,200 (Clearlooks, the default font): Applications
-    # is the 3rd item (y+62), Windows the 4th (y+84), the submenu opens at
-    # x+160 with its first item at y+64
+    # With the default theme and fonts, the root menu at 700,200 has
+    # Applications at y+62 and Windows at y+84. The first item in the
+    # Applications submenu covers 880,264.
     alive = lambda: subprocess.run(
         ["kill", "-0", open(os.path.join(out, "pid")).read().strip()]
     ).returncode == 0

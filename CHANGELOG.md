@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Moonrise is the new default theme for window frames, menus and popups.
+  Moonrise Light and the classic Openbox themes are available in Settings
+  under Window Theme. An existing theme choice in `rc.xml` still takes precedence.
+
 - The Sound page of owlbox Settings no longer leaves `pactl subscribe`
   running when Settings is killed or the session ends while it's open.
 
