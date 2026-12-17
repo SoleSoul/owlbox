@@ -57,7 +57,9 @@ sudo pacman -S --needed python-gobject gtk4 xorg-xwayland foot waybar fuzzel
 ```
 
 The second line adds what Owlbox Settings needs, support for X applications,
-a terminal, panels and a launcher.
+a terminal, panels and a launcher. Once logged in, **Owlbox → Desktop Report**
+in the desktop menu (or `owlbox-report`) shows what else your desktop could
+use.
 
 - **Try it in a window** inside your current Wayland or X desktop without
   logging out: run `owlbox --no-autostart` (see the
@@ -98,8 +100,9 @@ cd dist/arch && makepkg -si
 
 ## First steps
 
-Right-click the desktop to browse your applications or open
-**Owlbox → Settings**. In Settings, press **Ctrl+F** to find anything by name.
+Right-click the desktop to browse your applications, open **Owlbox → Settings**,
+or run **Owlbox → Desktop Report**. In Settings, press **Ctrl+F** to find
+anything by name.
 
 | Default shortcut | Action |
 | --- | --- |
