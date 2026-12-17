@@ -216,6 +216,18 @@ binding of a modifier on its press, which breaks every Super+key binding,
 so the new behavior is asked for with an attribute and an Openbox rc.xml
 means what it meant.
 
+**Two modifiers that switch layouts do it on their release** (2026-12). With
+xkeyboard-config's `grp:alt_shift_toggle` the second key switches on its
+press and is no modifier any more, so Alt+Shift+Tab is Alt+Tab in the next
+layout, on X too. `src/keymap.c` gives those keys both actions, with XKB's
+own `lockOnRelease` (libxkbcommon 1.11). An action for a tap binding would
+make a second place to choose the keys, leave the XKB options (and Settings'
+list of them) broken, and not run on the lock screen, where the layout
+matters for the password. XKB doesn't see the pointer, so Alt+Shift and a
+click still switches. AltGr after Alt in `grp:alt_altgr_toggle` still
+switches on its press: it would need a rule for that key alone. Remove it if
+xkeyboard-config's options do this themselves.
+
 **The panels mode belongs to the compositor.** A bar can't know about
 Escape, clicks elsewhere or focus changes, and can't put itself above a
 fullscreen window, so showing panels is owlbox's job (TogglePanels), done

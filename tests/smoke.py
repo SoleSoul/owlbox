@@ -31,10 +31,10 @@ INPUT = os.path.join(BUILD, "owlbox-input")
 failures = []
 
 
-def run(out, *cmd, timeout=20, check=False):
+def run(out, *cmd, timeout=20, check=False, env=None):
     return subprocess.run([os.path.join(HERE, "run.sh"), out, *cmd],
                           capture_output=True, text=True, timeout=timeout,
-                          check=check)
+                          check=check, env=env)
 
 
 def windows(out):
@@ -52,8 +52,8 @@ def wait_windows(out, n, timeout=6.0):
     return windows(out)
 
 
-def inp(out, *args):
-    run(out, INPUT, *[str(a) for a in args])
+def inp(out, *args, env=None):
+    run(out, INPUT, *[str(a) for a in args], env=env)
 
 
 def check(name, cond, detail=""):
@@ -938,12 +938,14 @@ def test_share_menu_press(out):
         wait_windows(out, 0)
 
 
-def open_foot(out, n):
+def open_foot(out, n, log=None):
     """Open a foot window and wait until there are n windows. Returns the
-    process and the new window."""
+    process and the new window. Its Wayland messages go to log."""
     before = {w["id"] for w in windows(out)}
+    env = dict(os.environ, WAYLAND_DEBUG="client") if log else None
     p = subprocess.Popen([os.path.join(HERE, "run.sh"), out, "foot"],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                         env=env, stdout=subprocess.DEVNULL,
+                         stderr=log or subprocess.DEVNULL)
     new = [w for w in wait_windows(out, n) if w["id"] not in before]
     return p, (new[0] if new else None)
 
@@ -1133,6 +1135,71 @@ def test_modifier_taps(out):
     time.sleep(1.5)
 
 
+def test_layout_switch(out):
+    """grp:alt_shift_toggle switches layouts when Alt+Shift is tapped, and
+    Alt+Shift+Tab is still a shortcut. owlbox-input makes its keymap as
+    owlbox does for a real keyboard, from these variables."""
+    env = dict(os.environ, XKB_DEFAULT_LAYOUT="us,il",
+               XKB_DEFAULT_OPTIONS="grp:alt_shift_toggle")
+    path = os.path.join(out, "keyboard.log")
+
+    def layouts(*args):
+        """Send input, and return the layouts the windows were told
+        meanwhile, the last argument of wl_keyboard.modifiers"""
+        start = os.path.getsize(path)
+        inp(out, *args, "sleep", 300, env=env)
+        with open(path, errors="replace") as f:
+            f.seek(start)
+            return [int(line.rsplit(",", 1)[1].split(")")[0]) for line in f
+                    if "wl_keyboard" in line and ".modifiers(" in line]
+
+    def changes(told):
+        return [n for i, n in enumerate(told) if i == 0 or n != told[i - 1]]
+
+    def focused():
+        return [w["id"] for w in windows(out) if w["focused"]]
+
+    feet = []
+    with open(path, "a") as log:
+        try:
+            feet = [open_foot(out, n, log) for n in (1, 2, 3)]
+            if not all(w for _, w in feet):
+                check("three windows for switching layouts", False,
+                      windows(out))
+                return
+            ids = [w["id"] for _, w in feet]
+            for a, b in (("Alt_L", "Shift_L"), ("Shift_L", "Alt_L"),
+                         ("Alt_R", "Shift_R")):
+                held = layouts("keydown", a, "keydown", b)
+                tapped = layouts("key", a + "+" + b)
+                check("%s+%s switches the layout on its release" % (a, b),
+                      1 not in held and 1 in tapped, (held, tapped))
+            told = layouts("key", "alt+shift", "key", "alt+shift")
+            check("a second tap switches back", changes(told) == [0, 1, 0],
+                  told)
+            # from the last window, backwards is the first one
+            told = layouts("key", "alt+shift+Tab")
+            check("Alt+Shift+Tab goes backwards and leaves the layout",
+                  focused() == [ids[0]] and 1 not in told,
+                  (focused(), ids, told))
+            told = layouts("key", "shift+alt+Tab")
+            check("Shift+Alt+Tab too",
+                  focused() == [ids[1]] and 1 not in told,
+                  (focused(), ids, told))
+            # in the second layout, between two taps: forward and back again
+            # is the same window, twice forward is the third
+            told = layouts("key", "alt+shift", "keydown", "Alt_L",
+                           "key", "Tab", "key", "shift+Tab",
+                           "keyup", "Alt_L", "sleep", 300, "key", "alt+shift")
+            check("Shift turns Alt-Tab around in the second layout",
+                  focused() == [ids[1]] and changes(told) == [0, 1, 0],
+                  (focused(), ids, told))
+        finally:
+            for p, _ in feet:
+                p.terminate()
+            wait_windows(out, 0)
+
+
 def test_ime(out):
     """An input method (fcitx5) types into foot, through text-input-v3 and
     input-method-v2, and its candidates show below the text cursor"""
@@ -1264,6 +1331,7 @@ def main():
         test_openbox(out)
         test_openbox_placement(out)
         test_modifier_taps(out)
+        test_layout_switch(out)
         test_ime(out)
         test_x11(out)
         try:

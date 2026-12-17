@@ -34,6 +34,7 @@
 #include "mouse.h"
 #include "screen.h"
 #include "tablet.h"
+#include "keymap.h"
 #include "ime.h"
 #include "debug.h"
 #include "obt/keyboard.h"
@@ -674,13 +675,10 @@ static void keyboard_configure(struct wlr_keyboard *wlr_keyboard)
     };
     struct xkb_keymap *keymap;
 
-    /* unset names come from the XKB_DEFAULT_* environment variables */
-    keymap = xkb_keymap_new_from_names(context, &names,
-                                       XKB_KEYMAP_COMPILE_NO_FLAGS);
+    keymap = keymap_new(context, &names);
     if (!keymap) {
         g_message("Invalid keyboard layout settings, using the defaults");
-        keymap = xkb_keymap_new_from_names(context, NULL,
-                                           XKB_KEYMAP_COMPILE_NO_FLAGS);
+        keymap = keymap_new(context, &(struct xkb_rule_names){0});
     }
     if (keymap) {
         wlr_keyboard_set_keymap(wlr_keyboard, keymap);

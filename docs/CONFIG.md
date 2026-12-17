@@ -51,6 +51,11 @@ still works in Openbox.
 Without a layout, the `XKB_DEFAULT_*` environment variables are used, or the
 system default.
 
+Options that switch layouts with two of Shift, Ctrl, Alt and Super, like
+`grp:alt_shift_toggle`, switch when they're released with no other key
+pressed, so Alt+Shift+Tab still works. Other options, and AltGr after Alt in
+`grp:alt_altgr_toggle`, switch on the press.
+
 ```xml
   <libinput>
     <device match="touchpad">

@@ -98,7 +98,8 @@ obrender = declare_dependency(
 wayland_server = dependency('wayland-server')
 wayland_protos = dependency('wayland-protocols')
 wlroots = dependency('wlroots-0.20', version: ['>=0.20.0', '<0.21.0'])
-xkbcommon = dependency('xkbcommon')
+# 1.11 has lockOnRelease
+xkbcommon = dependency('xkbcommon', version: '>=1.11.0')
 libinput = dependency('libinput')
 pixman = dependency('pixman-1')
 libdrm = dependency('libdrm').partial_dependency(compile_args: true, includes: true)
@@ -199,6 +200,7 @@ owlbox_sources = files(
 	'src/icons.c',
 	'src/ipc.c',
 	'src/keyboard.c',
+	'src/keymap.c',
 	'src/keytree.c',
 	'src/layers.c',
 	'src/menu.c',
@@ -302,8 +304,9 @@ foreach xml : ['protocols/virtual-keyboard-unstable-v1.xml',
 endforeach
 executable(
 	'owlbox-input',
-	files('tools/owlbox-input.c') + input_protocols,
-	dependencies: [wayland_client, xkbcommon],
+	files('tools/owlbox-input.c', 'src/keymap.c') + input_protocols,
+	dependencies: [wayland_client, xkbcommon, glib],
+	include_directories: include_directories('src'),
 	install: false,
 )
 

@@ -28,6 +28,7 @@ src/
   snap.c            edge snapping (an owlbox addition)
   app_menu.c        applications-menu (an owlbox addition)
   share_menu.c      the menu choosing what to share (owlbox --choose-share)
+  keymap.c          the XKB keymap, with layouts switching on release
   capture.c         screen capture formats for screenshots and sharing
   icons.c           desktop entries and icon themes (libsfdo)
   ipc.c             the control socket (owlbox --msg)

@@ -30,6 +30,7 @@
 #include <wayland-client.h>
 #include <xkbcommon/xkbcommon.h>
 
+#include "keymap.h"
 #include "virtual-keyboard-unstable-v1-client-protocol.h"
 #include "wlr-virtual-pointer-unstable-v1-client-protocol.h"
 
@@ -212,7 +213,11 @@ static void setup_keyboard(void)
     size_t size;
     int fd;
 
-    keymap = xkb_keymap_new_from_names(ctx, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS);
+    /* owlbox's own keymap, so that the keys do what a real keyboard's do */
+    if (!(keymap = keymap_new(ctx, &(struct xkb_rule_names){0}))) {
+        fprintf(stderr, "no keymap for XKB_DEFAULT_*\n");
+        exit(1);
+    }
     state = xkb_state_new(keymap);
     str = xkb_keymap_get_as_string(keymap, XKB_KEYMAP_FORMAT_TEXT_V1);
     size = strlen(str) + 1;

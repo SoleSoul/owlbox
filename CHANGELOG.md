@@ -9,6 +9,11 @@
 - Title bar buttons keep highlighting under the pointer after scrolling,
   dragging a window or opening its menu.
 
+- Alt+Shift+Tab works when Alt+Shift switches keyboard layouts
+  (`grp:alt_shift_toggle`). The layout switches when the keys are released
+  with no other key pressed, so shortcuts with both keep working. The same
+  goes for the other options with two of Shift, Ctrl, Alt and Super.
+
 - The Sound page of owlbox Settings no longer leaves `pactl subscribe`
   running when Settings is killed or the session ends while it's open.
 
