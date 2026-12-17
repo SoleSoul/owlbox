@@ -24,97 +24,41 @@
   rc.xml, `~/.config/owlbox`, the `OWLBOX_` variables, the session and the
   packages all changed, and the old names aren't read.
 
-  For a few months, `owlbox-session` copies `~/.config/owbox` to
-  `~/.config/owlbox` when there is no such directory yet. In the copy's
-  rc.xml, menu.xml, autostart and environment it changes the names owbox
-  defined: the section, the programs, the directories and the variables.
-  `~/.config/owbox` stays as it was, as a backup. Change the names
+  For a few months, `owlbox-session` copies your settings from
+  `~/.config/owbox` when there is no `~/.config/owlbox` yet, with the names
+  changed, and leaves the old directory as a backup. Change the names
   yourself in your own scripts and in other programs' files, like
   `~/.config/waybar/config.jsonc`.
 
 - owlbox Settings has a Default Applications page: the web browser, email,
-  calendar, file manager, terminal, text editor, image viewer, music,
-  video, PDF viewer and archive manager. It saves them where all
-  applications read them (`mimeapps.list` and `xdg-terminals.list`). It
-  says when the default is an application that isn't installed, and when
-  GTK applications (Thunar) won't find the terminal without
-  xdg-terminal-exec.
+  file manager, terminal, text editor and others, saved where all
+  applications read them. The menu's Terminal uses the one chosen there.
 
-- The menu's Terminal, and applications that run in a terminal, use the
-  terminal chosen in `xdg-terminals.list` also without xdg-terminal-exec
-  installed.
+- Settings is easier to find your way in: its pages are grouped, Ctrl+F
+  finds pages and settings by name, and the header shows which rc.xml is in
+  use and whether your changes are saved. In Key Bindings, a click selects a
+  binding and a double-click edits it.
 
-- Settings groups its pages and shows the save status in the header.
-  The file button shows which rc.xml is in use and can reload it.
+- Settings keeps changes made to rc.xml elsewhere while it's open, and says
+  which of its own it couldn't save.
 
-- Ctrl+F in Settings finds pages and controls by name.
+- A syntax error in rc.xml is shown in a dialog, with its file and line, and
+  owlbox keeps the current settings.
 
-- Saving rc.xml in Settings keeps comments before the root element and
-  handles a UTF-8 byte-order mark without duplicating the XML declaration.
+- Locking waits until every monitor shows the lock screen before it lets the
+  computer suspend.
 
-- Settings contacts the sound server only while the Sound page is open.
+- Slow pipe menus no longer freeze the desktop while they load.
 
-- In Key Bindings, click once to select a binding. Double-click or
-  press Enter to edit it.
+- Fixed with several monitors: panels reserve space on their own monitor
+  only, and a monitor change that fails leaves all of them as they were.
+  Reloading rc.xml no longer wakes sleeping monitors.
 
-- Settings gives the selected window theme a border and separates each
-  setting's description from its name.
+- Fixed: removing a desktop from a pager removes that desktop, and the
+  others keep their windows and names.
 
-- Theme previews use the theme directory found by Settings, including
-  themes outside the preview tool's installation directory.
-
-- Settings shows custom monitor scales and all mirrored rotations.
-  The Appearance page uses owlbox's scale limits and opens even if the
-  scale is invalid.
-
-- Brightness keys still succeed when a notification cannot be shown.
-
-- Removing a monitor rule restores the default mode, scale and rotation.
-
-- An incomplete rc.xml save keeps the current settings and the file watch.
-  Syntax errors appear in a dialog and in the log with the file and line.
-
-- Fractional output scales and refresh rates work in decimal-comma locales.
-
-- Closing Settings saves pending edits and offers to keep editing on failure.
-
-- Backlight command failures reach Settings and the brightness keys.
-
-- Settings preserves rc.xml files that omit the Openbox namespace.
-
-- Reloading rc.xml leaves sleeping monitors off until they wake.
-
-- Window frames follow changes in the negotiated xdg decoration mode.
-
-- Pagers see the same desktop grid and starting corner as keyboard navigation.
-
-- Desktop names follow rc.xml edits and keep names assigned by pagers.
-
-- Removing a workspace keeps the other workspaces, names and windows together.
-
-- X windows can change two states in one request, including both maximize axes.
-
-- Pointer locks and confinement respect pointer focus, committed regions
-  and absolute pointer motion.
-
-- Slow pipe menus no longer block other Wayland clients. Pipe menus
-  retain support for the character encodings declared in their XML.
-
-- Output management tests all monitors together and restores the previous
-  configuration if a commit fails.
-
-- Panels reserve space on their own monitor, including between stacked monitors.
-
-- Settings merges independent edits, including additions and removals,
-  and reports which changes could not be saved. Reload from Disk keeps
-  the other editor's value and returns to the same page.
-
-- Removing the current last desktop selects its predecessor.
-
-- Locking waits for a protected frame on every active monitor before
-  reporting success and releasing the suspend delay.
-
-- A frame that fails to draw is tried again after a short wait.
+- Many smaller fixes, in Settings, pagers, X applications, and applications
+  that lock the pointer, like games.
 
 ## 0.9.0 (2026-12-07)
 
