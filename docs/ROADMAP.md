@@ -10,6 +10,17 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   conflicts with owbox too.
 - **More of Owlbox Settings**: mouse bindings, the menus, per-application
   rules, margins, monitor arrangement by dragging.
+- **See what's missing from the desktop**: a page in Owlbox Settings listing
+  what a desktop needs (panel, launcher, wallpaper, notifications, screen
+  locker, screenshots and so on), with the program found for each, or the
+  ones to install. It only informs: any program that does the job counts,
+  a purpose can be dismissed, and nothing is installed. Settings itself
+  needs python-gobject and gtk4, so what opens it must say when those are
+  missing.
+- **Owlbox's Waybar and Fuzzel configurations without copying**: use the
+  ones in `data/examples` when the user has none, without writing to
+  `~/.config`.
+- **A wallpaper picker** in Owlbox Settings, showing it with swaybg.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
   other GPUs.
 - **Exercise the session lock** (swaylock, swayidle) and add the layer
