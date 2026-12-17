@@ -6,7 +6,8 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 
 - **Stop copying owbox's settings**, in March 2027: `data/migrate-owbox`,
   its lines in `data/owlbox-session` and `meson.build`, and
-  `check_rename()` in `tests/settings_test.py`.
+  `check_rename()` in `tests/settings_test.py`. Remove the AUR packages'
+  conflicts with owbox too.
 - **More of Owlbox Settings**: mouse bindings, the menus, per-application
   rules, margins, monitor arrangement by dragging.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
