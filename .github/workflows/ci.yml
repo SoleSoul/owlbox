@@ -31,7 +31,7 @@ jobs:
 
       # the Python code's names (owlbox Settings' callbacks have no tests)
       - name: Python check
-        run: pyflakes settings/owlbox_settings settings/owlbox-settings tests tools
+        run: pyflakes settings/owlbox_settings settings/main.py tests tools
 
       - name: Smoke test
         run: |

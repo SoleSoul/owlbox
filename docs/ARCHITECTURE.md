@@ -47,8 +47,11 @@ src/
                     focus.c, stacking.c, place.c, menu*.c, moveresize.c,
                     keyboard.c, mouse.c, screen.c, prompt.c, popup.c,
                     focus_cycle*.c, resist.c, config.c, translate.c ...)
-data/               default rc.xml, menu.xml, session files, themes
-settings/           owlbox Settings (Python, GTK 4): rcxml.py edits rc.xml
+data/               default rc.xml, menu.xml, session files, themes, and the
+                    scripts the menu and keys run (owlbox-terminal,
+                    owlbox-report, owlbox-volume ...)
+settings/           owlbox Settings (Python, GTK 4): owlbox-settings starts
+                    main.py, rcxml.py edits rc.xml
                     keeping what it doesn't know, keybinds.py the key
                     bindings, desktop.py the look of applications (GSettings,
                     GTK's settings.ini, qt5ct/qt6ct, their own title bars),

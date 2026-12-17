@@ -332,6 +332,7 @@ install_data(
 )
 install_data('data/owlbox-terminal', 'data/owlbox-screenshot',
 	'data/owlbox-volume', 'data/owlbox-brightness', 'data/owlbox-launcher',
+	'data/owlbox-report',
 	install_dir: bindir,
 	install_mode: 'rwxr-xr-x')
 configure_file(
@@ -375,6 +376,7 @@ install_man('docs/owlbox.1')
 settings_dir = owlbox_datadir / 'settings'
 install_subdir('settings/owlbox_settings', install_dir: settings_dir,
 	exclude_directories: ['__pycache__'])
+install_data('settings/main.py', install_dir: settings_dir)
 settings_conf = configuration_data()
 settings_conf.set('settingsdir', settings_dir)
 configure_file(

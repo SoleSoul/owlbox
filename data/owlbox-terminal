@@ -4,11 +4,16 @@
 # installed), else the first one installed.
 #
 #   owlbox-terminal [-e COMMAND [ARGS...]]
+#   owlbox-terminal --print       print the terminal's command line instead
+#
+# The exit status is 127 when there is no terminal.
 #
 # owlbox's menu runs this, and the applications menu runs applications that
 # want a terminal (Terminal=true) with it.  owlbox Settings' Default
 # Applications page writes xdg-terminals.list.
 
+print=
+[ "$1" = "--print" ] && print=1 && shift
 [ "$1" = "-e" ] && shift
 
 # the argument a terminal takes before a command, by its name
@@ -26,6 +31,7 @@ known_arg() {
 run() {
     t=$1
     shift
+    [ -n "$print" ] && printf '%s\n' "$t" && exit
     [ $# -eq 0 ] && exec $t
     b=${t%% *}
     exec $t $(known_arg "${b##*/}") "$@"
@@ -138,6 +144,8 @@ $(parse "$path" "$action")
 EOF
         [ "$ok" = 1 ] || continue
         [ -z "$tryexec" ] || command -v "$tryexec" >/dev/null 2>&1 || continue
+        # an entry can outlive its program, or have no TryExec
+        (eval "set -- $exec" && command -v "$1") >/dev/null 2>&1 || continue
         printf '1\n%s\n%s\n%s\n' "$exec" "$has" "$arg"
         break
     done
@@ -146,12 +154,16 @@ EOF
 if [ -n "$TERMINAL" ] && command -v "${TERMINAL%% *}" >/dev/null 2>&1; then
     run "$TERMINAL" "$@"
 fi
-command -v xdg-terminal-exec >/dev/null 2>&1 && run xdg-terminal-exec "$@"
+if command -v xdg-terminal-exec >/dev/null 2>&1; then
+    [ -n "$print" ] && exec xdg-terminal-exec --print-cmd=' '
+    run xdg-terminal-exec "$@"
+fi
 
 { read -r found; read -r exec; read -r has; read -r arg; } <<EOF
 $(chosen)
 EOF
 if [ "$found" = 1 ]; then
+    [ -n "$print" ] && printf '%s\n' "$exec" && exit
     [ $# -eq 0 ] && eval "exec $exec"
     if [ "$has" = 1 ]; then
         # an empty argument is none
@@ -169,4 +181,4 @@ for t in foot alacritty kitty wezterm ghostty \
     command -v "$t" >/dev/null 2>&1 && run "$t" "$@"
 done
 echo "owlbox-terminal: no terminal emulator found, set TERMINAL" >&2
-exit 1
+exit 127

@@ -820,6 +820,61 @@ def test_bars(out):
     bar.terminate()
 
 
+def test_report(out):
+    """owlbox-report (the menu's Desktop Report), and the dialogs shown when
+    there is no terminal for it, or no GTK for Owlbox Settings"""
+    data = os.path.join(ROOT, "data")
+    path = data + ":" + BUILD + ":" + os.environ["PATH"]
+    report = os.path.join(data, "owlbox-report")
+    r = run(out, report, "--new", env=dict(os.environ, PATH=path))
+    check("the report names what a new install lacks",
+          "0 of 18 ready, 18 missing" in r.stdout and
+          "fuzzel" in r.stdout and not r.stderr, r.stdout + r.stderr)
+
+    # run by owlbox, as from the menu, so that it can reach it
+    def launch(command, path, home):
+        action(out, '<action name="Execute"><command>env -u TERMINAL '
+                    'PATH="%s" XDG_CONFIG_HOME="%s" %s</command></action>' %
+               (path, home, command))
+        return [w["title"] for w in wait_windows(out, 1)]
+
+    cfg = os.path.join(out, "report-config")
+    os.makedirs(cfg)
+    with open(os.path.join(cfg, "xdg-terminals.list"), "w") as f:
+        f.write("foot.desktop\n")
+    titles = launch(report + " --window", path, cfg)
+    check("the report opens in a terminal", titles == ["Desktop Report"],
+          titles)
+    time.sleep(1)
+    inp(out, "key", "q")
+    check("a key closes it", not wait_windows(out, 0))
+
+    # no terminal, and a Python without GTK
+    bare = os.path.join(out, "bare")
+    os.makedirs(bare)
+    for c in ("sh", "env", "realpath", "dirname", "tr", "grep", "sed",
+              "find", "awk", "cat"):
+        os.symlink(shutil.which(c), os.path.join(bare, c))
+    for c in ("owlbox-report", "owlbox-terminal"):
+        os.symlink(os.path.join(data, c), os.path.join(bare, c))
+    os.symlink(OWLBOX, os.path.join(bare, "owlbox"))
+    settings = os.path.join(ROOT, "settings", "owlbox-settings")
+    for name, command in (
+            ("the report without a terminal", report + " --window"),
+            ("Settings without Python", settings),
+            ("Settings without GTK", settings)):
+        if name == "Settings without GTK":
+            with open(os.path.join(bare, "python3"), "w") as f:
+                # -S leaves out site-packages, where gi is
+                f.write('#!/bin/sh\nexec "%s" -S "$@"\n' % sys.executable)
+            os.chmod(os.path.join(bare, "python3"), 0o755)
+        titles = launch(command, bare, cfg)
+        check(name + " shows a dialog", titles == ["Execute"], titles)
+        run(out, "grim", os.path.join(out, name.replace(" ", "-") + ".png"))
+        inp(out, "key", "Escape")
+        check(name + ": Escape closes it", not wait_windows(out, 0))
+
+
 def test_menus(out):
     # With the default theme and fonts, the root menu at 700,200 has
     # Applications at y+62 and Windows at y+84. The first item in the
@@ -1325,6 +1380,7 @@ def main():
         test_stacked_outputs(out)
         test_pipe_menu(out)
         test_menus(out)
+        test_report(out)
         test_client_move(out)
         test_client_window_menu(out)
         test_share_menu_press(out)

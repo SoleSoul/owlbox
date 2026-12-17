@@ -1,0 +1,265 @@
+#!/bin/sh
+# Report what the desktop has and what it lacks (a panel, a launcher, a
+# wallpaper and so on), with recommendations.  It only informs, it never
+# installs anything.
+#
+#   owlbox-report [--new]           print the report
+#   owlbox-report --window [--new]  show it in a terminal window
+#   owlbox-report --settings        say what Owlbox Settings needs to open
+#
+# --new reports as if nothing was installed.  The menu's Desktop Report runs
+# this, so it needs only a shell and the usual commands.  The programs are
+# the ones docs/GUIDE.md recommends: keep the two in step.
+
+self=$(realpath "$0")
+
+# ask MESSAGE COMMAND: Owlbox's own dialog, which needs no other program
+ask() {
+    [ -n "$OWLBOX_SOCK" ] &&
+        owlbox --msg "action <action name=\"Execute\"><prompt>$1</prompt><command>$2</command></action>" >/dev/null
+}
+
+wait= new=
+case $1 in
+--settings)
+    needs="Owlbox Settings needs PyGObject and GTK 4 (python-gobject and gtk4 on Arch Linux)"
+    echo "$needs, which aren't installed." >&2
+    ask "$needs, which aren't installed. Show what else the desktop needs?" \
+        "'$self' --window"
+    exit 1 ;;
+--window)
+    shift
+    terminal=$(owlbox-terminal --print 2>/dev/null)
+    terminal=${terminal% }
+    case $terminal in
+    "")
+        echo "owlbox-report: no terminal to show the report in" >&2
+        ask "The Desktop Report needs a terminal, like foot. Install one from a text console (Ctrl+Alt+F3), where owlbox-report shows the report too. Try again?" \
+            "'$self' --window $*"
+        exit 1 ;;
+    foot|*/foot)
+        # large enough for the whole report; others scroll it
+        exec $terminal --title="Desktop Report" --window-size-chars=88x46 \
+            --override=pad=20x16 "$self" --wait "$@" ;;
+    esac
+    exec owlbox-terminal -e "$self" --wait "$@" ;;
+esac
+for a; do
+    case $a in
+        --wait) wait=1 ;;       # in a window of its own, until a key
+        --new) new=1 ;;
+        *)  echo "usage: owlbox-report [--window] [--new] | --settings" >&2
+            exit 2 ;;
+    esac
+done
+
+if [ -t 1 ] && [ -z "$NO_COLOR" ]; then
+    e=$(printf '\033')
+    bold="$e[1m" dim="$e[2m" red="$e[31m" green="$e[32m" yellow="$e[33m"
+    blue="$e[34m" off="$e[0m"
+else
+    bold= dim= red= green= yellow= blue= off=
+fi
+nl='
+'
+
+# whether a program runs, by the start of its name (the kernel keeps 15
+# characters); outside Owlbox's session there is nothing to say, so yes
+running=
+[ -n "$OWLBOX_SOCK" ] && running=$(ps -u "$(id -u)" -o comm= 2>/dev/null)
+runs() {
+    [ -z "$running" ] ||
+        printf '%s\n' "$running" | grep -q "^$(printf %.15s "$1")"
+}
+
+# ---- what is found: each prints the name of what does the job ----
+
+cmd() {         # the first of these commands
+    for c; do command -v "$c" >/dev/null 2>&1 && echo "$c" && return; done
+}
+daemon() {      # the same, but one that runs before one that doesn't
+    for c; do
+        command -v "$c" >/dev/null 2>&1 && runs "$c" && echo "$c" && return
+    done
+    cmd "$@"
+}
+exists() {      # whether any of these files is there
+    for f; do [ -e "$f" ] && return; done
+    return 1
+}
+terminal() {    # the one the menu opens
+    t=$(owlbox-terminal --print 2>/dev/null)
+    t=${t%% *}
+    echo "${t##*/}"
+}
+notifications() {       # any daemon, by the D-Bus name it provides
+    f=$(grep -lsx "Name=org.freedesktop.Notifications" \
+        "${XDG_DATA_HOME:-$HOME/.local/share}"/dbus-1/services/*.service \
+        /usr/local/share/dbus-1/services/*.service \
+        /usr/share/dbus-1/services/*.service | head -n 1)
+    [ -n "$f" ] && sed -n 's|^Exec=\([^ ]*/\)\{0,1\}\([^ ]*\).*|\2|p' "$f"
+}
+agent() {
+    for d in /usr/lib /usr/libexec; do
+        exists $d/polkit-gnome/polkit-gnome-auth* $d/polkit-gnome-auth* &&
+            echo polkit-gnome && return
+        exists $d/polkit-kde-auth* && echo polkit-kde-agent && return
+        exists $d/mate-polkit/polkit-mate-auth* $d/polkit-mate-auth* &&
+            echo mate-polkit && return
+    done
+    cmd lxqt-policykit-agent
+}
+shots() { [ -n "$(cmd grim)" ] && [ -n "$(cmd slurp)" ] && echo "grim, slurp"; }
+settings() {
+    exists /usr/lib/girepository-1.0/Gtk-4.0.typelib \
+           /usr/lib/*/girepository-1.0/Gtk-4.0.typelib \
+           /usr/lib64/girepository-1.0/Gtk-4.0.typelib &&
+    exists /usr/lib/python3*/site-packages/gi \
+           /usr/lib64/python3*/site-packages/gi \
+           /usr/lib/python3/dist-packages/gi && echo "python-gobject, gtk4"
+}
+portal() {
+    exists /usr/share/xdg-desktop-portal/portals/"$1".portal &&
+        echo "xdg-desktop-portal-$1"
+}
+sharing() { [ -n "$(cmd wireplumber)" ] && portal wlr; }
+
+# ---- the report ----
+
+ready= nready=0 idle= nidle=0 nmissing=0 total=0
+essential= epkgs= extra= xpkgs=
+
+# need GROUP TITLE WHY PACKAGES ALTERNATIVES CHECK...
+# CHECK is a command from above and its arguments
+need() {
+    group=$1 title=$2 why=$3 packages=$4 others=$5
+    shift 5
+    total=$((total + 1))
+    got=
+    [ -z "$new" ] && got=$("$@")
+    if [ -n "$got" ]; then
+        hint=$(start_hint "$title" "$got")
+        if [ -n "$hint" ]; then
+            nidle=$((nidle + 1))
+            idle="$idle  $yellow!$off $bold$(printf '%-18s' "$title")$off$got$nl$hint$nl"
+        else
+            nready=$((nready + 1))
+            ready="$ready$title|$got$nl"
+        fi
+        return
+    fi
+    nmissing=$((nmissing + 1))
+    names=$packages more=
+    [ ${#names} -gt 23 ] && names=${packages%% *} more="and ${packages#* }"
+    [ -n "$others" ] && more="or $others"
+    line="  $red○$off $bold$(printf '%-18s' "$title")$off$(printf '%-24s' "$names")$dim$why$off$nl"
+    [ -n "$more" ] && line="$line$(printf '%22s' '')$dim$more$off$nl"
+    if [ "$group" = essential ]; then
+        essential="$essential$line" epkgs="$epkgs $packages"
+    else
+        extra="$extra$line" xpkgs="$xpkgs $packages"
+    fi
+}
+
+# what to do about a program that should be running and isn't
+start_hint() {
+    in="                      "
+    auto="${in}To start it when you log in, add this line to$nl${in}~/.config/owlbox/autostart:$nl$in  $blue"
+    case $1 in
+        Panel) runs "$2" ||
+            echo "${in}Turn it on in Owlbox Settings,$nl${in}Launcher & Panels." ;;
+        Wallpaper) runs "$2" ||
+            echo "${auto}swaybg -m fill -i ~/Pictures/wallpaper.png &$off" ;;
+        "Keep copied text") runs "$2" ||
+            echo "${auto}wl-clip-persist --clipboard regular &$off" ;;
+        "Password prompts") runs "${2%-agent}" ||
+            echo "${in}Owlbox starts it the next time you log in." ;;
+    esac
+}
+
+need essential "Owlbox Settings" "The settings application" \
+    "python-gobject gtk4" "" settings
+need essential "Terminal" "For the menu's Terminal" \
+    foot "alacritty, kitty" terminal
+need essential "Launcher" "Finds applications, on Super" \
+    fuzzel "wofi, rofi" cmd fuzzel wofi rofi tofi bemenu-run
+need essential "Panel" "Windows, the time and the tray" \
+    waybar "" daemon waybar sfwbar nwg-panel xfce4-panel lxqt-panel
+need essential "Wallpaper" "A picture on the desktop" \
+    swaybg "" daemon swaybg awww swww hyprpaper wpaperd
+need essential "Notifications" "Messages from applications" \
+    mako "swaync, dunst" notifications
+need essential "File manager" "Opens your folders, on Super+E" \
+    thunar "pcmanfm-qt, nautilus" cmd thunar pcmanfm-qt pcmanfm nautilus \
+    dolphin nemo caja
+need essential "Screen locker" "Locks when you're away" \
+    swaylock "gtklock" cmd swaylock gtklock
+need essential "Password prompts" "For administrator actions" \
+    polkit-gnome "lxqt-policykit" agent
+need extra "Screenshots" "The Print Screen key" "grim slurp" "" shots
+need extra "Clipboard" "Copies the screenshots" wl-clipboard "" cmd wl-copy
+need extra "Keep copied text" "After its program closes" \
+    wl-clip-persist "" cmd wl-clip-persist
+need extra "Volume keys" "And Settings' Sound page" libpulse "" cmd pactl
+need extra "Media keys" "Play, pause and skip" playerctl "" cmd playerctl
+need extra "Brightness keys" "ddcutil: external monitors" \
+    "brightnessctl ddcutil" "" cmd brightnessctl ddcutil
+need extra "X applications" "Those not made for Wayland" \
+    xorg-xwayland "" cmd Xwayland
+need extra "Screen sharing" "In browsers and calls" \
+    "xdg-desktop-portal-wlr wireplumber" "" sharing
+need extra "File choosers" "Opening files in browsers" \
+    xdg-desktop-portal-gtk "" portal gtk
+
+heading() { printf '\n%s%s%s\n\n' "$bold$blue" "$1" "$off"; }
+install() {
+    if command -v pacman >/dev/null; then
+        set -- "sudo pacman -S --needed" "$@"
+        printf '\n    To install the first choices:\n'
+    else
+        set -- "" "$@"
+        printf '\n    The first choices, by their names on Arch Linux:\n'
+    fi
+    printf '%s\n' "$*" | fold -s -w 76 | sed "s/ *\$//; \$!s/\$/ \\\\/; s/^ */      $blue/; s/\$/$off/"
+}
+
+report() {
+    printf '\n%sYour Owlbox desktop%s   ' "$bold" "$off"
+    if [ $nready = $total ]; then
+        printf '%sComplete, nothing to add%s\n' "$green" "$off"
+    else
+        printf '%s%s of %s ready%s' "$green" $nready $total "$off"
+        [ $nidle -gt 0 ] && printf ', %s%s not running%s' "$yellow" $nidle "$off"
+        [ $nmissing -gt 0 ] && printf ', %s%s missing%s' "$red" $nmissing "$off"
+        echo
+    fi
+    [ -n "$idle" ] && heading "Installed, but not running" && printf %s "$idle"
+    [ -n "$essential" ] && heading "Missing: the essentials" &&
+        printf %s "$essential" && install $epkgs
+    [ -n "$extra" ] && heading "Missing: extras" &&
+        printf %s "$extra" && install $xpkgs
+    if [ -n "$ready" ]; then
+        heading "Ready"
+        printf %s "$ready" | while IFS='|' read -r t g; do
+            printf '  %s✓%s %-18s%s%s%s\n' "$green" "$off" "$t" "$dim" "$g" "$off"
+        done
+    fi
+}
+
+if [ -z "$wait" ]; then
+    report
+    exit
+fi
+out=$(report)
+rows=$(stty size 2>/dev/null | cut -d' ' -f1)
+if [ "$(printf '%s\n' "$out" | wc -l)" -gt $((${rows:-24} - 3)) ] &&
+   command -v less >/dev/null; then
+    printf '%s\n' "$out" | LESS= less -R -~ -Ps"Scroll for more, q closes"
+else
+    printf '%s\n\n%sPress any key to close%s' "$out" "$dim" "$off"
+    tty=$(stty -g)
+    stty -icanon -echo
+    dd bs=1 count=1 >/dev/null 2>&1
+    stty "$tty"
+    echo
+fi

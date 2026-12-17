@@ -19,6 +19,9 @@ owlbox \- a stacking Wayland compositor based on Openbox
 .br
 .B owlbox-brightness
 \fBget\fR \fIoutput\fR | \fBset\fR \fIoutput percent\fR
+.br
+.B owlbox-report
+[\fB\-\-window\fR] [\fB\-\-new\fR]
 .SH DESCRIPTION
 .B owlbox
 is a Wayland compositor built from Openbox's window management code.  It
@@ -168,6 +171,12 @@ an external monitor over DDC/CI with \fBddcutil\fR(1).  \fBget\fR and
 monitor (\fBscreen\fR, the default), of an area chosen with
 \fBslurp\fR(1) (\fBarea\fR), or of the focused window (\fBwindow\fR).
 The default rc.xml binds it to Print, Shift+Print and Alt+Print.
+.SH DESKTOP REPORT
+\fBowlbox\-report\fR shows which of the programs that complete a desktop
+(a panel, a launcher, a wallpaper and so on) are installed, missing or not
+running, and what to install.  It installs nothing itself.
+\fB\-\-window\fR shows it in a terminal window, as the menu's Desktop
+Report does, and \fB\-\-new\fR as if nothing was installed.
 .SH FILES
 .TP
 .I ~/.cache/owlbox/owlbox.log

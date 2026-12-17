@@ -191,6 +191,17 @@ made for it, which do it fully: its Other Settings page opens them, or
 names the package to install. That list is GUIDE.md's recommendations,
 kept in step in `page_other.py`.
 
+**The desktop's missing programs are reported, not installed** (2026-12).
+A metapackage would choose the programs for the user, for one distribution,
+and can't tell that one is installed but not running. `owlbox-report` only
+informs, and any program that does the job counts. It is a shell script
+rather than a page of Owlbox Settings so that it works on a bare install,
+where Settings may lack Python or GTK, and from a text console. A pipe menu
+was tried first: it closes on each click and has no room to explain. Its
+list is GUIDE.md's recommendations too. Settings stays in GTK, which
+Owlbox doesn't depend on: Owlbox has no toolkit of its own, with input
+methods, right-to-left text and accessibility.
+
 **The default applications are set in the standard files**, not in
 rc.xml: `mimeapps.list` (through GIO, as `xdg-mime` writes it) and
 xdg-terminal-exec's `xdg-terminals.list`. Every toolkit, `xdg-open` and

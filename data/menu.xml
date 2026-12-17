@@ -19,6 +19,11 @@
       <command>owlbox-settings</command>
     </action>
   </item>
+  <item label="Desktop Report">
+    <action name="Execute">
+      <command>owlbox-report --window</command>
+    </action>
+  </item>
   <item label="Reconfigure">
     <action name="Reconfigure" />
   </item>

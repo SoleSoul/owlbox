@@ -156,6 +156,10 @@ Screen. These programs provide the rest of the desktop. Alternatives that
 support the same Wayland protocols work too. Packages are in the official
 repositories unless marked AUR.
 
+*Owlbox → Desktop Report* in the menu (or `owlbox-report` in a terminal)
+shows which of the main ones you have, which are missing or not running, and
+the command to install them. It installs nothing itself.
+
 | Purpose | Recommended | Alternatives | Notes |
 |---|---|---|---|
 | Panel, taskbar, tray | `waybar` | | `/usr/share/owlbox/examples/waybar` has a configuration made for Owlbox. Start it with the session in Owlbox Settings' *Launcher & Panels* page (it enables `waybar.service`). |

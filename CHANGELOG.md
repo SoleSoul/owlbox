@@ -2,6 +2,20 @@
 
 Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
+## Unreleased
+
+### New
+
+- **Desktop Report**, in the menu under Owlbox, shows which programs your
+  desktop has, which are missing or not running, and what to install. Run
+  `owlbox-report` for it in a terminal.
+
+### Fixed
+
+- Choosing Settings in the menu says what to install when PyGObject or GTK 4
+  is missing, where nothing happened before.
+- The menu's Terminal skips a chosen terminal that is no longer installed.
+
 ## 0.11.0 (2026-12-17)
 
 ### New

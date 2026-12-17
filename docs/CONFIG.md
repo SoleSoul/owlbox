@@ -322,7 +322,10 @@ Owlbox Settings' Key Bindings page offers to add them.
 
 Tapping Super runs `TogglePanels` with `owlbox-launcher`.
 
-The default menu's Leave submenu has Lock Screen, Suspend, Log Out, Restart
+The default menu's Owlbox submenu has Desktop Report (`owlbox-report
+--window`), see [the guide](GUIDE.md#a-complete-desktop).
+
+Its Leave submenu has Lock Screen, Suspend, Log Out, Restart
 and Shut Down (the last two ask first).
 
 ## The session

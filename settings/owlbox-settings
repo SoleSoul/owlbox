@@ -1,15 +1,12 @@
-#!/usr/bin/env python3
+#!/bin/sh
 # Owlbox Settings: Owlbox's (and Openbox's) settings in a window.
+#
 #   owlbox-settings [RC.XML]
-import os
-import sys
+#
+# A shell script, so that it can say what is missing when Python is.
 
-here = os.path.dirname(os.path.realpath(__file__))
-for d in ("@settingsdir@", here):
-    if os.path.isdir(os.path.join(d, "owlbox_settings")):
-        sys.path.insert(0, d)
-        break
-
-from owlbox_settings.app import main  # noqa: E402
-
-sys.exit(main())
+for d in "@settingsdir@" "$(dirname "$(realpath "$0")")"; do
+    [ -f "$d/main.py" ] && break
+done
+command -v python3 >/dev/null 2>&1 || exec owlbox-report --settings
+exec python3 "$d/main.py" "$@"
