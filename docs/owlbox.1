@@ -21,7 +21,7 @@ owlbox \- a stacking Wayland compositor based on Openbox
 \fBget\fR \fIoutput\fR | \fBset\fR \fIoutput percent\fR
 .br
 .B owlbox-report
-[\fB\-\-window\fR] [\fB\-\-new\fR]
+[\fB\-\-window\fR] [\fB\-\-new\fR] | \fB\-\-configs\fR [\fBall\fR | \fIapplication\fR...]
 .SH DESCRIPTION
 .B owlbox
 is a Wayland compositor built from Openbox's window management code.  It
@@ -181,6 +181,10 @@ Alt+Print to the window.
 running, and what to install.  It installs nothing itself.
 \fB\-\-window\fR shows it in a terminal window, as the menu's Desktop
 Report does, and \fB\-\-new\fR as if nothing was installed.
+\fB\-\-configs\fR puts Owlbox's example configurations for other
+applications in place, \fBall\fR, the ones named or the ones chosen.  Files
+of the user's that differ are renamed to \fINAME\fR.before\-owlbox
+(\-2, \-3 and so on), never overwritten.
 .SH FILES
 .TP
 .I ~/.cache/owlbox/owlbox.log

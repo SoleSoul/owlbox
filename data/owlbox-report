@@ -1,10 +1,13 @@
 #!/bin/sh
 # Report what the desktop has and what it lacks (a panel, a launcher, a
-# wallpaper and so on), with recommendations.  It only informs, it never
-# installs anything.
+# wallpaper and so on), with recommendations.  It never installs anything.
+# It can put Owlbox's configurations for waybar and others in place.
 #
 #   owlbox-report [--new]           print the report
 #   owlbox-report --window [--new]  show it in a terminal window
+#   owlbox-report --configs         choose configurations to put in place
+#   owlbox-report --configs all|APPLICATION...
+#                                   put these in place
 #   owlbox-report --settings        say what Owlbox Settings needs to open
 #
 # --new reports as if nothing was installed.  The menu's Desktop Report runs
@@ -39,16 +42,19 @@ case $1 in
         exit 1 ;;
     foot|*/foot)
         # large enough for the whole report; others scroll it
-        exec $terminal --title="Desktop Report" --window-size-chars=88x46 \
+        exec $terminal --title="Desktop Report" --window-size-chars=88x50 \
             --override=pad=20x16 "$self" --wait "$@" ;;
     esac
     exec owlbox-terminal -e "$self" --wait "$@" ;;
 esac
-for a; do
+configs=
+[ "$1" = --configs ] && configs=1 && shift
+[ -z "$configs" ] && for a; do
     case $a in
         --wait) wait=1 ;;       # in a window of its own, until a key
         --new) new=1 ;;
-        *)  echo "usage: owlbox-report [--window] [--new] | --settings" >&2
+        *)  echo "usage: owlbox-report [--window] [--new] |" \
+                 "--configs [all|APPLICATION...] | --settings" >&2
             exit 2 ;;
     esac
 done
@@ -211,6 +217,170 @@ need extra "Screen sharing" "In browsers and calls" \
 need extra "File choosers" "Opening files in browsers" \
     xdg-desktop-portal-gtk "" portal gtk
 
+# ---- Owlbox's configurations for other programs (data/examples) ----
+
+examples=
+IFS=:
+for d in "${self%/*}/examples" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+do
+    case $d in */examples) ;; *) d=$d/owlbox/examples ;; esac
+    [ -d "$d" ] && examples=$d && break
+done
+unset IFS
+confdir=${XDG_CONFIG_HOME:-$HOME/.config}
+tilde() { case $1 in "$HOME"/*) echo "~${1#"$HOME"}" ;; *) echo "$1" ;; esac; }
+there() { [ -e "$1" ] || [ -L "$1" ]; }
+
+apps() {
+    for d in "$examples"/*/; do
+        [ -d "$d" ] && d=${d%/} && echo "${d##*/}"
+    done
+}
+
+# other files an application reads instead of the ones Owlbox has for it
+instead() {
+    case $1 in waybar) echo config style-dark.css style-light.css ;; esac
+}
+
+# what the user has for an application: none, owlbox or own
+config_state() {
+    state=
+    for f in $(instead "$1"); do
+        there "$confdir/$1/$f" && echo own && return
+    done
+    for f in "$examples/$1"/*; do
+        mine=$confdir/$1/${f##*/}
+        if ! there "$mine"; then s=none
+        elif cmp -s "$f" "$mine"; then s=owlbox
+        else echo own && return
+        fi
+        # only some of the files: putting them in place adds the others
+        [ "$state" != none ] && state=$s
+    done
+    echo "$state"
+}
+
+state_text() {
+    case $1 in
+        owlbox) echo "Owlbox's" ;;
+        own) echo "your own" ;;
+        *) echo "none" ;;
+    esac
+}
+
+# rename a file of the user's to a name that is free, never over another
+# backup.  A link is renamed itself, what it points to stays
+keep() {
+    to=$1.before-owlbox i=2
+    while there "$to"; do
+        to=$1.before-owlbox-$i i=$((i + 1))
+    done
+    mv -n "$1" "$to" && ! there "$1" && there "$to" &&
+        echo "    Kept yours as $(tilde "$to")"
+}
+
+# put Owlbox's configuration for an application in place
+put_config() {
+    case $(config_state "$1") in
+        owlbox) echo "  $1: it has Owlbox's configuration already" && return ;;
+    esac
+    echo "  $1:"
+    to_dir=$confdir/$1
+    mkdir -p "$to_dir" || return 1
+    for f in $(instead "$1"); do
+        ! there "$to_dir/$f" || keep "$to_dir/$f" || return 1
+    done
+    for f in "$examples/$1"/*; do
+        mine=$to_dir/${f##*/}
+        cmp -s "$f" "$mine" && continue
+        # the whole new file is there before the old one goes
+        tmp=$(mktemp "$mine.XXXXXX") || return 1
+        if ! cat "$f" > "$tmp" || ! chmod 644 "$tmp" ||
+           { there "$mine" && ! keep "$mine"; } || ! mv "$tmp" "$mine"; then
+            rm -f "$tmp"
+            echo "    Failed to write $(tilde "$mine")" >&2
+            return 1
+        fi
+        echo "    Wrote $(tilde "$mine")"
+    done
+    reload "$1"
+}
+
+# show the change, in this session's programs only
+reload() {
+    case $1 in
+    swaync)
+        runs swaync && command -v swaync-client >/dev/null 2>&1 &&
+            swaync-client -R -sw >/dev/null 2>&1 &&
+            swaync-client -rs -sw >/dev/null 2>&1 ;;
+    waybar)
+        for p in $(pgrep -u "$(id -u)" -x waybar); do
+            env=$(tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null)
+            printf '%s\n' "$env" | grep -qxF "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" &&
+                printf '%s\n' "$env" |
+                    grep -qxF "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" &&
+                kill -USR2 "$p"
+        done ;;
+    esac
+    return 0
+}
+
+# a key pressed in the terminal, without Enter
+key() {
+    tty=$(stty -g)
+    stty -icanon -echo
+    k=$(dd bs=1 count=1 2>/dev/null)
+    stty "$tty"
+    echo "$k"
+}
+
+choose_configs() {
+    while :; do
+        printf '\n%sOwlbox'"'"'s configurations%s\n\n' "$bold$blue" "$off"
+        echo "  They match each other and work with Owlbox's panels mode (tapping Super)."
+        printf '  Files of your own are renamed to NAME.before-owlbox, never deleted.\n\n'
+        i=0
+        for a in $(apps); do
+            i=$((i + 1)) note=
+            command -v "$a" >/dev/null 2>&1 || note="   (not installed)"
+            printf '  %s%s%s  %-12s%s%-12s%s%s\n' "$bold" $i "$off" "$a" \
+                "$dim" "now: $(state_text "$(config_state "$a")")" "$note" "$off"
+        done
+        printf '  %sa%s  all of them\n\n' "$bold" "$off"
+        printf '%sPress a number or a, any other key to close%s' "$dim" "$off"
+        k=$(key)
+        printf '\n\n'
+        case $k in
+            a) chosen=$(apps) ;;
+            [1-9]) chosen=$(apps | sed -n "${k}p") ;;
+            *) return ;;
+        esac
+        [ -n "$chosen" ] || return
+        for a in $chosen; do put_config "$a"; done
+    done
+}
+
+if [ -n "$configs" ]; then
+    if [ -z "$examples" ]; then
+        echo "owlbox-report: Owlbox's configurations aren't installed" >&2
+        exit 1
+    fi
+    if [ $# = 0 ]; then
+        [ -t 0 ] && choose_configs && exit
+        for a in $(apps); do echo "$a: $(state_text "$(config_state "$a")")"; done
+        exit
+    fi
+    [ "$*" = all ] && set -- $(apps)
+    for a; do
+        apps | grep -qxF -e "$a" && continue
+        echo "owlbox-report: no configuration for $a, only for" $(apps) >&2
+        exit 2
+    done
+    status=0
+    for a; do put_config "$a" || status=1; done
+    exit $status
+fi
+
 heading() { printf '\n%s%s%s\n\n' "$bold$blue" "$1" "$off"; }
 install() {
     if command -v pacman >/dev/null; then
@@ -244,6 +414,20 @@ report() {
             printf '  %s✓%s %-18s%s%s%s\n' "$green" "$off" "$t" "$dim" "$g" "$off"
         done
     fi
+    if [ -n "$examples" ]; then
+        heading "Configurations"
+        list=
+        for a in $(apps); do
+            s=none
+            [ -z "$new" ] && s=$(config_state "$a")
+            list="$list${list:+, }$a: $(state_text "$s")"
+        done
+        echo "  $list"
+        if [ -n "$wait" ]; then how="Press c"
+        else how="Run owlbox-report --configs"
+        fi
+        echo "  $dim$how to use Owlbox's.$off"
+    fi
 }
 
 if [ -z "$wait" ]; then
@@ -254,12 +438,21 @@ out=$(report)
 rows=$(stty size 2>/dev/null | cut -d' ' -f1)
 if [ "$(printf '%s\n' "$out" | wc -l)" -gt $((${rows:-24} - 3)) ] &&
    command -v less >/dev/null; then
-    printf '%s\n' "$out" | LESS= less -R -~ -Ps"Scroll for more, q closes"
+    set --
+    # c quits it with c as the exit status; older versions can't (its help
+    # says lesskey-context, by mistake)
+    k='Scroll for more, q closes'
+    less --help 2>/dev/null | grep -q lesskey-conte &&
+        set -- --lesskey-content='c quit c'
+    printf '%s\n' "$out" | LESS= less -R -~ -Ps"$k" "$@"
+    [ $? = 99 ] && k=c
 else
-    printf '%s\n\n%sPress any key to close%s' "$out" "$dim" "$off"
-    tty=$(stty -g)
-    stty -icanon -echo
-    dd bs=1 count=1 >/dev/null 2>&1
-    stty "$tty"
+    printf '%s\n\n%sPress any other key to close%s' "$out" "$dim" "$off"
+    k=$(key)
     echo
 fi
+if [ "$k" = c ] && [ -n "$examples" ]; then
+    clear 2>/dev/null
+    choose_configs
+fi
+exit 0

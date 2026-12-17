@@ -26,7 +26,8 @@ case $what in
     screen)
         grim "$file" || exit 1 ;;
     area)
-        geometry=$(slurp) || exit 0
+        # it reads choices from its input, and waits for the end of it
+        geometry=$(slurp < /dev/null) || exit 0
         grim -g "$geometry" "$file" || exit 1 ;;
     window)
         id=$(owlbox --msg windows |

@@ -6,8 +6,10 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### New
 
-- **A swaync configuration** that matches the Waybar and Fuzzel ones, for
-  notifications, is in `/usr/share/owlbox/examples`.
+- **Desktop Report sets up Owlbox's configurations** for Waybar, Fuzzel and
+  swaync, all or one of them. Your own files are kept as backups.
+- **A swaync configuration** for notifications matches the Waybar and Fuzzel
+  ones, and Waybar's has a bell that opens its panel.
 
 ### Changed
 
@@ -15,6 +17,11 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
   button if it shows one, to save one in `Pictures/Screenshots`.
 - Print Screen chooses an area, and Shift+Print Screen takes the whole screen,
   as in GNOME and KDE. An `rc.xml` of your own keeps its keys.
+
+### Fixed
+
+- A notification center opened from a panel while tapping Super shows the
+  panels stays open, and the launcher goes away.
 
 ## 0.12.0 (2026-12-17)
 

@@ -193,8 +193,10 @@ kept in step in `page_other.py`.
 
 **The desktop's missing programs are reported, not installed** (2026-12).
 A metapackage would choose the programs for the user, for one distribution,
-and can't tell that one is installed but not running. `owlbox-report` only
-informs, and any program that does the job counts. It is a shell script
+and can't tell that one is installed but not running. `owlbox-report`
+installs nothing, and any program that does the job counts. It does put
+Owlbox's configurations for other programs in place, when asked: that needs
+no package manager, and what it replaces is kept. It is a shell script
 rather than a page of Owlbox Settings so that it works on a bare install,
 where Settings may lack Python or GTK, and from a text console. A pipe menu
 was tried first: it closes on each click and has no room to explain. Its

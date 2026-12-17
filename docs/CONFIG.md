@@ -171,14 +171,17 @@ like), in the top or bottom layer; notifications and launchers aren't. The
 above all the windows, which are dimmed by `dim` percent, and runs a
 launcher. It ends with Escape, a click outside the panels and the
 launcher, switching to a window (the taskbar), the launcher closing, or
-TogglePanels again, and the launcher is closed with it. With `autoHide`
+TogglePanels again, and the launcher is closed with it. Something opened
+from a panel that takes the keyboard, like a notification center, ends it
+too, and stays open. With `autoHide`
 the panels are hidden the rest of the time, and take no space from the
 windows. Without it they stay where they are, and TogglePanels still raises
 them above the dimmed windows.
 
 `/usr/share/owlbox/examples` has a waybar configuration made for this (a
 thin bar at the top, and the windows in the middle of the bottom) and
-matching ones for fuzzel and swaync (notifications).
+matching ones for fuzzel and swaync (notifications). Desktop Report puts them
+in place.
 
 ```xml
   <scale>1.5</scale>

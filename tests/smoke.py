@@ -703,6 +703,76 @@ def test_panels(out):
     wait_windows(out, 0)
 
 
+def test_opened_from_panel(out):
+    """What opens from a panel and takes the keyboard (a notification
+    center) ends the panels mode and stays, a launcher is closed with it"""
+    if not shutil.which("waybar") or not shutil.which("slurp"):
+        print("skip opened from a panel: no waybar or slurp")
+        return
+    d = os.path.join(out, "panel-opens")
+    os.makedirs(d)
+    pidfile = os.path.join(d, "pid")
+    opener = os.path.join(d, "open")
+    with open(opener, "w") as f:
+        f.write("#!/bin/sh\necho $$ > %s\nexec slurp -b 00000000 "
+                "< /dev/null\n" % pidfile)
+    os.chmod(opener, 0o755)
+    with open(os.path.join(d, "config"), "w") as f:
+        json.dump({"layer": "top", "position": "top", "height": 28,
+                   "modules-center": ["custom/open"],
+                   "custom/open": {"format": "open this from the panel",
+                                   "on-click": opener}}, f)
+    with open(os.path.join(d, "style.css"), "w") as f:
+        f.write("window#waybar { background: #000000; }")
+    bar = subprocess.Popen([os.path.join(HERE, "run.sh"), out, "waybar",
+                            "-c", os.path.join(d, "config"),
+                            "-s", os.path.join(d, "style.css")],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+
+    def opened():
+        try:
+            os.kill(int(open(pidfile).read()), 0)
+            return True
+        except (OSError, ValueError):
+            return False
+
+    middle = outputs(out)[0]["width"] // 2
+    point = (40, 400)
+    deadline = time.time() + 8
+    while time.time() < deadline and pixel(out, 5, 5) != (0, 0, 0):
+        time.sleep(0.5)
+    time.sleep(0.5)
+    before = pixel(out, *point)
+    inp(out, "key", "Super_L", "sleep", "500")
+    dimmed = pixel(out, *point)
+    inp(out, "move", middle, 14, "sleep", "300", "click", "left",
+        "sleep", "1000")
+    check("opening something from a panel ends the panels mode",
+          sum(dimmed) < sum(before) and pixel(out, *point) == before,
+          (before, dimmed, pixel(out, *point)))
+    check("and it stays open", opened())
+    inp(out, "key", "Escape", "sleep", "500")
+    check("with the keyboard", not opened())
+
+    # started in the panels mode, but not from a panel: a launcher
+    inp(out, "key", "Super_L", "sleep", "500")
+    launcher = subprocess.Popen([os.path.join(HERE, "run.sh"), out, "slurp",
+                                 "-b", "00ff00ff"],
+                                stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    shown = pixel(out, *point)
+    inp(out, "key", "Super_L", "sleep", "500")
+    check("a launcher is closed with the panels", shown == (0, 255, 0) and
+          pixel(out, *point) == before, (shown, pixel(out, *point)))
+    launcher.terminate()
+    inp(out, "move", 10, 300)
+    bar.terminate()
+    bar.wait()
+
+
 def test_stacked_outputs(out):
     """A bar on an interior edge leaves both monitors usable."""
     if not shutil.which("waybar"):
@@ -873,6 +943,97 @@ def test_report(out):
         run(out, "grim", os.path.join(out, name.replace(" ", "-") + ".png"))
         inp(out, "key", "Escape")
         check(name + ": Escape closes it", not wait_windows(out, 0))
+
+
+def test_report_configs(out):
+    """owlbox-report --configs puts Owlbox's configurations in place, and
+    keeps what the user had, never over another backup"""
+    data = os.path.join(ROOT, "data")
+    examples = os.path.join(data, "examples")
+    report = os.path.join(data, "owlbox-report")
+    cfg = os.path.join(out, "configs")
+    stubs = os.path.join(out, "configs-bin")
+    os.makedirs(cfg)
+    os.makedirs(stubs)
+    # don't reload the programs of the session this runs in
+    for name in ("swaync-client", "pgrep"):
+        with open(os.path.join(stubs, name), "w") as f:
+            f.write("#!/bin/sh\nexit 1\n")
+        os.chmod(os.path.join(stubs, name), 0o755)
+    path = stubs + ":" + data + ":" + BUILD + ":" + os.environ["PATH"]
+    apps = sorted(os.listdir(examples))
+
+    def configs(*args):
+        r = subprocess.run([report, "--configs", *args], text=True,
+                           stdin=subprocess.DEVNULL, capture_output=True,
+                           env=dict(os.environ, PATH=path,
+                                    XDG_CONFIG_HOME=cfg))
+        return r.stdout
+
+    def read(*names):
+        with open(os.path.join(cfg, *names)) as f:
+            return f.read()
+
+    def write(text, *names):
+        with open(os.path.join(cfg, *names), "w") as f:
+            f.write(text)
+
+    def ours(app):
+        return all(open(os.path.join(examples, app, f)).read() ==
+                   read(app, f) for f in os.listdir(
+                       os.path.join(examples, app)))
+
+    configs("waybar")
+    check("one application's configuration is put in place",
+          ours("waybar") and os.listdir(cfg) == ["waybar"], os.listdir(cfg))
+    configs("all")
+    files = sorted(f for a in apps for f in os.listdir(os.path.join(cfg, a)))
+    check("all of them are, without backups of what is Owlbox's",
+          all(ours(a) for a in apps) and
+          files == sorted(f for a in apps for f in
+                          os.listdir(os.path.join(examples, a))), files)
+    for text in ("first", "second", "third"):
+        write(text, "waybar", "style.css")
+        configs("all")
+    check("the user's files are kept, each in a backup of its own",
+          ours("waybar") and
+          [read("waybar", "style.css.before-owlbox" + n)
+           for n in ("", "-2", "-3")] == ["first", "second", "third"],
+          os.listdir(os.path.join(cfg, "waybar")))
+
+    # waybar reads "config" before config.jsonc.  It's a link, as to a
+    # repository of dotfiles, which stays as it is
+    write("dotfile", "dotfile")
+    os.symlink(os.path.join(cfg, "dotfile"),
+               os.path.join(cfg, "waybar", "config"))
+    said = configs()
+    configs("waybar")
+    check("a file read instead of Owlbox's is moved away",
+          "waybar: your own" in said and
+          "waybar: Owlbox's" in configs() and
+          os.path.islink(os.path.join(cfg, "waybar",
+                                      "config.before-owlbox")) and
+          read("dotfile") == "dotfile", said)
+
+    # chosen in the menu's window
+    write("mine", "fuzzel", "fuzzel.ini")
+    with open(os.path.join(cfg, "xdg-terminals.list"), "w") as f:
+        f.write("foot.desktop\n")
+    action(out, '<action name="Execute"><command>env -u TERMINAL PATH="%s" '
+                'XDG_CONFIG_HOME="%s" %s --window</command></action>' %
+           (path, cfg, report))
+    wait_windows(out, 1)
+    time.sleep(1.5)
+    run(out, "grim", os.path.join(out, "report.png"))
+    inp(out, "key", "c", "sleep", "800", "run",
+        "grim %s" % os.path.join(out, "configs.png"),
+        "key", str(apps.index("fuzzel") + 1), "sleep", "800", "run",
+        "grim %s" % os.path.join(out, "configs-done.png"))
+    check("the report's window puts the chosen one in place",
+          ours("fuzzel") and
+          read("fuzzel", "fuzzel.ini.before-owlbox") == "mine")
+    inp(out, "key", "q")
+    check("and a key closes it", not wait_windows(out, 0))
 
 
 def test_screenshot(out):
@@ -1519,11 +1680,13 @@ def main():
         test_idle(out)
         test_idle_dbus(out)
         test_panels(out)
+        test_opened_from_panel(out)
         test_bars(out)
         test_stacked_outputs(out)
         test_pipe_menu(out)
         test_menus(out)
         test_report(out)
+        test_report_configs(out)
         test_screenshot(out)
         test_edit_config(out)
         test_client_move(out)
