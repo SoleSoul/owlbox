@@ -81,6 +81,11 @@ Where things go:
 | how to work on it (for agents and people) | AGENTS.md |
 | where the last session stopped | HANDOFF.md |
 
+The CHANGELOG is for users. Describe only what users will notice. Group
+related fixes in one entry and update it as needed. Put the most important
+changes first, regardless of commit order. Leave everything else to the
+commit messages.
+
 Keep each document short and current:
 - Say each thing once, in the place above, and link to it elsewhere.
 - Write the current state, not history: git and the CHANGELOG keep
