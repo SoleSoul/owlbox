@@ -1,9 +1,9 @@
-# The owlbox session, for systemd user services.  owlbox starts it when it
+# The Owlbox session, for systemd user services.  Owlbox starts it when it
 # runs on the hardware and stops it when it exits, so that services bound
 # to graphical-session.target (portals, panels run as services) start with
 # the session and stop with it.
 [Unit]
-Description=owlbox session
+Description=Owlbox session
 Documentation=man:owlbox(1)
 BindsTo=graphical-session.target
 Wants=graphical-session-pre.target

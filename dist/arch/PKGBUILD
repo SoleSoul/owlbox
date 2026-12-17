@@ -1,4 +1,4 @@
-# Builds owlbox from this git checkout (the committed HEAD):
+# Builds Owlbox from this git checkout (the committed HEAD):
 #   cd dist/arch && makepkg -si
 pkgname=owlbox-git
 pkgver=0.7.0.r4.ed4f4b2
@@ -18,12 +18,12 @@ optdepends=('xorg-xwayland: X applications'
             'swaybg: a wallpaper'
             'waybar: the panels (see /usr/share/owlbox/examples)'
             'fuzzel: the launcher tapping Super shows'
-            'python-gobject: owlbox Settings'
-            'gtk4: owlbox Settings'
+            'python-gobject: Owlbox Settings'
+            'gtk4: Owlbox Settings'
             'grim: screenshots (Print Screen)'
             'slurp: screenshots of an area'
             'wl-clipboard: screenshots copied to the clipboard'
-            "libpulse: the volume keys and owlbox Settings' Sound page (pactl)"
+            "libpulse: the volume keys and Owlbox Settings' Sound page (pactl)"
             'playerctl: the media keys'
             "brightnessctl: the brightness keys (a laptop's screen)"
             'ddcutil: the brightness of external monitors'

@@ -140,7 +140,7 @@ static void show_config_error(const gchar *message)
     /* Own the prompt until the next reload. Dismissing it only hides it,
        so another save can safely replace it or clear it on success. */
     prompt_unref(xmlprompt);
-    xmlprompt = prompt_new(message, _("owlbox Syntax Error"), &close, 1,
+    xmlprompt = prompt_new(message, _("Owlbox Syntax Error"), &close, 1,
                            0, 0, NULL, NULL, NULL);
     prompt_show(xmlprompt, NULL, FALSE);
 }
@@ -505,10 +505,10 @@ static void print_help(void)
     g_print(_("  --help              Display this help and exit\n"));
     g_print(_("  --version           Display the version and exit\n"));
     g_print(_("  --config-file FILE  Specify the path to the config file to use\n"));
-    g_print(_("\nPassing messages to a running owlbox instance:\n"));
-    g_print(_("  --reconfigure       Reload owlbox's configuration\n"));
-    g_print(_("  --restart           Restart owlbox (same as --reconfigure)\n"));
-    g_print(_("  --exit              Exit owlbox\n"));
+    g_print(_("\nPassing messages to a running Owlbox instance:\n"));
+    g_print(_("  --reconfigure       Reload Owlbox's configuration\n"));
+    g_print(_("  --restart           Restart Owlbox (same as --reconfigure)\n"));
+    g_print(_("  --exit              Exit Owlbox\n"));
     g_print(_("  --msg COMMAND       Send a command (see owlbox(1)): an action's\n"
               "                      XML, windows, desktops\n"));
     g_print(_("  --choose-share      Ask which screen or window to share (for\n"
@@ -659,7 +659,7 @@ void ob_restart_other(const gchar *path)
     /* a Wayland compositor can't be replaced without its clients going
        away, so this is a restart of owlbox itself */
     g_message("Restarting another window manager is not possible with "
-              "Wayland, restarting owlbox instead");
+              "Wayland, restarting Owlbox instead");
     ob_restart();
 }
 

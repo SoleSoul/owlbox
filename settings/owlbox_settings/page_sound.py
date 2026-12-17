@@ -269,7 +269,7 @@ class SoundPages:
                 "parec", "--device=" + dev["name"], "--raw",
                 "--format=s16le", "--channels=1",
                 "--rate=%d" % LEVEL_RATE, "--latency-msec=50",
-                "--client-name=owlbox Settings",
+                "--client-name=Owlbox Settings",
                 "--stream-name=Input level")
         except GLib.Error:
             return

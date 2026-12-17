@@ -291,13 +291,13 @@ class InputPages:
             return
         keys = ", ".join(key_label(b.key) for b in missing)
         if self.rc.is_openbox_file():
-            text = _("owlbox has default bindings this Openbox file doesn't: "
-                     "%s.  Use separate settings for owlbox (above) to add "
+            text = _("Owlbox has default bindings this Openbox file doesn't: "
+                     "%s.  Use separate settings for Owlbox (above) to add "
                      "them.") % keys
             box.append(label(text))
             box.get_first_child().set_wrap(True)
             return
-        lab = label(_("owlbox has default bindings your settings don't: %s.")
+        lab = label(_("Owlbox has default bindings your settings don't: %s.")
                     % keys)
         lab.set_wrap(True)
         lab.set_hexpand(True)

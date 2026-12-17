@@ -7,7 +7,7 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 - **Stop copying owbox's settings**, in March 2027: `data/migrate-owbox`,
   its lines in `data/owlbox-session` and `meson.build`, and
   `check_rename()` in `tests/settings_test.py`.
-- **More of owlbox Settings**: mouse bindings, the menus, per-application
+- **More of Owlbox Settings**: mouse bindings, the menus, per-application
   rules, margins, monitor arrangement by dragging.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
   other GPUs.
@@ -17,11 +17,11 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   hand: output management that fails halfway, pointer constraints,
   decoration mode changes, removing a workspace and its coordinates,
   paired `_NET_WM_STATE` changes, and a decimal-comma locale.
-- **Messages at run time**: `g_message()` while owlbox runs is queued for a
+- **Messages at run time**: `g_message()` while Owlbox runs is queued for a
   dialog that is never shown, or logged (Openbox calls
   `ob_debug_show_prompts()` in its event loop).
 - **HiDPI decorations**: render frames, menus and popups at the output's
-  scale too, with the same code as owlbox's scale (obrender drawing at a
+  scale too, with the same code as Owlbox's scale (obrender drawing at a
   factor), so they're sharp on outputs at scale 2 and fractional scales.
 - **Touchpad gestures as bindings**, for example
   `<mousebind button="Swipe3Left" action="Gesture">` in rc.xml.

@@ -41,7 +41,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
                      SoundPages, AutostartPages, DefaultsPages, OtherPages,
                      Gtk.ApplicationWindow):
     def __init__(self, app, rc):
-        super().__init__(application=app, title=_("owlbox Settings"))
+        super().__init__(application=app, title=_("Owlbox Settings"))
         self.set_default_size(920, 650)
         self.rc = rc
         self.keys = KeyBindings(self.rc)
@@ -276,7 +276,7 @@ class SettingsWindow(LookPages, WindowsPages, PanelsPages, InputPages,
             self.notice_text.set_label(
                 _("Editing your Openbox configuration. These changes also "
                   "apply to Openbox."))
-            self.notice_button.set_label(_("Use a separate owlbox file"))
+            self.notice_button.set_label(_("Use a separate Owlbox file"))
             self.notice_button.set_visible(True)
 
     def on_make_copy(self, *args):
@@ -414,7 +414,7 @@ class SettingsApp(Gtk.Application):
         if not win:
             path = self.path or running_config() or find_config()
             if path is None:
-                message = _("No rc.xml found, is owlbox installed?")
+                message = _("No rc.xml found, is Owlbox installed?")
             else:
                 try:
                     rc = RcXml(path)

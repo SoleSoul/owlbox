@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=owlbox
+Name=Owlbox
 Comment=A Wayland session based on Openbox
 Exec=@bindir@/owlbox-session
 TryExec=@bindir@/owlbox

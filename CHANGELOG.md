@@ -1,13 +1,13 @@
 # Changelog
 
-owlbox was called owbox until 0.9.0. The older entries use the new name.
+Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ## Unreleased
 
 ### New
 
 - **Moonrise** is the new default theme. Your own choice of theme stays.
-- **Moonrise Light** and the classic Openbox themes are in owlbox Settings,
+- **Moonrise Light** and the classic Openbox themes are in Owlbox Settings,
   under Window Theme.
 
 ### Fixed
@@ -18,11 +18,11 @@ owlbox was called owbox until 0.9.0. The older entries use the new name.
 
 ## 0.10.0 (2026-12-15)
 
-**owbox is now called owlbox.** Your settings are copied to
+**Owbox is now called Owlbox.** Your settings are copied to
 `~/.config/owlbox` the first time you log in. If your own scripts or waybar
-configuration mention owbox, change the name there.
+configuration mention `owbox`, change the name there.
 
-### New in owlbox Settings
+### New in Owlbox Settings
 
 - **Default Applications:** choose your browser, file manager, terminal and
   more.
@@ -49,7 +49,7 @@ configuration mention owbox, change the name there.
 ### New
 
 - **Brightness of external monitors:** use the brightness keys, or the
-  sliders in owlbox Settings under Displays. This needs `ddcutil`.
+  sliders in Owlbox Settings under Displays. This needs `ddcutil`.
 - **Sound page** in Settings: choose the output and input devices, and their
   volume.
 - **Other Settings page:** opens the programs for the network, Bluetooth,
@@ -101,7 +101,7 @@ configuration mention owbox, change the name there.
 
 ### New
 
-- **Launcher & Panels page** in owlbox Settings: choose the launcher, the
+- **Launcher & Panels page** in Owlbox Settings: choose the launcher, the
   panels and the key that shows them.
 - **Autostart page:** switch the applications and services that start with
   the session on or off.
@@ -111,7 +111,7 @@ configuration mention owbox, change the name there.
 ### Fixed
 
 - Settings opens at once the first time too.
-- Reloading rc.xml with a panel running could crash owlbox.
+- Reloading rc.xml with a panel running could crash Owlbox.
 - GrowToEdge could get stuck short of an edge with a terminal.
 - Tapping Super again closes rofi.
 - Changing the Super key's binding in Settings keeps its launcher.
@@ -121,7 +121,7 @@ configuration mention owbox, change the name there.
 ### New
 
 - **Matching title bars:** GTK 4 applications get the same title bar buttons
-  and clicks as other windows. You can turn it off in owlbox Settings, under
+  and clicks as other windows. You can turn it off in Owlbox Settings, under
   Applications.
 - A snapped window goes back to its half or quarter after being maximized.
 
@@ -136,7 +136,7 @@ configuration mention owbox, change the name there.
 ### New
 
 - **Look of applications:** choose the theme, light or dark, icons, cursors
-  and fonts in owlbox Settings, under Applications. Qt applications follow it
+  and fonts in Owlbox Settings, under Applications. Qt applications follow it
   too.
 
 ### Changed
@@ -145,7 +145,7 @@ configuration mention owbox, change the name there.
   choose "Where there is room" in Settings.
 - New windows, launchers and popups open on the monitor in use, not on the
   primary one.
-- owlbox uses the same icons and cursors as the applications.
+- Owlbox uses the same icons and cursors as the applications.
 
 ## 0.3.2 (2026-10-21)
 
@@ -153,14 +153,14 @@ configuration mention owbox, change the name there.
 
 - The screen sharing menu offers only what the application asked for, windows
   or screens. Restart xdg-desktop-portal-wlr after updating.
-- Messages of the programs owlbox starts go to the journal
+- Messages of the programs Owlbox starts go to the journal
   (`journalctl -t owlbox`).
 
 ### Fixed
 
 - Dialogs like Thunar's Rename open over their application.
 - The pointer starts in the middle of the screen.
-- owlbox Settings is no longer mirrored in languages like Hebrew.
+- Owlbox Settings is no longer mirrored in languages like Hebrew.
 
 ## 0.3.1 (2026-10-20)
 
@@ -177,7 +177,7 @@ The first public release.
 
 - **Tap Super** to show the panels and a launcher above your windows. Tap it
   again or press Escape to hide them.
-- **Larger window frames and menus:** set their size in owlbox Settings,
+- **Larger window frames and menus:** set their size in Owlbox Settings,
   under Appearance. Applications keep theirs.
 - **Idle and locking:** the monitors turn off and the screen locks after 10
   minutes, and before suspending. Locking needs a locker, like swaylock.
@@ -188,15 +188,15 @@ The first public release.
 
 ### Fixed
 
-- owlbox could crash when a monitor's scale changed.
+- Owlbox could crash when a monitor's scale changed.
 - Super+E opens the home directory.
 
 ## 0.2.0 (2026-10-19)
 
-- owlbox Settings: appearance (themes with previews), windows, displays,
+- Owlbox Settings: appearance (themes with previews), windows, displays,
   desktops, keyboard, mouse and touchpad, key bindings and autostart, with
   help moving from Openbox.
-- Screen sharing of monitors and windows, with owlbox's own menu to choose
+- Screen sharing of monitors and windows, with Owlbox's own menu to choose
   what to share, and 32 bit capture formats on GPUs that prefer 24 bit
   (NVIDIA).
 - Fixes from daily use: submenus, menus closed with the keyboard, client

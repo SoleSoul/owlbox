@@ -55,13 +55,13 @@ For X applications, install `xorg-xwayland`.
 - **Try it in a window** with `owlbox --no-autostart` inside a Wayland or X
   session. To keep apps like Thunar on the right desktop, use a
   [separate session bus](docs/GUIDE.md#trying-owlbox-in-a-window).
-- **Start a full session** by choosing **owlbox** at login or running
+- **Start a full session** by choosing **Owlbox** at login or running
   `owlbox-session` from a text console.
 
 ## First steps
 
 With the default menu, right-click the desktop to browse installed applications.
-Choose **owlbox → Settings** or run `owlbox-settings`. Press **Ctrl+F** to
+Choose **Owlbox → Settings** or run `owlbox-settings`. Press **Ctrl+F** to
 find a setting and **Enter** to open the first match.
 
 | Default shortcut | Action |
@@ -82,7 +82,7 @@ Owlbox looks for `rc.xml` and `menu.xml` in `~/.config/owlbox/` first, then
 in `~/.config/openbox/`. By default, it reloads `rc.xml` when you save it.
 
 - **Share one file.** Openbox ignores the [`<owlbox>` section](docs/CONFIG.md).
-- **Keep changes local to Owlbox.** In Settings, choose **Use a separate owlbox file**
+- **Keep changes local to Owlbox.** In Settings, choose **Use a separate Owlbox file**
   before editing `rc.xml`.
 
 See the [migration guide](docs/GUIDE.md#migrating-from-openbox) for startup

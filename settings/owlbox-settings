@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# owlbox Settings: owlbox's (and Openbox's) settings in a window.
+# Owlbox Settings: Owlbox's (and Openbox's) settings in a window.
 #   owlbox-settings [RC.XML]
 import os
 import sys

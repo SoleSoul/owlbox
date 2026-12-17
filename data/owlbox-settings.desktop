@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=owlbox Settings
-Comment=Themes, windows, keyboard, mouse, displays and key bindings of owlbox
+Name=Owlbox Settings
+Comment=Themes, windows, keyboard, mouse, displays and key bindings of Owlbox
 Exec=owlbox-settings
 Icon=preferences-desktop
 Terminal=false

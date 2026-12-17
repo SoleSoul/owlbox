@@ -80,7 +80,7 @@ class DefaultRow:
             env = os.environ.get("TERMINAL")
             notes = []
             if env:
-                notes.append(_("TERMINAL=%s is set, owlbox runs it instead") %
+                notes.append(_("TERMINAL=%s is set, Owlbox runs it instead") %
                              env)
             # GLib looks for it first, before a list of terminals that
             # leaves many out (foot): without it, GTK applications such as

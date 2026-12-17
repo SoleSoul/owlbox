@@ -27,7 +27,7 @@ class AutostartPages:
     def page_autostart(self):
         scroll, box = page_box()
         box.append(section(_("Programs to start")))
-        box.append(label(_("These run when owlbox starts (from %s).")
+        box.append(label(_("These run when Owlbox starts (from %s).")
                          % autostart.user_path().replace(
                              os.path.expanduser("~"), "~", 1),
                          css="dim-label"))
@@ -64,7 +64,7 @@ class AutostartPages:
         self.services_list = self.boxed_list()
         box.append(self.services_list)
 
-        more = label(_("owlbox also starts an authentication agent (for "
+        more = label(_("Owlbox also starts an authentication agent (for "
                        "administrator passwords) if one is installed.  "
                        "Notifications, file choosers and the launcher start "
                        "when they are needed."), css="dim-label")

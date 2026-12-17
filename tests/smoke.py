@@ -287,7 +287,7 @@ def test_reload_recovery(out):
               len(d["names"]) == 6 and
               run(out, OWLBOX, "--msg", "config-file").stdout.strip() == rc, d)
     def syntax_dialog():
-        return [w["title"] for w in windows(out)] == ["owlbox Syntax Error"]
+        return [w["title"] for w in windows(out)] == ["Owlbox Syntax Error"]
 
     log = open(os.path.join(out, "cache", "owlbox", "owlbox.log"),
                errors="replace").read()

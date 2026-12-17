@@ -1,4 +1,4 @@
-// waybar for owlbox: a thin bar along the top with the time and the
+// waybar for Owlbox: a thin bar along the top with the time and the
 // machine's state, and the open windows in the middle of the bottom.
 //
 // Copy it, with style.css, to ~/.config/waybar/, and start waybar with the

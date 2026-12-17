@@ -380,7 +380,7 @@ static gboolean send_command(const gchar *command, GPtrArray *reply)
     gboolean ok = FALSE;
 
     if (!path) {
-        g_printerr("owlbox is not running (WAYLAND_DISPLAY is not set)\n");
+        g_printerr("Owlbox is not running (WAYLAND_DISPLAY is not set)\n");
         return FALSE;
     }
     client = g_socket_client_new();
@@ -388,7 +388,7 @@ static gboolean send_command(const gchar *command, GPtrArray *reply)
     conn = g_socket_client_connect(client, G_SOCKET_CONNECTABLE(addr),
                                    NULL, &e);
     if (!conn) {
-        g_printerr("Unable to connect to owlbox at %s: %s\n", path,
+        g_printerr("Unable to connect to Owlbox at %s: %s\n", path,
                    e->message);
         g_error_free(e);
     } else {

@@ -1,4 +1,4 @@
-# Environment variables for owlbox sessions, read by owlbox-session.  Copy
+# Environment variables for Owlbox sessions, read by owlbox-session.  Copy
 # this to ~/.config/owlbox/environment to set your own.
 #
 # Run applications natively on Wayland where they can.
@@ -11,5 +11,5 @@
 #export XKB_DEFAULT_LAYOUT=us
 #
 # The terminal emulator the menu and applications run (owlbox-terminal),
-# instead of the one chosen in owlbox Settings' Default Applications page.
+# instead of the one chosen in Owlbox Settings' Default Applications page.
 #export TERMINAL=alacritty

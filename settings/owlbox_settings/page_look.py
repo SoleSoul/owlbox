@@ -68,7 +68,7 @@ class LookPages:
     def page_appearance(self):
         scroll, box = page_box()
         box.append(section(_("Size")))
-        box.append(row(_("Size of owlbox"), self.scale_dropdown(),
+        box.append(row(_("Size of Owlbox"), self.scale_dropdown(),
                        _("Window frames, menus and popups.  Applications "
                          "keep their size, the Displays page scales "
                          "everything.")))
@@ -155,11 +155,11 @@ class LookPages:
         box.append(section(_("Title bars drawn by applications")))
         follow = Gtk.Switch(active=desktop.titlebars_follow())
         follow.connect("notify::active", self.on_titlebars_follow)
-        box.append(row(_("Like owlbox's title bars"), follow,
+        box.append(row(_("Like Owlbox's title bars"), follow,
                        _("GTK 4 and libadwaita applications draw their own "
-                         "title bar.  This gives it owlbox's buttons, on the "
+                         "title bar.  This gives it Owlbox's buttons, on the "
                          "same sides, and what double, middle and right "
-                         "clicks on owlbox's title bars do.  It writes "
+                         "clicks on Owlbox's title bars do.  It writes "
                          "button-layout and action-*-click-titlebar of "
                          "org.gnome.desktop.wm.preferences (GNOME's "
                          "too), and GTK's settings.ini.  Turning it off "
@@ -249,7 +249,7 @@ class LookPages:
             text = _("Qt applications use QT_QPA_PLATFORMTHEME=%s, so they "
                      "don't follow these settings%s.  Remove it from where "
                      "it is set (a shell's startup file, "
-                     "~/.config/owlbox/environment) and log in again; owlbox "
+                     "~/.config/owlbox/environment) and log in again; Owlbox "
                      "then uses Qt's GTK theme.") % (
                          platform, _(", and it isn't installed")
                          if tool else "")
@@ -272,7 +272,7 @@ class LookPages:
                  "owlbox/cursor/size": _("cursor size %s")}
         button = Gtk.Button(label=_("Use the applications' ones"))
         r = row(_("Icons and cursor"), button,
-                _("owlbox uses its own: %s.  Application Style sets "
+                _("Owlbox uses its own: %s.  Application Style sets "
                   "them for everything.") %
                 ", ".join(names[p] % v for p, v in own))
 

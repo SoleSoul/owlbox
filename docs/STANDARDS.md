@@ -1,13 +1,13 @@
 # Standards
 
-The specifications owlbox follows, and how far. Gaps that are planned are in
+The specifications Owlbox follows, and how far. Gaps that are planned are in
 [ROADMAP.md](ROADMAP.md), the ones left out on purpose are explained in
 [DECISIONS.md](DECISIONS.md). The Openbox formats (rc.xml, menu.xml,
 themes) are in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Wayland protocols
 
-owlbox offers these, with wlroots 0.20's implementations, each at the
+Owlbox offers these, with wlroots 0.20's implementations, each at the
 newest version wlroots has:
 
 | Area | Protocols |
@@ -24,7 +24,7 @@ transient-seat and xdg-toplevel-tag.
 ## X applications (ICCCM and EWMH)
 
 X applications run in Xwayland, whose window manager is wlroots' xwm.
-owlbox handles what xwm passes on:
+Owlbox handles what xwm passes on:
 
 - ICCCM: WM_CLASS, WM_WINDOW_ROLE, WM_TRANSIENT_FOR, WM_NORMAL_HINTS,
   WM_HINTS (input, urgency, initial state, window group), WM_TAKE_FOCUS,
@@ -50,9 +50,9 @@ ignored, as in Openbox.
 | Startup notification | an xdg-activation token in `XDG_ACTIVATION_TOKEN` and `DESKTOP_STARTUP_ID`; X applications that return it in `_NET_STARTUP_ID` open on their desktop |
 | Desktop Menu | not followed: the applications menu goes by the desktop entries' main category, without `applications.menu` files |
 | Idle inhibition | `org.freedesktop.ScreenSaver` (Inhibit, UnInhibit, SimulateUserActivity, GetActive, Lock, ActiveChanged) on the session bus |
-| xdg-desktop-portal | `owlbox-portals.conf`: xdg-desktop-portal-wlr for Screenshot and ScreenCast, xdg-desktop-portal-gtk for the rest (its Inhibit uses owlbox's ScreenSaver) |
-| MIME Applications Associations | owlbox Settings' Default Applications page writes `mimeapps.list` through GIO; Super+E opens the home folder with `xdg-open` |
-| xdg-terminal-exec | `owlbox-terminal` uses it after `$TERMINAL`, or reads `xdg-terminals.list` itself when it isn't installed (TerminalArgExec, actions, the desktop's own lists); owlbox Settings writes the list |
+| xdg-desktop-portal | `owlbox-portals.conf`: xdg-desktop-portal-wlr for Screenshot and ScreenCast, xdg-desktop-portal-gtk for the rest (its Inhibit uses Owlbox's ScreenSaver) |
+| MIME Applications Associations | Owlbox Settings' Default Applications page writes `mimeapps.list` through GIO; Super+E opens the home folder with `xdg-open` |
+| xdg-terminal-exec | `owlbox-terminal` uses it after `$TERMINAL`, or reads `xdg-terminals.list` itself when it isn't installed (TerminalArgExec, actions, the desktop's own lists); Owlbox Settings writes the list |
 
 ## systemd and logind
 
@@ -61,7 +61,7 @@ ignored, as in Openbox.
   `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`, `XDG_SESSION_DESKTOP`)
   imported into systemd and D-Bus activation.
 - logind: Lock locks the screen, PrepareForSleep locks it before
-  suspending (with a delay inhibitor), and owlbox sets the session's
+  suspending (with a delay inhibitor), and Owlbox sets the session's
   IdleHint and LockedHint. Idle inhibitors (`systemd-inhibit --what=idle`)
   are left to logind, for its IdleAction: they don't keep the monitors on. Unlock is ignored: with
   ext-session-lock only the screen locker unlocks.

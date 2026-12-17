@@ -26,7 +26,7 @@ For panels, launchers and other optional programs, see
 
 ## Starting
 
-Choose the *owlbox* session in a
+Choose the *Owlbox* session in a
 [display manager](https://wiki.archlinux.org/title/Display_manager) that
 supports Wayland sessions, or run `owlbox-session` from a
 [virtual console](https://wiki.archlinux.org/title/Linux_console).
@@ -40,7 +40,7 @@ Owlbox starts the [user](https://wiki.archlinux.org/title/Systemd/User) unit
 user services that belong to the graphical session (for example
 `waybar.service`) start and stop with it.
 
-### Trying owlbox in a window
+### Trying Owlbox in a window
 
 Run `owlbox --no-autostart` inside a Wayland or X session to skip startup
 programs. Both desktops still share a D-Bus session. If you open Thunar
@@ -68,7 +68,7 @@ The two sessions still share configuration files.
 
 ### Owlbox Settings
 
-Right-click the desktop and choose *owlbox → Settings* in the default menu,
+Right-click the desktop and choose *Owlbox → Settings* in the default menu,
 or run `owlbox-settings`. Press **Ctrl+F** to find a page or setting and
 **Enter** to open the first match.
 
@@ -130,7 +130,7 @@ For session variables, see the [example environment file](../data/environment).
 ### Migrating from Openbox
 
 When Settings opens your Openbox `rc.xml`, edits affect both desktops.
-Choose *Use a separate owlbox file* before editing to give Owlbox its own
+Choose *Use a separate Owlbox file* before editing to give Owlbox its own
 copy. When using system defaults, the first change creates a personal copy.
 
 Owlbox skips `~/.config/openbox/autostart`. The *Autostart* page lists

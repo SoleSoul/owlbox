@@ -1,12 +1,12 @@
-# owlbox architecture
+# Owlbox architecture
 
-owlbox is built from the code of Openbox 3.6 (github.com/Mikachu/openbox,
-commit ebfa727 of 2026-06-02, its latest when owlbox started), with
+Owlbox is built from the code of Openbox 3.6 (github.com/Mikachu/openbox,
+commit ebfa727 of 2026-06-02, its latest when Owlbox started), with
 its X11 layer replaced by wlroots. The window management modules (client,
 focus, stacking, placement, menus, actions, moveresize, keyboard and mouse
 bindings, config) are Openbox's files, changed as little as possible. New
 modules emulate what those modules expected from X. Knowing Openbox's
-source is the best preparation for working on owlbox. Where a function has
+source is the best preparation for working on Owlbox. Where a function has
 the same name as in Openbox, it does the same thing.
 
 ## The source
@@ -67,7 +67,7 @@ ref/                (gitignored) Openbox, wlroots and xdg-desktop-portal-wlr
 
 ## The main loop
 
-Openbox runs on a glib main loop, with timeouts everywhere. owlbox keeps it:
+Openbox runs on a glib main loop, with timeouts everywhere. Owlbox keeps it:
 `server.c` adds the Wayland event loop's fd to the GMainLoop as a GSource,
 whose prepare step flushes clients. wlroots timers and glib timeouts both
 work, and Openbox's `g_timeout_add` code is unchanged.
@@ -81,7 +81,7 @@ again: shutdown(reconfig=TRUE), then startup(reconfig=TRUE).
 
 ## How X concepts became Wayland ones
 
-| Openbox (X11) | owlbox |
+| Openbox (X11) | Owlbox |
 |---|---|
 | XEvent | `ObEvent` (event.h), made by seat.c from wlroots input |
 | X windows for frames, menus, popups | `ObFWin` (fwin.c), a scene tree with a background color or a painted buffer, children, a border, clipped to its ancestors like X |
@@ -91,7 +91,7 @@ again: shutdown(reconfig=TRUE), then startup(reconfig=TRUE).
 | XSetInputFocus, FocusIn/FocusOut | `seat_focus_client()` → `event_focus_changed()` |
 | focus revert when the focused window unmaps | `client_hide()` schedules a `focus_fallback()` |
 | passive grabs on the frame | seat.c: a press goes to Openbox's bindings first when the frame context has a binding for it, and the rest is "replayed" (forwarded) to the client |
-| active grabs (grab.c) | flags: owlbox keeps the keyboard or pointer events |
+| active grabs (grab.c) | flags: Owlbox keeps the keyboard or pointer events |
 | XRestackWindows | `stacking.c` `sync_scene()`: the scene trees follow `stacking_list` |
 | Xinerama heads | outputs (output.c), sorted left to right |
 | _NET_WM_STRUT_PARTIAL | X struts stay desktop-wide. Layer-shell exclusive zones reduce each output's usable area (layers.c) |
@@ -142,20 +142,20 @@ each event, the way the X server's grabs and event masks did:
   isn't sent to the client, and neither is its release; other keys are
   forwarded.
 - A button press inside a frame element (titlebar, handle, buttons), or one
-  with a binding in the Frame context, belongs to owlbox: its release and the
+  with a binding in the Frame context, belongs to Owlbox: its release and the
   motion until then go to the same place. Presses in the client go to
   Openbox's bindings (Client context) and are then forwarded with
   `mouse_replay_pointer()`, unless a binding grabbed the pointer.
 - A client that got a press keeps the pointer until its buttons are up
   (Wayland's implicit grab): a pointer grab that begins meanwhile, such as
   a menu an application asked for, takes the pointer after the release.
-  A client gives its press to owlbox when it asks to be moved or resized,
+  A client gives its press to Owlbox when it asks to be moved or resized,
   or for its window menu (`seat_pointer_take_press()`).
 - Scrolling becomes X buttons 4 to 7, so Openbox's Up/Down/Left/Right mouse
   bindings work.
 - The state given to bindings has its button masks removed, like Openbox's
   `event_hack_mods()`.
-- Keys that owlbox doesn't use go to the input method while it holds the
+- Keys that Owlbox doesn't use go to the input method while it holds the
   keyboard (ime.c), except those of its own virtual keyboard, which go to
   the client.
 - The seat always has a keyboard with a keymap, as it always offers one: a
@@ -163,7 +163,7 @@ each event, the way the X server's grabs and event masks did:
   first), and when the seat's keyboard goes away, the real keyboard used
   last takes over, or a fallback keyboard with the configured keymap and
   no keys (`seat_keyboard_replace`).
-- A tablet's pen moves the cursor and is a pointer for owlbox: its tip is
+- A tablet's pen moves the cursor and is a pointer for Owlbox: its tip is
   the left button, its buttons are the middle, right and side buttons, so
   bindings, frames and menus work with it. A client surface that supports
   tablet-v2 gets the pen's events (`notify_enter`, `notify_button` in
@@ -214,7 +214,7 @@ Openbox's X-isms are emulated:
 Fonts use pango-cairo at 96 dpi with slight hinting and grayscale
 antialiasing, like Xft's defaults.
 
-owlbox's scale (`<owlbox><scale>`) is the instance's `RrInstanceSetScale()`,
+Owlbox's scale (`<owlbox><scale>`) is the instance's `RrInstanceSetScale()`,
 set before rc.xml's fonts are opened (`config_read_scale()`, then the rest
 of the file). Theme sizes go through `RrScaleInt()`, one pixel lines are
 `RrLineWidth()` wide, masks are resampled into coverage (`mask.c`), and the
@@ -222,7 +222,7 @@ sizes hardcoded in Openbox's popups, menus and dialogs use `ob_scaled()`.
 
 ## Testing hooks
 
-- `WLR_BACKENDS=headless` (tests/headless.sh) runs owlbox without
+- `WLR_BACKENDS=headless` (tests/headless.sh) runs Owlbox without
   hardware. grim takes screenshots through screencopy.
 - `owlbox-input` (tools/) sends pointer and keyboard input with the virtual
   pointer and keyboard protocols.

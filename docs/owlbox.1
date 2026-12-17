@@ -1,4 +1,4 @@
-.TH OWLBOX 1 "2026" "owlbox 0.10.0" "User Commands"
+.TH OWLBOX 1 "2026" "Owlbox 0.10.0" "User Commands"
 .SH NAME
 owlbox \- a stacking Wayland compositor based on Openbox
 .SH SYNOPSIS
@@ -24,10 +24,10 @@ owlbox \- a stacking Wayland compositor based on Openbox
 is a Wayland compositor built from Openbox's window management code.  It
 reads Openbox's configuration files, themes and menus, and behaves like
 Openbox, key and mouse bindings included.  X applications run through
-Xwayland.  owlbox is an independent project, not Openbox, and isn't
-affiliated with the Openbox developers: report problems with it to owlbox.
+Xwayland.  Owlbox is an independent project, not Openbox, and isn't
+affiliated with the Openbox developers: report problems with it to Owlbox.
 .PP
-Start it from a display manager (the \fBowlbox\fR session) or from a text
+Start it from a display manager (the \fBOwlbox\fR session) or from a text
 console with \fBowlbox-session\fR, which reads the environment files first.
 Run inside another Wayland or X session, it opens a window of its own.
 .SH OPTIONS
@@ -48,21 +48,21 @@ Run CMD after starting.
 Don't run the autostart script and the XDG autostart applications.
 .TP
 .B \-\-reconfigure
-Tell the running owlbox to reload its configuration.
+Tell the running Owlbox to reload its configuration.
 .TP
 .B \-\-restart
 The same as \-\-reconfigure: a Wayland compositor can't restart without
 closing its windows.
 .TP
 .B \-\-exit
-Tell the running owlbox to exit.
+Tell the running Owlbox to exit.
 .TP
 .B \-\-choose\-share
 Show the menu of monitors and windows to share and print the choice, for
 xdg\-desktop\-portal\-wlr.
 .TP
 .BI \-\-msg " COMMAND"
-Send a command to the running owlbox and print the reply, see
+Send a command to the running Owlbox and print the reply, see
 \fBCOMMANDS\fR.
 .TP
 .B \-\-debug
@@ -75,7 +75,7 @@ Print debugging messages about focus.
 Print wlroots' debugging messages.
 .SH CONFIGURATION
 \fBowlbox\-settings\fR changes the settings in a window.
-owlbox reads Openbox's files.  Each is looked for in
+Owlbox reads Openbox's files.  Each is looked for in
 \fI~/.config/owlbox\fR, then \fI~/.config/openbox\fR, then the same
 directories under each of \fB$XDG_CONFIG_DIRS\fR (\fI/etc/xdg\fR):
 .TP
@@ -83,17 +83,17 @@ directories under each of \fB$XDG_CONFIG_DIRS\fR (\fI/etc/xdg\fR):
 The configuration, see
 .UR http://openbox.org/wiki/Help:Configuration
 .UE .
-owlbox's additions are in an \fB<owlbox>\fR section, which Openbox ignores;
+Owlbox's additions are in an \fB<owlbox>\fR section, which Openbox ignores;
 the installed rc.xml describes them.  \fB<owlbox><scale>\fR draws window
 frames, menus and popups larger than the theme, applications keep their
 size.  The file is reloaded when it changes.
 .TP
 .I menu.xml
-The menus.  owlbox's built\-in \fBapplications\-menu\fR lists the installed
+The menus.  Owlbox's built\-in \fBapplications\-menu\fR lists the installed
 applications by category.
 .TP
 .I autostart
-A shell script run when owlbox starts (only from the owlbox directories,
+A shell script run when Owlbox starts (only from the owlbox directories,
 Openbox's autostart usually starts X programs).  Applications in the XDG
 autostart directories are started too.
 .TP
@@ -106,8 +106,8 @@ Owlbox looks for Openbox themes (\fINAME/openbox\-3/themerc\fR) in
 \fI~/.themes\fR and the XDG data directories' \fIthemes\fR subdirectories
 before trying its bundled themes in \fI/usr/share/owlbox/themes\fR.
 .SH COMMANDS
-\fBowlbox \-\-msg\fR sends a command over owlbox's socket
-(\fB$OWLBOX_SOCK\fR, set for programs owlbox runs).  The reply starts with
+\fBowlbox \-\-msg\fR sends a command over Owlbox's socket
+(\fB$OWLBOX_SOCK\fR, set for programs Owlbox runs).  The reply starts with
 \fBok\fR or \fBerror\fR.
 .TP
 .B reconfigure\fR, \fBexit
@@ -132,9 +132,9 @@ The desktops and the current one, as JSON.
 The monitors, one JSON object per line.
 .TP
 .B config\-file
-The path of the rc.xml owlbox loaded.
+The path of the rc.xml Owlbox loaded.
 .SH ENVIRONMENT
-owlbox sets \fBWAYLAND_DISPLAY\fR, \fBDISPLAY\fR (for X applications),
+Owlbox sets \fBWAYLAND_DISPLAY\fR, \fBDISPLAY\fR (for X applications),
 \fBXDG_CURRENT_DESKTOP\fR=owlbox (if not set), \fBXDG_SESSION_TYPE\fR,
 \fBQT_QPA_PLATFORMTHEME\fR=gtk3 (if not set, so that Qt applications follow
 the desktop's look) and \fBOWLBOX_SOCK\fR for the programs it runs, and
@@ -173,7 +173,7 @@ The default rc.xml binds it to Print, Shift+Print and Alt+Print.
 .I ~/.cache/owlbox/owlbox.log
 The log of the last run.
 .PP
-When owlbox runs on a console, the messages of the programs it starts go to
+When Owlbox runs on a console, the messages of the programs it starts go to
 the systemd journal, under the identifier \fBowlbox\fR
 (\fBjournalctl \-t owlbox \-b\fR).
 .SH SEE ALSO

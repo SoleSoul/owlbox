@@ -6,14 +6,14 @@
      The root menu (right click on the desktop).  A ~/.config/openbox/menu.xml
      is used when there is no ~/.config/owlbox/menu.xml.
 
-     Menus built into owlbox that can be used here:
+     Menus built into Owlbox that can be used here:
        applications-menu          the installed applications, by category
        client-list-combined-menu  the windows on each desktop
        client-list-menu           the same, a submenu per desktop -->
 
 <openbox_menu xmlns="http://openbox.org/3.4/menu">
 
-<menu id="owlbox-menu" label="owlbox">
+<menu id="owlbox-menu" label="Owlbox">
   <item label="Settings" icon="preferences-desktop">
     <action name="Execute">
       <command>owlbox-settings</command>
@@ -62,7 +62,7 @@
   </item>
 </menu>
 
-<menu id="root-menu" label="owlbox">
+<menu id="root-menu" label="Owlbox">
   <item label="Terminal" icon="utilities-terminal">
     <action name="Execute">
       <command>owlbox-terminal</command>

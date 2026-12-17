@@ -1,4 +1,4 @@
-# Programs to run when owlbox starts, a shell script.  Copy this to
+# Programs to run when Owlbox starts, a shell script.  Copy this to
 # ~/.config/owlbox/autostart to run your own.  Applications in the XDG
 # autostart directories (~/.config/autostart) are started too.
 #

@@ -134,7 +134,7 @@ class PanelsPages:
         conf = os.path.join(os.environ.get("XDG_CONFIG_HOME") or
                             os.path.expanduser("~/.config"), "waybar")
         if cmd == "waybar" and examples and not os.path.isdir(conf):
-            box.append(label(_("owlbox's configuration for waybar, made for "
+            box.append(label(_("Owlbox's configuration for waybar, made for "
                                "the panels key, is in %s.  Copy it to %s to "
                                "use it.") %
                              (examples, conf.replace(os.path.expanduser("~"),

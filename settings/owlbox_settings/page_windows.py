@@ -133,7 +133,7 @@ class WindowsPages:
         scroll, box = page_box()
         outputs = owlbox_outputs()
         if not outputs:
-            box.append(label(_("owlbox isn't running, the monitors can be "
+            box.append(label(_("Owlbox isn't running, the monitors can be "
                                "set while it is."), css="dim-label"))
             self.idle_section(box)
             return scroll

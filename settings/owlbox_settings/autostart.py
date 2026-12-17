@@ -24,39 +24,39 @@ from .rcxml import config_home, config_dirs  # noqa: E402
 # programs made for X that Openbox setups start, and what does their job
 # under Wayland
 X_PROGRAMS = {
-    "xcompmgr": _("not needed, owlbox composites itself"),
-    "compton": _("not needed, owlbox composites itself"),
-    "picom": _("not needed, owlbox composites itself"),
+    "xcompmgr": _("not needed, Owlbox composites itself"),
+    "compton": _("not needed, Owlbox composites itself"),
+    "picom": _("not needed, Owlbox composites itself"),
     "nitrogen": _("for a wallpaper use swaybg"),
     "feh": _("for a wallpaper use swaybg"),
-    "hsetroot": _("for a wallpaper use swaybg, or Background in owlbox's "
+    "hsetroot": _("for a wallpaper use swaybg, or Background in Owlbox's "
                   "settings"),
-    "xsetroot": _("use the background color in owlbox's settings"),
+    "xsetroot": _("use the background color in Owlbox's settings"),
     "tint2": _("an X panel, use waybar"),
     "lxpanel": _("an X panel, use waybar"),
     "xfce4-panel": _("use waybar, or a Wayland build of xfce4-panel"),
-    "xset": _("not needed, owlbox turns the monitors off when idle "
+    "xset": _("not needed, Owlbox turns the monitors off when idle "
               "(Displays settings)"),
-    "xscreensaver": _("not needed, install swaylock and owlbox locks the "
+    "xscreensaver": _("not needed, install swaylock and Owlbox locks the "
                       "screen with it"),
-    "light-locker": _("not needed, install swaylock and owlbox locks the "
+    "light-locker": _("not needed, install swaylock and Owlbox locks the "
                       "screen with it"),
-    "xss-lock": _("not needed, owlbox locks the screen before suspending"),
-    "xautolock": _("not needed, owlbox locks the screen when idle"),
-    "xfce4-power-manager": _("X only, owlbox turns the monitors off when "
+    "xss-lock": _("not needed, Owlbox locks the screen before suspending"),
+    "xautolock": _("not needed, Owlbox locks the screen when idle"),
+    "xfce4-power-manager": _("X only, Owlbox turns the monitors off when "
                              "idle"),
     "volumeicon": _("an X tray icon, the volume keys work without it"),
-    "polkit-gnome-authentication-agent-1": _("not needed, owlbox starts a "
+    "polkit-gnome-authentication-agent-1": _("not needed, Owlbox starts a "
                                              "polkit agent"),
-    "lxpolkit": _("not needed, owlbox starts a polkit agent"),
-    "setxkbmap": _("set the keyboard in owlbox's Keyboard settings"),
-    "numlockx": _("turn Num Lock on in owlbox's Keyboard settings"),
-    "xrandr": _("set the monitors in owlbox's Displays settings"),
-    "xmodmap": _("set the keyboard in owlbox's Keyboard settings"),
-    "xbindkeys": _("use owlbox's Key Bindings"),
+    "lxpolkit": _("not needed, Owlbox starts a polkit agent"),
+    "setxkbmap": _("set the keyboard in Owlbox's Keyboard settings"),
+    "numlockx": _("turn Num Lock on in Owlbox's Keyboard settings"),
+    "xrandr": _("set the monitors in Owlbox's Displays settings"),
+    "xmodmap": _("set the keyboard in Owlbox's Keyboard settings"),
+    "xbindkeys": _("use Owlbox's Key Bindings"),
     "unclutter": _("X only"),
-    "xinput": _("set the mouse and touchpad in owlbox's settings"),
-    "synclient": _("set the touchpad in owlbox's settings"),
+    "xinput": _("set the mouse and touchpad in Owlbox's settings"),
+    "synclient": _("set the touchpad in Owlbox's settings"),
 }
 
 
@@ -106,7 +106,7 @@ def commands():
 def add(cmd):
     lines = _read(user_path())
     if not lines:
-        lines = ["# Programs to run when owlbox starts, written by owlbox "
+        lines = ["# Programs to run when Owlbox starts, written by Owlbox "
                  "Settings."]
     if cmd in commands():
         return
@@ -146,7 +146,7 @@ def set_panel(cmd):
                          _plain(l) == old)]
     if cmd:
         if not lines:
-            lines = ["# Programs to run when owlbox starts, written by owlbox "
+            lines = ["# Programs to run when Owlbox starts, written by Owlbox "
                      "Settings."]
         lines.append(cmd + " & " + PANEL_MARK)
     _write(lines)
