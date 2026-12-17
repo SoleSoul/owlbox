@@ -85,6 +85,8 @@ The CHANGELOG is for users. Describe only what users will notice. Group
 related fixes in one entry and update it as needed. Put the most important
 changes first, regardless of commit order. Leave everything else to the
 commit messages.
+Give each entry one fact, in a line or two, and group them under `### New`,
+`### Changed` and `### Fixed`, starting new features with their name in bold.
 
 Keep each document short and current:
 - Say each thing once, in the place above, and link to it elsewhere.
