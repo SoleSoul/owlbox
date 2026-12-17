@@ -62,7 +62,8 @@ window#waybar.top .modules-right {
 #network,
 #pulseaudio,
 #battery,
-#tray {
+#tray,
+#custom-notifications {
     padding: 0 7px;
     color: rgba(230, 230, 234, 0.8);
 }
@@ -78,6 +79,11 @@ window#waybar.top .modules-right {
 
 #battery.warning {
     color: #f5c66b;
+}
+
+/* there are some in swaync's panel */
+#custom-notifications.notification {
+    color: #8ab4f8;
 }
 
 #pulseaudio.muted {

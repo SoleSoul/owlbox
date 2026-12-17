@@ -652,9 +652,11 @@ static void parse_args(gint *argc, gchar **argv)
             remote = "choose-share";
         }
         else if (!strcmp(argv[i], "--msg")) {
-            if (i == *argc - 1) /* no args left */
+            if (i == *argc - 1) { /* no args left */
+                /* it's not meant to start owlbox */
                 g_printerr(_("%s requires an argument\n"), "--msg");
-            else
+                exit(EXIT_FAILURE);
+            } else
                 remote = argv[++i];
         }
         else if (!strcmp(argv[i], "--config-file")) {

@@ -27,7 +27,8 @@
       "network",
       "pulseaudio",
       "battery",
-      "tray"
+      "tray",
+      "custom/notifications"
     ],
 
     "ext/workspaces": {
@@ -96,6 +97,24 @@
     "tray": {
       "icon-size": 16,
       "spacing": 8
+    },
+    "custom/notifications": {
+      // swaync's panel of past notifications, hidden without swaync.  A
+      // right click turns "do not disturb" on and off
+      "exec-if": "command -v swaync-client",
+      "exec": "swaync-client -swb",
+      "return-type": "json",
+      "format": "{icon}",
+      "format-icons": {
+        "default": "\uf0f3",
+        "dnd-notification": "\uf1f6",
+        "dnd-none": "\uf1f6",
+        "dnd-inhibited-notification": "\uf1f6",
+        "dnd-inhibited-none": "\uf1f6"
+      },
+      "on-click": "swaync-client -t -sw",
+      "on-click-right": "swaync-client -d -sw",
+      "escape": true
     }
 
     // More can go in "modules-right", for example an NVIDIA GPU's

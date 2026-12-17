@@ -55,6 +55,8 @@ static ObClient *focus_at_show = NULL;
 static GList *launchers = NULL;
 /*! Ignore the launchers closing, owlbox closes them */
 static gboolean closing = FALSE;
+/*! A panel was pressed since they were shown */
+static gboolean panel_pressed = FALSE;
 /*! The launcher's process, the last one TogglePanels started */
 static GPid launcher_pid = 0;
 
@@ -130,6 +132,7 @@ void panels_show(const gchar *launcher)
     if (shown || seat_is_locked()) return;
     ob_debug("Showing the panels");
     shown = TRUE;
+    panel_pressed = FALSE;
     focus_at_show = focus_client;
 
     /* the dim covers every monitor, fullscreen windows included */
@@ -197,9 +200,15 @@ void panels_hide(void)
 
 void panels_layer_mapped(ObLayerSurface *s)
 {
-    /* a launcher started while they are shown */
-    if (shown && !layers_is_panel(s) && layers_surface_wants_keyboard(s) &&
-        !g_list_find(launchers, s))
+    if (!shown || layers_is_panel(s) || !layers_surface_wants_keyboard(s) ||
+        g_list_find(launchers, s))
+        return;
+    if (panel_pressed)
+        /* opened from a panel (a notification center), which ends this like
+           switching to a window does.  It stays, and closes by itself */
+        panels_hide();
+    else
+        /* a launcher started while they are shown */
         launchers = g_list_prepend(launchers, s);
 }
 
@@ -231,7 +240,11 @@ void panels_pointer_pressed(struct wlr_surface *surface)
 
     if (!shown) return;
     s = surface ? layers_surface_owner(surface) : NULL;
-    if (s && (layers_is_panel(s) || g_list_find(launchers, s)))
+    if (s && layers_is_panel(s)) {
+        panel_pressed = TRUE;
+        return;
+    }
+    if (s && g_list_find(launchers, s))
         return;
     panels_hide();
 }
