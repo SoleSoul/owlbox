@@ -433,7 +433,7 @@ report() {
         if [ -n "$wait" ]; then how="Press c"
         else how="Run owlbox-report --configs"
         fi
-        echo "  $dim$how to use Owlbox's.$off"
+        echo "  $dim$how to choose which of Owlbox's to use (nothing changes until you do).$off"
     fi
 }
 

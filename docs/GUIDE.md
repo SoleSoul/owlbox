@@ -159,9 +159,9 @@ repositories unless marked AUR.
 *Owlbox → Desktop Report* in the menu (or `owlbox-report` in a terminal)
 shows which of the main ones you have, which are missing or not running, and
 the command to install them. It installs nothing itself. Pressing `c` in it
-(or `owlbox-report --configs`) puts Owlbox's configurations for Waybar,
-Fuzzel and *swaync* in place, all or one of them. Files of your own are
-renamed to `NAME.before-owlbox`, never overwritten.
+(or `owlbox-report --configs`) lists Owlbox's configurations for Waybar,
+Fuzzel and *swaync*, to choose all or one of them to put in place. Files of
+your own are renamed to `NAME.before-owlbox`, never overwritten.
 
 | Purpose | Recommended | Alternatives | Notes |
 |---|---|---|---|
