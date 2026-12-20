@@ -197,6 +197,9 @@ Pitfalls seen before:
 - When testing inside the user's Owlbox session, OWLBOX_SOCK points at their
   Owlbox: tests/run.sh unsets it, other commands must too.  Only a DRM
   session updates the D-Bus/systemd environment, keep it that way.
+- Unsetting WAYLAND_DISPLAY doesn't keep a program off the user's screen:
+  Wayland clients then connect to `wayland-0`, the user's session. Run GUI
+  programs in a headless Owlbox, or give them a display that doesn't exist.
 - Give `owlbox-input` and `--msg` a `timeout`. If Owlbox hangs, they hang.
 - Clients started with `tests/run.sh $T ... &` can outlive the headless
   Owlbox (a stray waybar stays on the user's session bus as a tray host).
