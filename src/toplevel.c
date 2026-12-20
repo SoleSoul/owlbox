@@ -74,6 +74,7 @@ static GPtrArray *workspaces = NULL; /* wlr_ext_workspace_handle_v1* */
 
 static struct wl_listener ws_commit;
 static struct wl_listener activation_request;
+static struct wl_listener new_token;
 static struct wl_listener new_dialog;
 static struct wl_listener new_capture_request;
 
@@ -398,12 +399,37 @@ static void handle_ws_commit(struct wl_listener *l, void *data)
 
 /* ---- activation (startup notification) ---- */
 
+/* what Openbox's startup notification knew about a launch: when it was
+   asked for and on which desktop */
+typedef struct {
+    struct wlr_xdg_activation_token_v1 *token;
+    guint32 time;
+    guint desktop;
+    struct wl_listener destroy;
+} ObLaunch;
+
 static void handle_activation_request(struct wl_listener *l, void *data)
 {
     struct wlr_xdg_activation_v1_request_activate_event *ev = data;
+    struct wlr_xdg_toplevel *toplevel;
     ObClient *c = client_from_surface(ev->surface);
+    ObLaunch *la = ev->token->data;
     gboolean user;
 
+    if (!c && (toplevel = wlr_xdg_toplevel_try_from_wlr_surface(ev->surface))
+        && (c = xdg_client_from_toplevel(toplevel)) && !c->managed)
+    {
+        /* a window gives its token before it is mapped, as an X window's
+           _NET_STARTUP_ID: it is the launch the window comes from, which
+           client_manage uses (the token is gone when it is mapped) */
+        if (la) {
+            c->launch_time = la->time;
+            c->launch_desktop = la->desktop;
+            ob_debug("Window to be mapped was launched at %u on desktop %u",
+                     la->time, la->desktop);
+        }
+        return;
+    }
     if (!c || !c->managed) return;
 
     /* a token made from user input in the focused window is like a user
@@ -418,15 +444,6 @@ static void handle_activation_request(struct wl_listener *l, void *data)
     client_activate(c, TRUE, FALSE, TRUE, TRUE, user);
 }
 
-/* what Openbox's startup notification knew about a launch: when it was
-   asked for and on which desktop */
-typedef struct {
-    struct wlr_xdg_activation_token_v1 *token;
-    guint32 time;
-    guint desktop;
-    struct wl_listener destroy;
-} ObLaunch;
-
 static void launch_destroy(struct wl_listener *l, void *data)
 {
     ObLaunch *la = wl_container_of(l, la, destroy);
@@ -435,10 +452,22 @@ static void launch_destroy(struct wl_listener *l, void *data)
     g_free(la);
 }
 
+/* a launch asked for now, on the current desktop */
+static void launch_new(struct wlr_xdg_activation_token_v1 *token)
+{
+    ObLaunch *la = g_new0(ObLaunch, 1);
+
+    la->token = token;
+    la->time = event_time();
+    la->desktop = screen_desktop;
+    token->data = la;
+    la->destroy.notify = launch_destroy;
+    wl_signal_add(&token->events.destroy, &la->destroy);
+}
+
 const gchar* toplevel_launch_token(const gchar *app_id)
 {
     struct wlr_xdg_activation_token_v1 *token;
-    ObLaunch *la;
 
     token = wlr_xdg_activation_token_v1_create(server.xdg_activation);
     if (!token) return NULL;
@@ -448,15 +477,22 @@ const gchar* toplevel_launch_token(const gchar *app_id)
     if (app_id)
         token->app_id = g_strdup(app_id);
 
-    la = g_new0(ObLaunch, 1);
-    la->token = token;
-    la->time = event_time();
-    /* launch it on the current desktop */
-    la->desktop = screen_desktop;
-    token->data = la;
-    la->destroy.notify = launch_destroy;
-    wl_signal_add(&token->events.destroy, &la->destroy);
+    launch_new(token);
     return wlr_xdg_activation_token_v1_get_name(token);
+}
+
+/* a token an application made to launch another one (a panel, or a browser
+   opening a folder), as a launcher's startup notification in X */
+static void handle_new_token(struct wl_listener *l, void *data)
+{
+    struct wlr_xdg_activation_token_v1 *token = data;
+
+    /* made from the user's input: wlroots checked that the serial is from
+       an event given to the application, and that its surface has the
+       focus.  Without one, the launch has no time, as in X a launch
+       without a timestamp */
+    if (token->seat)
+        launch_new(token);
 }
 
 /* the launch a new window comes from, as sn_app_started finds it: by its
@@ -484,7 +520,10 @@ static ObLaunch* launch_find(ObClient *c)
 
 guint32 toplevel_activation_time(ObClient *c)
 {
-    ObLaunch *la = launch_find(c);
+    ObLaunch *la;
+
+    if (c->launch_time) return c->launch_time;
+    la = launch_find(c);
     return la ? la->time : 0;
 }
 
@@ -493,6 +532,10 @@ gboolean toplevel_activation_desktop(ObClient *c, guint *desktop)
     ObLaunch *la;
 
     /* as sn_get_desktop, only by the startup id */
+    if (c->launch_time) {
+        *desktop = c->launch_desktop;
+        return TRUE;
+    }
     if (!c->startup_id || !(la = launch_find(c))) return FALSE;
     *desktop = la->desktop;
     return TRUE;
@@ -626,6 +669,8 @@ void toplevel_init(void)
     activation_request.notify = handle_activation_request;
     wl_signal_add(&server.xdg_activation->events.request_activate,
                   &activation_request);
+    new_token.notify = handle_new_token;
+    wl_signal_add(&server.xdg_activation->events.new_token, &new_token);
 
     wm_dialog = wlr_xdg_wm_dialog_v1_create(server.display, 1);
     new_dialog.notify = handle_new_dialog;
@@ -641,6 +686,7 @@ void toplevel_finish(void)
 {
     wl_list_remove(&ws_commit.link);
     wl_list_remove(&activation_request.link);
+    wl_list_remove(&new_token.link);
     wl_list_remove(&new_dialog.link);
     wl_list_remove(&new_capture_request.link);
     g_ptr_array_free(workspaces, TRUE);

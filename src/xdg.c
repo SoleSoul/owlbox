@@ -191,14 +191,8 @@ static void handle_new_decoration(struct wl_listener *l, void *data)
     struct wlr_xdg_toplevel_decoration_v1 *deco = data;
     ObXdgToplevel *x;
     ObClient *c;
-    ObNode *node;
 
-    /* the toplevel's scene tree is its ObClient's node */
-    node = deco->toplevel->base->data ?
-        ((struct wlr_scene_tree*)deco->toplevel->base->data)->node.data :
-        NULL;
-    if (!node || !node->owner || !WINDOW_IS_CLIENT(node->owner)) return;
-    c = WINDOW_AS_CLIENT(node->owner);
+    if (!(c = xdg_client_from_toplevel(deco->toplevel))) return;
     x = XDG(c);
 
     x->decoration = deco;
@@ -303,17 +297,23 @@ static gchar* xdg_get_title(ObClient *self)
     return t ? g_strdup(t) : NULL;
 }
 
-static ObClient* xdg_get_parent(ObClient *self)
+ObClient* xdg_client_from_toplevel(struct wlr_xdg_toplevel *toplevel)
 {
-    struct wlr_xdg_toplevel *p = XDG(self)->toplevel->parent;
     ObNode *node;
 
-    if (!p || !p->base->data) return NULL;
-    node = ((struct wlr_scene_tree*)p->base->data)->node.data;
-    if (node && node->owner && WINDOW_IS_CLIENT(node->owner) &&
-        WINDOW_AS_CLIENT(node->owner)->managed)
+    /* the toplevel's scene tree is its ObClient's node */
+    if (!toplevel || !toplevel->base->data) return NULL;
+    node = ((struct wlr_scene_tree*)toplevel->base->data)->node.data;
+    if (node && node->owner && WINDOW_IS_CLIENT(node->owner))
         return WINDOW_AS_CLIENT(node->owner);
     return NULL;
+}
+
+static ObClient* xdg_get_parent(ObClient *self)
+{
+    ObClient *p = xdg_client_from_toplevel(XDG(self)->toplevel->parent);
+
+    return p && p->managed ? p : NULL;
 }
 
 /* an icon's pixels, which are premultiplied, as _NET_WM_ICON's (which

@@ -24,6 +24,7 @@
 extern const ObClientImpl xdg_client_impl;
 
 struct wlr_xdg_popup;
+struct wlr_xdg_toplevel;
 struct wlr_scene_tree;
 
 void xdg_init(void);
@@ -31,5 +32,7 @@ void xdg_init(void);
 void xdg_popup_add(struct wlr_xdg_popup *popup,
                    struct wlr_scene_tree *parent_tree);
 void xdg_finish(void);
+/*! The client of a toplevel, managed or not yet (before it is mapped) */
+ObClient* xdg_client_from_toplevel(struct wlr_xdg_toplevel *toplevel);
 
 #endif

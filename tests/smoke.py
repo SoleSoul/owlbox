@@ -1258,6 +1258,64 @@ def test_client_window_menu(out):
     wait_windows(out, len(before_ids))
 
 
+def test_focus_stealing(out):
+    """New windows that come from the user's click take the focus, others
+    of an application the user isn't working in don't"""
+    opener = os.path.join(HERE, "gtk4-opener.py")
+    fifo = os.path.join(out, "tokens")
+    os.mkfifo(fifo)
+    before_ids = {w["id"] for w in windows(out)}
+
+    def start(*args):
+        n = len(windows(out))
+        procs.append(subprocess.Popen(
+            [os.path.join(HERE, "run.sh"), out, sys.executable, opener,
+             *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        return [w for w in wait_windows(out, n + 1)
+                if w["title"] == args[0]]
+
+    def click(w, n, title):
+        """Click in w, and return the window titled title, with n windows"""
+        inp(out, "move", w["x"] + w["width"] // 2,
+            w["y"] + w["height"] // 2, "click", "left")
+        new = [w for w in wait_windows(out, n) if w["title"] == title]
+        return new[0] if new else None
+
+    procs = []
+    try:
+        new = start("opener")
+        if not new:
+            check("a GTK 4 window maps", False)
+            return
+        n = len(before_ids) + 2
+        w = click(new[0], n, "opener 2")
+        check("a window opened by a click in its application's window "
+              "takes the focus", w and w["focused"], w)
+
+        receiver = start("receiver", "--receive", fifo)
+        sender = start("sender", "--send", fifo)
+        if not receiver or not sender:
+            check("GTK 4 windows map", False)
+            return
+        n += 3
+        w = click(sender[0], n, "receiver 2")
+        check("a window opened with a token from the user's click takes the "
+              "focus", w and w["focused"], w)
+        # without a token, from an application the user isn't working in
+        x, y = title_point(sender[0])
+        inp(out, "move", x, y, "click", "left")
+        with open(fifo, "w") as f:
+            f.write("\n")
+        w = [w for w in wait_windows(out, n + 1)
+             if w["title"] == "receiver 3"]
+        check("one opened without a token doesn't",
+              w and not w[0]["focused"], w)
+    finally:
+        for p in procs:
+            p.terminate()
+        wait_windows(out, len(before_ids))
+
+
 def test_share_menu_press(out):
     """A grab that begins while a window holds a button waits for the
     release, which goes to the window (Wayland's implicit grab): Chrome asks
@@ -1691,6 +1749,7 @@ def main():
         test_edit_config(out)
         test_client_move(out)
         test_client_window_menu(out)
+        test_focus_stealing(out)
         test_share_menu_press(out)
         test_openbox(out)
         test_openbox_placement(out)

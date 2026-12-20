@@ -195,6 +195,11 @@ struct _ObClient
     /*! The startup id for the startup-notification protocol (xdg-activation
       tokens). This will be NULL if a startup id is not set. */
     gchar *startup_id;
+    /*! owlbox: the launch of a Wayland window, from the xdg-activation
+      token it gave before it was mapped: the time the launch was asked for
+      (0 if unknown), and the desktop it was asked for on */
+    guint32 launch_time;
+    guint launch_desktop;
 
     /*! Normal window title */
     gchar *title;

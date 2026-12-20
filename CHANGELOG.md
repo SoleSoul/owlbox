@@ -20,6 +20,9 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Fixed
 
+- New windows opened by a click open in front: an application's second
+  window (Thunar's preferences), and a folder a browser opens in a file
+  manager that already has a window.
 - A notification center opened from a panel while tapping Super shows the
   panels stays open, and the launcher goes away.
 

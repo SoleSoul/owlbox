@@ -47,7 +47,7 @@ ignored, as in Openbox.
 | Desktop Application Autostart | `~/.config/autostart` and the system's, for `XDG_CURRENT_DESKTOP=owlbox` |
 | Icon Theme | window, menu and Alt-Tab icons, from the GTK icon theme |
 | Cursor themes | `XCURSOR_THEME` and `XCURSOR_SIZE` for applications, cursor-shape for the rest |
-| Startup notification | an xdg-activation token in `XDG_ACTIVATION_TOKEN` and `DESKTOP_STARTUP_ID`; X applications that return it in `_NET_STARTUP_ID` open on their desktop |
+| Startup notification | an xdg-activation token in `XDG_ACTIVATION_TOKEN` and `DESKTOP_STARTUP_ID`, or one an application made from the user's input; windows that give it back as they open (xdg-activation before they are mapped, X's `_NET_STARTUP_ID`) open focused on their desktop |
 | Desktop Menu | not followed: the applications menu goes by the desktop entries' main category, without `applications.menu` files |
 | Idle inhibition | `org.freedesktop.ScreenSaver` (Inhibit, UnInhibit, SimulateUserActivity, GetActive, Lock, ActiveChanged) on the session bus |
 | xdg-desktop-portal | `owlbox-portals.conf`: xdg-desktop-portal-wlr for Screenshot and ScreenCast, xdg-desktop-portal-gtk for the rest (its Inhibit uses Owlbox's ScreenSaver) |

@@ -1646,8 +1646,18 @@ ObClient *client_search_focus_tree_full(ObClient *self)
 
 ObClient *client_search_focus_group_full(ObClient *self)
 {
-    /* no window groups in Wayland */
+    GList *it;
+
+    /* owlbox: the group is the windows of the same process
+       (client_same_group), and a new window isn't in client_list yet */
     if (client_focused(self)) return self;
+    for (it = client_list; it; it = g_list_next(it)) {
+        ObClient *c = it->data;
+
+        if (c == self || !client_same_group(c, self)) continue;
+        if (client_focused(c)) return c;
+        if ((c = client_search_focus_tree(it->data))) return c;
+    }
     return NULL;
 }
 

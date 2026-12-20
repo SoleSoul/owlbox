@@ -84,9 +84,11 @@ listed is a bug in Owlbox: please report it to Owlbox, not to Openbox.
   use the foreign-toplevel and ext-workspace protocols.
 - **Startup notification** uses xdg-activation tokens:
   `<startupnotify><enabled>yes` in Execute gives the launched application a
-  token, so it is focused (with focus stealing prevention) when it opens.
-  An X application that gives the token back (`_NET_STARTUP_ID`) opens on
-  the desktop it was launched from, as in Openbox.
+  token, as do applications that launch others from a click (a panel, a
+  browser opening a folder). A window that gives the token back as it opens
+  (xdg-activation before it is mapped, or X's `_NET_STARTUP_ID`) is focused,
+  with focus stealing prevention, and opens on the desktop it was launched
+  from, as in Openbox.
 
 ## Not supported (yet)
 
