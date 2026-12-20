@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """A smoke test of owlbox on the headless backend.
 
-    tests/smoke.py [--keep]
+    tests/smoke.py [--keep] [TEST...]
     OWLBOX_ARGS=--debug-focus tests/smoke.py --keep   (more owlbox options)
     OWLBOX_BUILD=build-asan tests/smoke.py            (another build directory)
 
 Runs build/owlbox with data/rc.xml, opens windows with foot (and an X
 application when one is installed), drives them with build/owlbox-input and
 checks the results with "owlbox --msg windows".  --keep leaves the output
-directory (log, screenshots) in place.  Exits non-zero on failure.
+directory (log, screenshots) in place.  TEST runs only that test (by its
+name, "focus_stealing" or "test_focus_stealing"), in the order given.
+Exits non-zero on failure.
 """
 
 import importlib.util
@@ -1709,8 +1711,55 @@ def test_x11(out):
     check("X window closes", len(w) == 0, w)
 
 
+TESTS = [
+    test_xdg,
+    test_remove_desktop,
+    test_desktop_names,
+    test_reload_recovery,
+    test_output_defaults,
+    test_scale,
+    test_window_capture,
+    test_lock,
+    test_failed_frames,
+    test_idle,
+    test_idle_dbus,
+    test_panels,
+    test_opened_from_panel,
+    test_bars,
+    test_stacked_outputs,
+    test_pipe_menu,
+    test_menus,
+    test_report,
+    test_report_configs,
+    test_screenshot,
+    test_edit_config,
+    test_client_move,
+    test_client_window_menu,
+    test_focus_stealing,
+    test_share_menu_press,
+    test_openbox,
+    test_openbox_placement,
+    test_modifier_taps,
+    test_layout_switch,
+    test_ime,
+    test_x11,
+]
+
+
 def main():
     keep = "--keep" in sys.argv
+    tests = TESTS
+    chosen = [a for a in sys.argv[1:] if a != "--keep"]
+    if chosen:
+        by_name = {t.__name__: t for t in TESTS}
+        unknown = [n for n in chosen if "test_" + n not in by_name and
+                   n not in by_name]
+        if unknown:
+            print("no test %s, the tests are: %s" %
+                  (", ".join(unknown),
+                   " ".join(t.__name__[5:] for t in TESTS)), file=sys.stderr)
+            return 2
+        tests = [by_name.get("test_" + n) or by_name[n] for n in chosen]
     out = tempfile.mkdtemp(prefix="owlbox-smoke-")
     # Super's launcher does nothing, so the tests don't depend on one
     env = dict(os.environ, OWLBOX=OWLBOX, OWLBOX_LAUNCHER="true")
@@ -1726,37 +1775,8 @@ def main():
                    env=env, check=True)
     pid = int(open(os.path.join(out, "pid")).read())
     try:
-        test_xdg(out)
-        test_remove_desktop(out)
-        test_desktop_names(out)
-        test_reload_recovery(out)
-        test_output_defaults(out)
-        test_scale(out)
-        test_window_capture(out)
-        test_lock(out)
-        test_failed_frames(out)
-        test_idle(out)
-        test_idle_dbus(out)
-        test_panels(out)
-        test_opened_from_panel(out)
-        test_bars(out)
-        test_stacked_outputs(out)
-        test_pipe_menu(out)
-        test_menus(out)
-        test_report(out)
-        test_report_configs(out)
-        test_screenshot(out)
-        test_edit_config(out)
-        test_client_move(out)
-        test_client_window_menu(out)
-        test_focus_stealing(out)
-        test_share_menu_press(out)
-        test_openbox(out)
-        test_openbox_placement(out)
-        test_modifier_taps(out)
-        test_layout_switch(out)
-        test_ime(out)
-        test_x11(out)
+        for test in tests:
+            test(out)
         try:
             os.kill(pid, 0)
             alive = True

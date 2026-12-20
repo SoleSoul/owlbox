@@ -128,6 +128,7 @@ Run the smoke test after changes, and `tests/settings_test.py` after
 changing Owlbox Settings or the config parser:
 
     tests/smoke.py            # --keep keeps the log and screenshots
+    tests/smoke.py report focus_stealing   # only these tests (a wrong name lists them)
 
 CI also checks the Python code with `pyflakes`, and runs the smoke test
 built with AddressSanitizer and UBSan, failing on any report. To run that
