@@ -190,6 +190,10 @@ void server_init(void)
                  wlr_log_handler);
 
     server.display = wl_display_create();
+    /* a client that is busy for a while gets its events when it is ready,
+       a fast mouse fills libwayland's 4 KB before that, and the client
+       would be disconnected (other compositors do the same) */
+    wl_display_set_default_max_buffer_size(server.display, 1024 * 1024);
     server.loop = wl_display_get_event_loop(server.display);
 
     server.backend = wlr_backend_autocreate(server.loop, &server.session);

@@ -10,6 +10,7 @@
      click BUTTON      press and release
      dclick BUTTON     double click
      drag X Y          move to X,Y in steps (with buttons held)
+     shake N           move N times around the place, without pauses
      scroll up|down|left|right
      keydown KEY       press a key (an xkb keysym name, eg Alt_L, a, Return)
      keyup KEY         release it
@@ -264,6 +265,11 @@ int main(int argc, char **argv)
         } else if (!strcmp(c, "move")) {
             int x = atoi(ARG());
             move_to(x, atoi(ARG()));
+        } else if (!strcmp(c, "shake")) {
+            int n = atoi(ARG()), x = cur_x, y = cur_y, j;
+            for (j = 0; j < n; ++j)
+                move_to(x + j % 50, y + j % 30);
+            move_to(x, y);
         } else if (!strcmp(c, "down"))
             button(button_code(ARG()), 1);
         else if (!strcmp(c, "up"))

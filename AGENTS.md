@@ -152,7 +152,7 @@ screen):
     tests/stop.sh $T
 
 - `owlbox-input` commands: `move X Y`, `down|up|click|dclick BUTTON`,
-  `drag X Y`, `scroll up|down|left|right`, `keydown|keyup KEY`,
+  `drag X Y`, `shake N`, `scroll up|down|left|right`, `keydown|keyup KEY`,
   `key alt+F4`, `type TEXT`, `sleep MS`, `run CMD`. Use `run` to take
   screenshots while keys are held: the virtual keyboard is released when
   the tool exits.

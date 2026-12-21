@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -382,6 +383,60 @@ def test_lock(out):
     check("lock waits for every output", r.returncode == 0 and done >= 0 and
           all("Lock frame presented on " + o["name"] in log[:done]
               for o in outputs(out) if o["enabled"]))
+
+
+def test_ipc_stuck(out):
+    """A client of the control socket that doesn't read its replies waits
+    alone"""
+    s = socket.socket(socket.AF_UNIX)
+    display = open(os.path.join(out, "display")).read().strip()
+    s.connect(os.path.join(os.environ["XDG_RUNTIME_DIR"],
+                           "owlbox-%s.sock" % display))
+    # more replies than a socket holds
+    sent = 2000
+    s.sendall(b"outputs\n" * sent)
+    time.sleep(0.5)
+    try:
+        r = run(out, OWLBOX, "--msg", "desktops", timeout=5).stdout
+    except subprocess.TimeoutExpired:
+        r = "no answer"
+    check("a stuck client of the control socket doesn't stop owlbox",
+          "names" in r, r)
+    # it gets all its replies when it reads them
+    s.settimeout(5)
+    data = b""
+    try:
+        while data.count(b"\n\n") < sent:
+            more = s.recv(1 << 20)
+            if not more:
+                break
+            data += more
+    except TimeoutError:
+        pass
+    replies = data.count(b"\n\n")
+    check("and gets its replies when it reads them", replies == sent, replies)
+    s.close()
+
+
+def test_busy_client(out):
+    """An application that is busy while the pointer moves over it gets the
+    events later, and isn't disconnected"""
+    p = subprocess.Popen([os.path.join(HERE, "run.sh"), out, "foot"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    w = wait_windows(out, 1)
+    if not w:
+        check("foot maps", False)
+        return
+    x, y = w[0]["x"] + 100, w[0]["y"] + 100
+    os.kill(p.pid, signal.SIGSTOP)
+    inp(out, "move", x, y, "shake", 6000)
+    os.kill(p.pid, signal.SIGCONT)
+    time.sleep(1)
+    check("a busy application survives the pointer moving over it",
+          p.poll() is None and len(windows(out)) == 1, p.poll())
+    p.terminate()
+    p.wait(timeout=5)
+    wait_windows(out, 0)
 
 
 def lines(path):
@@ -1843,6 +1898,8 @@ TESTS = [
     test_output_defaults,
     test_scale,
     test_window_capture,
+    test_ipc_stuck,
+    test_busy_client,
     test_lock,
     test_lock_keyboard,
     test_failed_frames,
