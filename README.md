@@ -5,12 +5,13 @@
 <h1 align="center">Owlbox</h1>
 
 <p align="center">
-  <strong>A stacking Wayland compositor for Linux, compatible with Openbox.</strong><br>
-  Windows float and overlap, snap to halves and quarters of the screen, and spread over several desktops.<br>
-  The panels, launcher and wallpaper are separate programs that you choose.
+  <strong>The Openbox feel, on Wayland.</strong><br>
+  A stacking compositor that aims to be a drop-in replacement for Openbox,<br>
+  and leaves the choice of panel, launcher and everything else to you.
 </p>
 
 <p align="center">
+  <a href="#why-owlbox">Why Owlbox</a> ·
   <a href="#install">Install</a> ·
   <a href="#first-steps">First steps</a> ·
   <a href="#moving-from-openbox">Moving from Openbox</a> ·
@@ -21,10 +22,31 @@
 
 ![An Owlbox desktop with Owlbox Settings, a terminal editing rc.xml and the desktop menu, over a wallpaper of an owl against the moon](docs/images/owlbox.png)
 
+## Why Owlbox
+
+Owlbox tries to bring the Openbox feel to Wayland. It aims to be a drop-in
+replacement, and can pick up the Openbox configuration you already have.
+
+To preserve that feel, it isn't written from scratch. The parts of Openbox
+that don't depend on the display server, mainly window management and config
+parsing, are taken directly from Openbox's code and wrapped in a Wayland
+compositor based on [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots).
+
+It also keeps the Openbox mindset: you build your desktop yourself, picking
+each application individually. Owlbox adds some help with that:
+
+- **A central settings app,** so that not everything means editing XML.
+- **Recommended applications,** with [default configurations](data/examples)
+  that fit together.
+- **Desktop Report,** a utility that shows what your desktop still lacks and
+  how to complete it. It never installs anything itself.
+
+All of it is optional.
+
 ## Features
 
-- **Openbox compatible:** runs Openbox's window management code and theme
-  engine, so Openbox themes, menus, shortcuts and window rules keep working.
+- **Openbox compatible:** Openbox themes, menus, shortcuts and window rules
+  keep working.
 - **Mouse or keyboard:** drag a window to an edge or corner to snap it to
   halves or quarters, or press Super with an arrow key. Unsnapping restores
   the previous size, and every shortcut can be changed.
@@ -127,11 +149,9 @@ for differences in window behavior.
 
 ## Project
 
-Owlbox is written in C on
-[wlroots](https://gitlab.freedesktop.org/wlroots/wlroots). It is in early
-development and used daily on NVIDIA hardware (DRM) with Waybar, swaybg,
-Fuzzel and browser screen sharing. Multiple monitors and hotplugging still
-need hardware testing.
+Owlbox is in early development. It is used daily on NVIDIA hardware (DRM) with
+Waybar, swaybg, Fuzzel and browser screen sharing. Multiple monitors and
+hotplugging still need hardware testing.
 [Report issues here](https://github.com/SoleSoul/owlbox/issues), especially
 unexpected differences from Openbox.
 
