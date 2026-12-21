@@ -257,11 +257,12 @@ executable(
 	install: true,
 )
 
-# Use the same compositor objects, with simulated commit failures only
-# in this test binary.
+# Use the same compositor objects, with simulated failures and hardware
+# only in this test binary.
 executable('owlbox-test-render', 'tests/fail-frame.c',
     objects: owlbox.extract_all_objects(recursive: false),
     dependencies: owlbox_deps,
+    include_directories: include_directories('src'),
     link_args: ['-Wl,--wrap=wlr_scene_output_commit'],
     install: false)
 

@@ -683,6 +683,72 @@ def test_failed_frames(out):
               "ERROR: " not in text and "runtime error:" not in text)
 
 
+def start_hardware(out, name):
+    """An owlbox with simulated hardware (tests/fail-frame.c), as its
+    directory and the FIFO that commands it"""
+    o = os.path.join(out, name)
+    os.mkdir(o)
+    fifo = os.path.join(o, "hardware")
+    os.mkfifo(fifo)
+    subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
+                    os.path.join(out, "rc.xml")], check=True,
+                   env=dict(os.environ, OUTPUTS="1", OWLBOX=os.path.join(
+                       BUILD, "owlbox-test-render"),
+                            OWLBOX_TEST_HARDWARE=fifo))
+    return o, fifo
+
+
+def stop_hardware(o):
+    subprocess.run([os.path.join(HERE, "stop.sh"), o])
+    text = open(os.path.join(o, "owlbox.log"), errors="replace").read()
+    check("no errors in the log of %s" % os.path.basename(o),
+          not OWLBOX_ERRORS.search(text), o)
+
+
+def test_gpu_reset(out):
+    """The screen, and the windows that are shared, are drawn again after
+    the GPU was reset"""
+    o, fifo = start_hardware(out, "gpu-reset")
+    p = subprocess.Popen([os.path.join(HERE, "run.sh"), o, "foot", "-o",
+                          "colors-dark.background=ff0000", "sleep", "1000"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def capture():
+        try:
+            return run(o, "grim", "-T", w[0]["identifier"],
+                       os.path.join(o, "window.png"), timeout=5).returncode
+        except subprocess.TimeoutExpired:
+            return "timeout"
+
+    try:
+        w = wait_windows(o, 1)
+        if not w:
+            check("foot maps", False)
+            return
+        title = title_point(w[0])
+        time.sleep(0.5)
+        shot = [pixel(o, *title), capture()]
+        for i in range(2):
+            with open(fifo, "w") as f:
+                f.write("lose-renderer\n")
+            time.sleep(0.5)
+        log = open(os.path.join(o, "owlbox.log")).read()
+        check("a lost renderer is replaced",
+              log.count("Made a new renderer") == 2)
+        # the window draws again when it changes
+        action(o, '<action name="Maximize"/>')
+        action(o, '<action name="Unmaximize"/>')
+        time.sleep(0.5)
+        inside = pixel(o, w[0]["x"] + 100, w[0]["y"] + 100)
+        after = [pixel(o, *title), capture()]
+        check("and the frames, windows and window captures are drawn",
+              shot == after and inside == (255, 0, 0), (shot, after, inside))
+    finally:
+        p.terminate()
+        p.wait(timeout=5)
+        stop_hardware(o)
+
+
 def test_idle(out):
     """<owlbox><idle>: the monitors turn off, lock, and wake on input"""
     rc = os.path.join(out, "rc.xml")
@@ -1955,6 +2021,7 @@ TESTS = [
     test_lock,
     test_lock_keyboard,
     test_failed_frames,
+    test_gpu_reset,
     test_idle,
     test_idle_dbus,
     test_panels,

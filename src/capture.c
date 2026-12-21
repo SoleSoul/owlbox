@@ -31,6 +31,7 @@
    docs/WORKAROUNDS.md). */
 
 #include "capture.h"
+#include "output.h"
 #include "server.h"
 
 #include <drm_fourcc.h>
@@ -118,17 +119,6 @@ static void handle_constraints_update(struct wl_listener *l, void *data)
         wl_signal_emit_mutable(&s->source->events.constraints_update, NULL);
 }
 
-/*! Redraw all of the output, as when its contents were lost */
-static void damage_output(struct wlr_output *o)
-{
-    pixman_region32_t whole;
-    struct wlr_output_event_damage ev = { o, &whole };
-
-    pixman_region32_init_rect(&whole, 0, 0, o->width, o->height);
-    wl_signal_emit_mutable(&o->events.damage, &ev);
-    pixman_region32_fini(&whole);
-}
-
 /*! Redraw the source, so that it sends a frame */
 static void damage_source(ObCaptureSource *s)
 {
@@ -136,9 +126,9 @@ static void damage_source(ObCaptureSource *s)
         struct wlr_scene_output *so;
         /* the source's own output in the window's scene */
         wl_list_for_each(so, &s->scene->outputs, link)
-            damage_output(so->output);
+            output_damage_all(so->output);
     } else if (s->output)
-        damage_output(s->output);
+        output_damage_all(s->output);
 }
 
 static gboolean idle_frame(gpointer data)
@@ -213,6 +203,25 @@ static void handle_new_session(struct wl_listener *l, void *data)
     /* the session has sent the formats already, send them again */
     if (add_formats(source))
         wl_signal_emit_mutable(&source->events.constraints_update, NULL);
+}
+
+void capture_renderer_changed(void)
+{
+    GHashTableIter it;
+    gpointer value;
+
+    /* a window's source has an output of its own in the window's scene */
+    g_hash_table_iter_init(&it, sources);
+    while (g_hash_table_iter_next(&it, NULL, &value)) {
+        ObCaptureSource *s = value;
+        struct wlr_scene_output *so;
+
+        if (!s->scene) continue;
+        wl_list_for_each(so, &s->scene->outputs, link)
+            wlr_output_init_render(so->output, server.allocator,
+                                   server.renderer);
+        damage_source(s);
+    }
 }
 
 void capture_init(void)

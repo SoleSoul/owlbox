@@ -16,7 +16,14 @@
    See the COPYING file for a copy of the GNU General Public License.
 */
 
+#include "server.h"
+
+#include <fcntl.h>
 #include <glib.h>
+#include <glib-unix.h>
+#include <string.h>
+#include <unistd.h>
+#include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_scene.h>
 
 bool __real_wlr_scene_output_commit(struct wlr_scene_output *output,
@@ -35,4 +42,40 @@ bool __wrap_wlr_scene_output_commit(struct wlr_scene_output *output,
         return false;
     }
     return __real_wlr_scene_output_commit(output, options);
+}
+
+/* ---- what hardware does, asked for in the FIFO OWLBOX_TEST_HARDWARE ----
+
+     lose-renderer      the GPU is reset */
+
+static void command(const gchar *line)
+{
+    if (!strcmp(line, "lose-renderer"))
+        wl_signal_emit_mutable(&server.renderer->events.lost, NULL);
+}
+
+static gboolean read_commands(gint fd, GIOCondition cond, gpointer data)
+{
+    gchar buf[4096];
+    gssize n = read(fd, buf, sizeof(buf) - 1);
+    gchar **lines, **l;
+
+    if (n <= 0) return G_SOURCE_CONTINUE;
+    buf[n] = '\0';
+    lines = g_strsplit(buf, "\n", 0);
+    for (l = lines; *l; ++l)
+        command(*l);
+    g_strfreev(lines);
+    return G_SOURCE_CONTINUE;
+}
+
+/* before main(), its main loop runs the source */
+__attribute__((constructor)) static void hardware_init(void)
+{
+    const gchar *path = g_getenv("OWLBOX_TEST_HARDWARE");
+    /* for writing too, so that it stays open without a writer */
+    gint fd = path ? open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC) : -1;
+
+    if (fd >= 0)
+        g_unix_fd_add(fd, G_IO_IN, read_commands, NULL);
 }

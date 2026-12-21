@@ -382,6 +382,16 @@ static void handle_new_output(struct wl_listener *listener, void *data)
     configure_output(output);
 }
 
+void output_damage_all(struct wlr_output *o)
+{
+    pixman_region32_t whole;
+    struct wlr_output_event_damage ev = { o, &whole };
+
+    pixman_region32_init_rect(&whole, 0, 0, o->width, o->height);
+    wl_signal_emit_mutable(&o->events.damage, &ev);
+    pixman_region32_fini(&whole);
+}
+
 void output_reconfigure(void)
 {
     ObOutput *o;

@@ -73,6 +73,9 @@ ObOutput* output_from_wlr(struct wlr_output *wlr_output);
 /*! Apply the output settings from the configuration file */
 void output_reconfigure(void);
 
+/*! Draw all of the output again, as when its contents were lost */
+void output_damage_all(struct wlr_output *wlr_output);
+
 /*! Turn a monitor off or on, keeping it in the layout */
 void output_set_power(ObOutput *o, gboolean on);
 /*! Turn all the monitors in the layout off or on */

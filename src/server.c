@@ -73,6 +73,8 @@
 ObServer server;
 
 static struct wlr_linux_dmabuf_v1 *linux_dmabuf = NULL;
+static struct wl_listener renderer_lost;
+static struct wl_event_source *recreate_idle = NULL;
 
 /* ---- the glib main loop drives the wayland event loop ---- */
 
@@ -146,6 +148,53 @@ static void wlr_log_handler(enum wlr_log_importance importance,
     g_free(msg);
 }
 
+/* ---- GPU resets ---- */
+
+/* The GPU was reset (a driver's crash, or a suspend that lost its memory),
+   and nothing can be drawn with the old renderer any more */
+static void recreate_renderer(void *data)
+{
+    struct wlr_renderer *renderer, *old_renderer = server.renderer;
+    struct wlr_allocator *allocator, *old_allocator = server.allocator;
+    ObOutput *o;
+
+    recreate_idle = NULL;
+    if (!(renderer = wlr_renderer_autocreate(server.backend))) {
+        g_message("Unable to create a renderer after the GPU was reset");
+        return;
+    }
+    if (!(allocator = wlr_allocator_autocreate(server.backend, renderer))) {
+        g_message("Unable to create an allocator after the GPU was reset");
+        wlr_renderer_destroy(renderer);
+        return;
+    }
+    server.renderer = renderer;
+    server.allocator = allocator;
+    wl_list_remove(&renderer_lost.link);
+    wl_signal_add(&renderer->events.lost, &renderer_lost);
+
+    wlr_compositor_set_renderer(server.compositor, renderer);
+    wl_list_for_each(o, &server.outputs, link)
+        wlr_output_init_render(o->wlr_output, allocator, renderer);
+    capture_renderer_changed();
+
+    /* this destroys the old textures too, the scene makes them again */
+    wlr_allocator_destroy(old_allocator);
+    wlr_renderer_destroy(old_renderer);
+
+    wl_list_for_each(o, &server.outputs, link)
+        output_damage_all(o->wlr_output);
+    ob_debug("Made a new renderer after the GPU was reset");
+}
+
+static void handle_renderer_lost(struct wl_listener *l, void *data)
+{
+    /* the renderer is drawing now, replace it after that */
+    if (!recreate_idle)
+        recreate_idle = wl_event_loop_add_idle(server.loop,
+                                               recreate_renderer, NULL);
+}
+
 /* ---- setup ---- */
 
 /* Only let sandboxed clients (security-context) use the protocols that are
@@ -203,6 +252,8 @@ void server_init(void)
     server.renderer = wlr_renderer_autocreate(server.backend);
     if (!server.renderer)
         ob_exit_with_error("Unable to create the wlroots renderer.");
+    renderer_lost.notify = handle_renderer_lost;
+    wl_signal_add(&server.renderer->events.lost, &renderer_lost);
     wlr_renderer_init_wl_shm(server.renderer, server.display);
 
     if (wlr_renderer_get_texture_formats(server.renderer,
@@ -389,6 +440,9 @@ void server_finish(void)
     seat_finish();
     output_finish();
     wlr_scene_node_destroy(&server.scene->tree.node);
+    if (recreate_idle)
+        wl_event_source_remove(recreate_idle);
+    wl_list_remove(&renderer_lost.link);
     wlr_allocator_destroy(server.allocator);
     wlr_renderer_destroy(server.renderer);
     wlr_backend_destroy(server.backend);

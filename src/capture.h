@@ -24,6 +24,8 @@ struct wlr_scene;
 
 void capture_init(void);
 void capture_finish(void);
+/*! server.renderer is a new one, the old one is about to go */
+void capture_renderer_changed(void);
 
 /*! The source captures a window's own scene (made for it by its backend) */
 void capture_window_scene(struct wlr_ext_image_capture_source_v1 *source,
