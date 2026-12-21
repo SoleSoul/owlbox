@@ -602,7 +602,10 @@ static void keyboard_handle_key(struct wl_listener *listener, void *data)
             used = g_hash_table_remove(seat.used_keys,
                                        GUINT_TO_POINTER(e.keycode));
         }
-    }
+    } else if (!press)
+        /* pressed before the lock (the key that locks the screen) */
+        used = g_hash_table_remove(seat.used_keys,
+                                   GUINT_TO_POINTER(e.keycode));
 
     /* owlbox: the input method gets the keys while it asks for them */
     if (!used && !(!seat.locked && ime_key(kb->wlr_keyboard, ev))) {
@@ -2075,10 +2078,18 @@ void seat_focus_lock_surface(struct wlr_surface *surface)
 
 void seat_set_locked(gboolean locked)
 {
+    if (locked && !seat.locked) {
+        event_cancel_all_input();
+        /* whoever has the pointer for a press loses it */
+        seat.pgrab_waiting = FALSE;
+        seat.press_owner = PRESS_NONE;
+        seat.press_client = NULL;
+        seat.press_win = NULL;
+        seat.press_node = NULL;
+    }
     seat.locked = locked;
     if (locked) {
         end_client_grabs();
-        event_cancel_frame_buttons();
         panels_hide();
         wlr_seat_keyboard_notify_clear_focus(server.seat);
         wlr_seat_pointer_notify_clear_focus(server.seat);

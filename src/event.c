@@ -860,6 +860,20 @@ void event_cancel_all_key_grabs(void)
         ungrab_passive_key();
 }
 
+void event_cancel_all_input(void)
+{
+    actions_interactive_cancel_act();
+    if (menu_frame_visible)
+        menu_frame_hide_all();
+    if (moveresize_in_progress)
+        moveresize_end(TRUE);
+    keyboard_reset_chains(0);
+    keyboard_cancel_tap();
+    /* the press that a click or a drag begins with */
+    button = 0;
+    event_cancel_frame_buttons();
+}
+
 gboolean event_time_after(guint32 t1, guint32 t2)
 {
     /*

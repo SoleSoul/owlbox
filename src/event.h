@@ -136,6 +136,9 @@ gboolean event_ignoring_enters(void);
     Actions should not rely on being able to move focus during an
     interactive grab. */
 void event_cancel_all_key_grabs(void);
+/*! owlbox: End everything that waits for a key or a button to be released,
+  and the menus: the screen locks, and the releases go to the lock screen */
+void event_cancel_all_input(void);
 
 /* Halts any focus delay in progress, use this when the user is selecting a
    window for focus */

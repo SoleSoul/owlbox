@@ -481,6 +481,7 @@ def test_lock_keyboard(out):
         check_lock_menu(o, start, lock)
         check_lock_launcher(o, start, lock)
         check_lock_unplug(o, rc, lock)
+        check_lock_held(o, start)
     finally:
         subprocess.run([os.path.join(HERE, "stop.sh"), o])
         for p in procs:
@@ -557,6 +558,57 @@ def check_lock_unplug(o, rc, lock):
     inp(o, "key", "b", "key", "Escape", "sleep", 500)
     check("and the locker has it when the monitor is back",
           "key 48" in lines(locker), lines(locker))
+
+
+def check_lock_held(o, start):
+    """What is held or open when the lock starts is over after it"""
+    locker = "%s locker > /dev/null & sleep 1" % os.path.join(
+        BUILD, "owlbox-test-lock")
+    app = os.path.join(o, "app")
+
+    # a key that a binding used, released under the lock (Super+D twice:
+    # showing the desktop and back)
+    inp(o, "key", "super+d", "sleep", 300, "keydown", "Super_L", "keydown",
+        "d", "run", locker, "keyup", "d", "keyup", "Super_L", "key",
+        "Escape", "sleep", 500)
+    n = lines(app).count("key d")
+    inp(o, "key", "d", "sleep", 1500)
+    check("a key released under the lock doesn't repeat when typed after it",
+          lines(app).count("key d") == n + 1, lines(app).count("key d") - n)
+
+    # a drag of the window, the button released under the lock
+    def foot():
+        return [w for w in windows(o) if w["app_id"] == "foot"][0]
+
+    start("foot", "foot")
+    if len(wait_windows(o, 2)) != 2:
+        check("foot maps", False)
+        return
+    w = foot()
+    x, y = title_point(w)
+    inp(o, "extent", 2560, 720, "move", x, y, "down", "left",
+        "drag", x + 40, y + 40, "run", locker, "up", "left", "key", "Escape",
+        "sleep", 500, "move", x + 200, y + 90, "sleep", 300)
+    now = foot()
+    check("a window being dragged stays where it was",
+          (now["x"], now["y"]) == (w["x"], w["y"]), (w, now))
+    # pressed, and released under the lock before it was dragged
+    inp(o, "extent", 2560, 720, "move", x, y, "down", "left",
+        "run", locker, "up", "left", "key", "Escape",
+        "sleep", 500, "move", x + 200, y + 90, "sleep", 300)
+    now = foot()
+    check("and isn't dragged after a press released under the lock",
+          (now["x"], now["y"]) == (w["x"], w["y"]), (w, now))
+
+    # owlbox's menu
+    before = pixel(o, 20, 700)
+    inp(o, "extent", 2560, 720, "move", 5, 600, "click", "right", "sleep",
+        300)
+    opened = [pixel(o, 20, y) for y in range(560, 700, 20)]
+    inp(o, "run", locker, "key", "Escape", "sleep", 500)
+    after = [pixel(o, 20, y) for y in range(560, 700, 20)]
+    check("owlbox's menu is closed by the lock",
+          opened != after and set(after) == {before}, (opened, after))
 
 
 def check_animation(o, flag, log):
