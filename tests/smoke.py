@@ -425,6 +425,7 @@ def test_lock_keyboard(out):
     try:
         check_lock_menu(o, start, lock)
         check_lock_launcher(o, start, lock)
+        check_lock_unplug(o, rc, lock)
     finally:
         subprocess.run([os.path.join(HERE, "stop.sh"), o])
         for p in procs:
@@ -476,6 +477,31 @@ def check_lock_launcher(o, start, lock):
           lines(launcher) == ["closed"], lines(launcher))
     w = windows(o)
     check("then the window has the focus again", w and w[0]["focused"], w)
+
+
+def check_lock_unplug(o, rc, lock):
+    """The monitor whose lock surface has the keyboard goes away"""
+    locker = lock("locker-unplug")
+    entered = [l.split()[1] for l in lines(locker) if l.startswith("enter")]
+    if not entered:
+        check("the locker has the keyboard", False, lines(locker))
+        return
+    orig = open(rc).read()
+    with open(rc, "w") as f:
+        f.write(orig.replace("<outputs>", '<outputs><output name="%s">'
+                             '<enabled>no</enabled></output>' % entered[-1]))
+    time.sleep(1.5)
+    off = [x["name"] for x in outputs(o) if not x["enabled"]]
+    inp(o, "key", "a", "sleep", 300)
+    check("another monitor's lock surface gets the keyboard when its monitor "
+          "goes away", off == entered[-1:] and "key 30" in lines(locker),
+          (off, lines(locker)))
+    with open(rc, "w") as f:
+        f.write(orig)
+    time.sleep(1.5)
+    inp(o, "key", "b", "key", "Escape", "sleep", 500)
+    check("and the locker has it when the monitor is back",
+          "key 48" in lines(locker), lines(locker))
 
 
 def check_animation(o, flag, log):

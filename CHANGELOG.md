@@ -20,6 +20,9 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Fixed
 
+- The screen locker always has the keyboard. With an application's menu open,
+  or a launcher started while the screen was locked, the password you typed
+  went there instead, and unplugging a monitor could leave no way to unlock.
 - New windows opened by a click open in front: an application's second
   window (Thunar's preferences), and a folder a browser opens in a file
   manager that already has a window.

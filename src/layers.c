@@ -453,7 +453,20 @@ static void lock_surface_map(struct wl_listener *l, void *data)
 static void lock_surface_destroy(struct wl_listener *l, void *data)
 {
     ObLockSurface *s = wl_container_of(l, s, destroy);
+    struct wlr_surface *focus = server.seat->keyboard_state.focused_surface;
+    GList *it;
+
     lock_surfaces = g_list_remove(lock_surfaces, s);
+    /* its monitor went away: another one's gets the keyboard, or there is no
+       way to unlock */
+    if (!focus || focus == s->surface->surface)
+        for (it = lock_surfaces; it; it = g_list_next(it)) {
+            ObLockSurface *o = it->data;
+            if (o->surface->surface->mapped) {
+                seat_focus_lock_surface(o->surface->surface);
+                break;
+            }
+        }
     wl_list_remove(&s->map.link);
     wl_list_remove(&s->destroy.link);
     g_free(s);
