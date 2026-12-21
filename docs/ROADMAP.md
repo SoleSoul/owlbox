@@ -13,11 +13,20 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 - **Owlbox's Waybar, Fuzzel and swaync configurations without copying**: use
   the ones in `data/examples` when the user has none, without writing to
   `~/.config`.
+- **HiDPI decorations**: render frames, menus and popups at the output's
+  scale too, with the same code as Owlbox's scale (obrender drawing at a
+  factor), so they're sharp on outputs at scale 2 and fractional scales.
+- **One place that decides who has the keyboard**: the lock screen, menus,
+  launchers (`exclusive` in layers.c, `override_focus` in seat.c), panels,
+  drags, input methods and clients' grabs each have their own flags and set
+  the focus themselves. The lock screen's bugs of 2026-12 came from their
+  combinations. Have one function in seat.c find the owner from the state,
+  and test the combinations.
 - **A wallpaper picker** in Owlbox Settings, showing it with swaybg.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
   other GPUs.
-- **Exercise the session lock** (swaylock, swayidle) and add the layer
-  shell clients to the smoke test.
+- **Test the lock with suspend and hotplug on hardware**, and swayidle. The
+  smoke test covers who has the keyboard and headless monitors.
 - **Protocol clients in the smoke test**, for what was only checked by
   hand: output management that fails halfway, pointer constraints,
   decoration mode changes, removing a workspace and its coordinates,
@@ -25,11 +34,13 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
 - **Messages at run time**: `g_message()` while Owlbox runs is queued for a
   dialog that is never shown, or logged (Openbox calls
   `ob_debug_show_prompts()` in its event loop).
-- **HiDPI decorations**: render frames, menus and popups at the output's
-  scale too, with the same code as Owlbox's scale (obrender drawing at a
-  factor), so they're sharp on outputs at scale 2 and fractional scales.
 - **Touchpad gestures as bindings**, for example
   `<mousebind button="Swipe3Left" action="Gesture">` in rc.xml.
+- **Drag and drop by touch**: only the pointer can start a drag
+  (`handle_request_start_drag`), see sway's touch drags.
+- **Tearing for fullscreen games** that ask for it (tearing-control), as an
+  option, with a normal frame when the output refuses (see sway's
+  `output_can_tear`). It needs testing on the GPU.
 - **Optional eye candy**, off by default: rounded corners, shadows,
   window open/close and iconify animations, opacity rules per application.
 - **Publish [GUIDE.md](GUIDE.md) on the ArchWiki** (see AGENTS.md).

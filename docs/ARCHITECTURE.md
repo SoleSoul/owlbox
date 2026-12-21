@@ -171,6 +171,13 @@ each event, the way the X server's grabs and event masks did:
   bindings, frames and menus work with it. A client surface that supports
   tablet-v2 gets the pen's events (`notify_enter`, `notify_button` in
   seat.c), others get pointer events.
+- The first finger on a client's surface goes the same way: it is a press of
+  the left button for Owlbox, and the client gets the touch when that press
+  is replayed. Elsewhere, and for clients without touch support, it emulates
+  the button until it is lifted.
+- While the session is locked, only a lock surface has the keyboard
+  (`send_keyboard_enter()` refuses others), and locking ends every grab,
+  Owlbox's (`event_cancel_all_input()`) and the clients'.
 
 ## Configures
 
@@ -230,4 +237,6 @@ sizes hardcoded in Openbox's popups, menus and dialogs use `ob_scaled()`.
 - `owlbox-input` (tools/) sends pointer and keyboard input with the virtual
   pointer and keyboard protocols.
 - `owlbox --msg windows` reports the state of the windows as JSON.
+- `owlbox-test-render` is Owlbox with simulated hardware
+  (tests/fail-frame.c): frames that fail, a GPU reset, a touchscreen.
 - `owlbox-theme-render` renders a theme's decorations to a PNG.

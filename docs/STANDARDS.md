@@ -18,6 +18,9 @@ newest version wlroots has:
 | Input | wl_seat, wl_data_device, primary-selection, wlr-data-control, ext-data-control, cursor-shape, pointer-constraints, relative-pointer, pointer-gestures, keyboard-shortcuts-inhibit, virtual-keyboard, wlr-virtual-pointer, tablet-v2, text-input-v3, input-method-v2 |
 | Outputs and capture | xdg-output, wlr-output-management, wlr-output-power-management, wlr-gamma-control, wlr-screencopy, wlr-export-dmabuf, ext-image-copy-capture (monitors and windows) |
 
+tearing-control's hint is accepted and not acted on, which the protocol
+allows: frames are always shown whole (see [ROADMAP.md](ROADMAP.md)).
+
 Left out: color-management and color-representation, drm-lease,
 transient-seat and xdg-toplevel-tag.
 

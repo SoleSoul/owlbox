@@ -17,6 +17,9 @@ docs/DECISIONS.md for why, and docs/ROADMAP.md for what's next.
   ported Openbox code recognizable, with the same names, structure and
   comments, so that it can be compared with Openbox's. Replace X calls,
   don't restructure around them.
+- **For what X didn't have** (locking, layer surfaces, GPU resets, buffers,
+  protocols), look at how sway and labwc do it: they are on wlroots too, and
+  Openbox has no answer there.
 - **Drop-in compatibility**: an Openbox rc.xml, menu.xml or theme must keep
   working. Owlbox's settings go in the `<owlbox>` section only.
 - Match the surrounding code's style: Openbox's C style (4 spaces, glib
@@ -120,6 +123,8 @@ The reference sources in `ref/` are gitignored. To recreate them:
 
     git clone https://github.com/Mikachu/openbox.git ref/openbox   # owlbox is ported from ebfa727
     git clone -b 0.20.2 https://gitlab.freedesktop.org/wlroots/wlroots.git ref/wlroots
+    git clone https://github.com/swaywm/sway.git ref/sway
+    git clone https://github.com/labwc/labwc.git ref/labwc
     git clone -b v0.8.4 https://github.com/emersion/xdg-desktop-portal-wlr.git ref/xdg-desktop-portal-wlr
 
 ## Testing
@@ -178,6 +183,10 @@ screen):
   address in `/proc/PID/environ`. Use `WLR_RENDERER=gles2` to test the
   GPU's formats. A window alone: `grim -T <identifier>` (the identifier is
   in `--msg windows`).
+- Hardware: `OWLBOX=build/owlbox-test-render` with `OWLBOX_TEST_HARDWARE` set
+  to a FIFO takes `lose-renderer` (a GPU reset) and `touch|drag|lift ID X Y`
+  (a finger), see tests/fail-frame.c and `start_hardware()` in the smoke
+  test.
 - Logs: `--debug` (the test scripts use it) and `--debug-wlroots`. The
   user's session logs to `~/.cache/owlbox/owlbox.log`; headless.sh gives
   test runs their own cache, so they don't replace it.

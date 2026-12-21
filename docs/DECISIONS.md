@@ -276,3 +276,8 @@ user): Owlbox has one seat, as Openbox has one pointer and keyboard.
 xdg-toplevel-tag: tags for window rules, which few applications set;
 Owlbox's per-application rules match the class, title and role. Revisit
 each when applications or users need it.
+
+**tearing-control is offered, though nothing tears** (2026-12). The protocol
+lets the compositor ignore the hint, and Mesa gives games the mode without a
+frame rate limit only where it is offered. Tearing itself changes how frames
+are committed, which only real hardware can test.

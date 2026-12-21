@@ -23,6 +23,15 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 - The screen locker always has the keyboard. With an application's menu open,
   or a launcher started while the screen was locked, the password you typed
   went there instead, and unplugging a monitor could leave no way to unlock.
+- Locking the screen ends what was going on: a window being dragged stuck to
+  the pointer after unlocking, and the key that locked the screen repeated
+  without end the next time you typed it.
+- An application that is busy isn't closed by moving the mouse over it.
+- Owlbox goes on after the GPU was reset, where the screen froze.
+- Touching a window focuses and raises it, and a finger can drag it by a
+  titlebar that the application draws.
+- A program that stops reading from Owlbox's control socket doesn't freeze the
+  session, and very many open windows don't run into the limit of open files.
 - New windows opened by a click open in front: an application's second
   window (Thunar's preferences), and a folder a browser opens in a file
   manager that already has a window.
