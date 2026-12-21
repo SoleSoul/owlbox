@@ -261,13 +261,65 @@ static gchar* handle_command(const gchar *line)
 
 static void client_read(GObject *src, GAsyncResult *res, gpointer data);
 
+static void read_command(GDataInputStream *in, GSocketConnection *conn)
+{
+    g_data_input_stream_read_line_async(in, G_PRIORITY_DEFAULT, NULL,
+                                        client_read, conn);
+}
+
+static void client_gone(GDataInputStream *in, GSocketConnection *conn)
+{
+    g_object_unref(in);
+    g_object_unref(conn);
+}
+
+/*! The rest of a reply that the client was slow to read */
+typedef struct {
+    GDataInputStream *in;
+    GSocketConnection *conn;
+    gchar *rest;
+} ObIpcReply;
+
+static void reply_written(GObject *src, GAsyncResult *res, gpointer data)
+{
+    ObIpcReply *r = data;
+
+    if (g_output_stream_write_all_finish(G_OUTPUT_STREAM(src), res, NULL,
+                                         NULL))
+        read_command(r->in, r->conn);
+    else
+        client_gone(r->in, r->conn);
+    g_free(r->rest);
+    g_free(r);
+}
+
+/* Write what the socket takes now (all of a normal reply, also when owlbox
+   is about to exit), and never wait for a client that doesn't read: its next
+   command is read when it has the rest */
 static void reply_and_continue(GDataInputStream *in, GSocketConnection *conn,
                                const gchar *reply)
 {
     GOutputStream *os = g_io_stream_get_output_stream(G_IO_STREAM(conn));
-    g_output_stream_write_all(os, reply, strlen(reply), NULL, NULL, NULL);
-    g_data_input_stream_read_line_async(in, G_PRIORITY_DEFAULT, NULL,
-                                        client_read, conn);
+    gsize len = strlen(reply);
+    GError *e = NULL;
+    gssize n;
+
+    n = g_pollable_output_stream_write_nonblocking(
+        G_POLLABLE_OUTPUT_STREAM(os), reply, len, NULL, &e);
+    if (n < 0 && !g_error_matches(e, G_IO_ERROR, G_IO_ERROR_WOULD_BLOCK))
+        client_gone(in, conn);
+    else if (n == (gssize)len)
+        read_command(in, conn);
+    else {
+        ObIpcReply *r = g_new(ObIpcReply, 1);
+        r->in = in;
+        r->conn = conn;
+        r->rest = g_strdup(reply + MAX(n, 0));
+        g_output_stream_write_all_async(os, r->rest, strlen(r->rest),
+                                        G_PRIORITY_DEFAULT, NULL,
+                                        reply_written, r);
+    }
+    g_clear_error(&e);
 }
 
 static void share_chosen(const gchar *choice, gpointer data)
@@ -289,8 +341,7 @@ static void client_read(GObject *src, GAsyncResult *res, gpointer data)
 
     line = g_data_input_stream_read_line_finish_utf8(in, res, &len, NULL);
     if (!line) {
-        g_object_unref(in);
-        g_object_unref(conn);
+        client_gone(in, conn);
         return;
     }
     if (g_str_has_prefix(g_strstrip(line), "choose-share") &&
@@ -320,9 +371,7 @@ static gboolean incoming(GSocketService *s, GSocketConnection *conn,
     GDataInputStream *in = g_data_input_stream_new(
         g_io_stream_get_input_stream(G_IO_STREAM(conn)));
 
-    g_object_ref(conn);
-    g_data_input_stream_read_line_async(in, G_PRIORITY_DEFAULT, NULL,
-                                        client_read, conn);
+    read_command(in, g_object_ref(conn));
     return TRUE;
 }
 
