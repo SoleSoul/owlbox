@@ -16,6 +16,7 @@ Exits non-zero on failure.
 import importlib.util
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -29,6 +30,9 @@ BUILD = os.path.abspath(os.environ.get("OWLBOX_BUILD",
                                        os.path.join(ROOT, "build")))
 OWLBOX = os.path.join(BUILD, "owlbox")
 INPUT = os.path.join(BUILD, "owlbox-input")
+
+# what Owlbox's log never has, the sanitizers' reports too
+OWLBOX_ERRORS = re.compile("CRITICAL|Sanitizer|runtime error:")
 
 failures = []
 
@@ -378,6 +382,79 @@ def test_lock(out):
     check("lock waits for every output", r.returncode == 0 and done >= 0 and
           all("Lock frame presented on " + o["name"] in log[:done]
               for o in outputs(out) if o["enabled"]))
+
+
+def lines(path):
+    with open(path) as f:
+        return f.read().split("\n")[:-1]
+
+
+def wait_line(path, line, timeout=6.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        if line in lines(path):
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def test_lock_keyboard(out):
+    """While the screen is locked, the locker has the keyboard, whatever else
+    is going on"""
+    o = os.path.join(out, "lock")
+    os.mkdir(o)
+    rc = os.path.join(o, "rc.xml")
+    shutil.copy(os.path.join(out, "rc.xml"), rc)
+    subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file", rc],
+                   env=dict(os.environ, OUTPUTS="2", OWLBOX=OWLBOX), check=True)
+    procs = []
+
+    def start(name, *args):
+        path = os.path.join(o, name)
+        with open(path, "w") as f:
+            procs.append(subprocess.Popen(
+                [os.path.join(HERE, "run.sh"), o, *args], stdout=f,
+                stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        return path
+
+    def lock(name):
+        path = start(name, os.path.join(BUILD, "owlbox-test-lock"), "locker")
+        time.sleep(1.5)
+        return path
+
+    try:
+        check_lock_menu(o, start, lock)
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), o])
+        for p in procs:
+            if p.poll() is None:
+                p.terminate()
+            p.wait(timeout=5)
+        if OWLBOX_ERRORS.search(open(os.path.join(o, "owlbox.log"),
+                                     errors="replace").read()):
+            check("no errors in the log of the locked owlbox", False, o)
+
+
+def check_lock_menu(o, start, lock):
+    """An application's menu is open when the screen locks"""
+    app = start("app", sys.executable, os.path.join(HERE, "gtk4-window.py"),
+                "app")
+    w = wait_windows(o, 1)
+    if not w:
+        check("a GTK 4 window maps", False)
+        return
+    time.sleep(0.5)
+    inp(o, "extent", 2560, 720, "move", w[0]["x"] + 200, w[0]["y"] + 150,
+        "click", "right")
+    check("a right click opens the window's menu", wait_line(app, "menu"))
+    locker = lock("locker-menu")
+    inp(o, "key", "a", "key", "Escape", "sleep", 500)
+    check("the locker gets the keys when a menu was open",
+          "key 30" in lines(locker) and "key a" not in lines(app),
+          (lines(locker), lines(app)))
+    inp(o, "key", "b", "sleep", 300)
+    check("and the window gets them after unlocking", "key b" in lines(app),
+          lines(app))
 
 
 def check_animation(o, flag, log):
@@ -1720,6 +1797,7 @@ TESTS = [
     test_scale,
     test_window_capture,
     test_lock,
+    test_lock_keyboard,
     test_failed_frames,
     test_idle,
     test_idle_dbus,

@@ -86,6 +86,8 @@ void seat_client_gone(struct _ObClient *client);
 
 /*! Set the session lock state */
 void seat_set_locked(gboolean locked);
+/*! Gives the keyboard to the lock screen's surface */
+void seat_focus_lock_surface(struct wlr_surface *surface);
 gboolean seat_is_locked(void);
 
 /*! A tablet tool moved, or its tip (BTN_LEFT) or a button (BTN_MIDDLE,

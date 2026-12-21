@@ -1881,7 +1881,9 @@ static void handle_request_start_drag(struct wl_listener *listener,
 {
     struct wlr_seat_request_start_drag_event *ev = data;
 
-    if (wlr_seat_validate_pointer_grab_serial(server.seat, ev->origin,
+    /* a drag would take the keyboard from the lock screen */
+    if (!seat.locked &&
+        wlr_seat_validate_pointer_grab_serial(server.seat, ev->origin,
                                               ev->serial))
         wlr_seat_start_pointer_drag(server.seat, ev->drag, ev->serial);
     else
@@ -2052,10 +2054,29 @@ void seat_update_idle_inhibit(void)
 
 /* ---- session lock ---- */
 
+/* An application's menu (an xdg popup with a grab) or drag has the seat, and
+   wlroots then ignores the keyboard focus going anywhere else. End it, which
+   closes the menu and cancels the drag. */
+static void end_client_grabs(void)
+{
+    wlr_seat_pointer_end_grab(server.seat);
+    wlr_seat_keyboard_end_grab(server.seat);
+    wlr_seat_touch_end_grab(server.seat);
+}
+
+void seat_focus_lock_surface(struct wlr_surface *surface)
+{
+    if (!seat.locked) return;
+    /* a menu can have opened since the lock began */
+    end_client_grabs();
+    send_keyboard_enter(surface);
+}
+
 void seat_set_locked(gboolean locked)
 {
     seat.locked = locked;
     if (locked) {
+        end_client_grabs();
         event_cancel_frame_buttons();
         panels_hide();
         wlr_seat_keyboard_notify_clear_focus(server.seat);
@@ -2077,8 +2098,6 @@ gboolean seat_is_locked(void)
 {
     return seat.locked;
 }
-
-/* the lock screen gets the keyboard, see lock.c */
 
 /* ---- setup ---- */
 

@@ -446,12 +446,7 @@ gboolean layers_surface_is_lock(struct wlr_surface *surface)
 static void lock_surface_map(struct wl_listener *l, void *data)
 {
     ObLockSurface *s = wl_container_of(l, s, map);
-    /* give the keyboard to the lock screen */
-    struct wlr_keyboard *kb = wlr_seat_get_keyboard(server.seat);
-    if (kb)
-        wlr_seat_keyboard_notify_enter(server.seat, s->surface->surface,
-                                       kb->keycodes, kb->num_keycodes,
-                                       &kb->modifiers);
+    seat_focus_lock_surface(s->surface->surface);
     seat_rebase_pointer();
 }
 
