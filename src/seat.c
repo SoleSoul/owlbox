@@ -183,6 +183,12 @@ static struct {
     struct wl_listener swipe_begin, swipe_update, swipe_end;
     struct wl_listener pinch_begin, pinch_update, pinch_end;
     struct wl_listener hold_begin, hold_end;
+    /* owlbox: a touch that begins on a client's surface, while it is handled
+       as the press it is in X too. The surface gets the touch. */
+    const struct wlr_touch_down_event *touch;
+    struct wlr_surface *touch_surface;
+    double touch_sx, touch_sy;
+    gboolean touch_sent;
     struct wl_listener touch_down, touch_up, touch_motion, touch_cancel,
         touch_frame;
     struct wl_listener request_set_cursor;
@@ -1043,7 +1049,8 @@ static gboolean other_surface(ObNode *node, struct wlr_surface *surface)
     return node->owner == NULL || WINDOW_IS_UNMANAGED(node->owner);
 }
 
-/* ---- the pointer's events for a surface, or a tablet tool's ---- */
+/* ---- the pointer's events for a surface, or a tablet tool's or a touch's
+   ---- */
 
 /* the tablet's stylus buttons, which owlbox and clients without the tablet
    protocol see as middle and right, as X does */
@@ -1078,6 +1085,14 @@ static void notify_motion(guint32 time, double sx, double sy)
 static void notify_enter(struct wlr_surface *surface, double sx, double sy,
                          guint32 time, gboolean motion)
 {
+    if (seat.touch) {
+        /* the client sees no pointer, it gets the touch in notify_button() */
+        wlr_seat_pointer_notify_clear_focus(server.seat);
+        seat.touch_surface = surface;
+        seat.touch_sx = sx;
+        seat.touch_sy = sy;
+        return;
+    }
     if (seat.tool && wlr_surface_accepts_tablet_v2(surface, seat.tool_tablet))
     {
         wlr_seat_pointer_notify_clear_focus(server.seat);
@@ -1123,6 +1138,14 @@ static void notify_button(guint32 time, guint32 button,
     gboolean press = state == WL_POINTER_BUTTON_STATE_PRESSED;
     guint32 serial;
 
+    if (seat.touch) {
+        if (!press || !seat.touch_surface || seat.touch_sent) return;
+        add_press_serial(wlr_seat_touch_notify_down(
+            server.seat, seat.touch_surface, time, seat.touch->touch_id,
+            seat.touch_sx, seat.touch_sy));
+        seat.touch_sent = TRUE;
+        return;
+    }
     if (seat.tool && seat.tool->focused_surface) {
         /* the tip is the left button */
         if (button == BTN_LEFT) {
@@ -1678,7 +1701,11 @@ static void handle_hold_end(struct wl_listener *l, void *data)
 /* ---- touch ---- */
 
 /* Touches on client surfaces go to the client, touches elsewhere (the
-   decorations, menus, the root) work like the left mouse button */
+   decorations, menus, the root) and on clients that don't take touches work
+   like the left mouse button.  As in X, the first finger on a client is a
+   press of that button for owlbox too: it focuses and raises the window,
+   closes menus, or is used by a binding, and then the client doesn't get
+   it. */
 static gint32 touch_emulating_id = -1;
 
 static void touch_to_layout(struct wlr_touch *touch, double x, double y,
@@ -1749,24 +1776,74 @@ static void handle_touch_down(struct wl_listener *l, void *data)
     struct wlr_surface *surface = NULL;
     ObNode *node;
     ObFWin *fwin = NULL;
+    gboolean to_client;
 
     notify_activity();
     touch_to_layout(ev->touch, ev->x, ev->y, &lx, &ly);
     node = window_at(lx, ly, &surface, &sx, &sy);
     node_client(node, &fwin);
 
-    if (surface && !fwin && !menu_frame_visible && !seat.pgrab &&
-        (!seat.locked || layers_surface_is_lock(surface)))
+    to_client = surface && !fwin && !menu_frame_visible && !seat.pgrab &&
+        (!seat.locked || layers_surface_is_lock(surface)) &&
+        wlr_surface_accepts_touch(surface, server.seat);
+    if (to_client &&
+        (seat.locked || seat.buttons ||
+         !wl_list_empty(&server.seat->touch_state.touch_points)))
     {
-        wlr_seat_touch_notify_down(server.seat, surface, ev->time_msec,
-                                   ev->touch_id, sx, sy);
+        add_press_serial(wlr_seat_touch_notify_down(
+            server.seat, surface, ev->time_msec, ev->touch_id, sx, sy));
         return;
     }
     if (touch_emulating_id >= 0) return;
     touch_emulating_id = ev->touch_id;
     wlr_cursor_warp(server.cursor, NULL, lx, ly);
+
+    if (to_client) {
+        seat.touch = ev;
+        seat.touch_surface = NULL;
+        seat.touch_sent = FALSE;
+    }
     pointer_update(ev->time_msec, TRUE);
     emulate_button(ev->time_msec, TRUE);
+    seat.touch = NULL;
+
+    if (to_client && seat.touch_sent) {
+        /* the client has the touch, the button isn't held */
+        touch_emulating_id = -1;
+        seat.buttons &= ~(1u << 1);
+        if (!seat.pgrab) {
+            seat.press_owner = PRESS_NONE;
+            seat.press_client = NULL;
+            seat.press_win = NULL;
+            seat.press_node = NULL;
+        }
+        if (seat.pgrab_waiting)
+            seat_pointer_grabbed(TRUE);
+    }
+}
+
+gboolean seat_touch_take_press(struct wlr_surface *surface)
+{
+    struct wlr_touch_point *p;
+
+    if (seat.buttons || touch_emulating_id >= 0) return FALSE;
+    wl_list_for_each(p, &server.seat->touch_state.touch_points, link) {
+        struct wlr_scene_buffer *b;
+        gint x, y;
+
+        if (!p->surface || wlr_surface_get_root_surface(p->surface) != surface)
+            continue;
+        if (!(b = window_scene_buffer_for_surface(p->surface))) continue;
+        wlr_scene_node_coords(&b->node, &x, &y);
+        wlr_cursor_warp(server.cursor, NULL, x + p->sx, y + p->sy);
+        /* from now it is the emulated button, held on nothing */
+        touch_emulating_id = p->touch_id;
+        seat.buttons |= 1u << 1;
+        seat.press_owner = PRESS_OWLBOX;
+        wlr_seat_touch_notify_cancel(server.seat, p->client);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 static void handle_touch_up(struct wl_listener *l, void *data)

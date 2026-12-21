@@ -65,6 +65,10 @@ gboolean seat_serial_is_press(guint32 serial);
   (xdg_toplevel.move and resize, _NET_WM_MOVERESIZE) or for its window
   menu (xdg_toplevel.show_window_menu) */
 void seat_pointer_take_press(void);
+/*! A client's window is touched, and the client asked owlbox to move or
+  resize it: the client loses the touch, which is owlbox's button now.
+  FALSE when it isn't touched. */
+gboolean seat_touch_take_press(struct wlr_surface *surface);
 /*! Send the button press that mouse.c is holding back to the client, this is
   the ReplayPointer of X */
 void seat_pointer_replay_press(void);

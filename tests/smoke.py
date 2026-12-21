@@ -772,6 +772,102 @@ def test_gpu_reset(out):
         stop_hardware(o)
 
 
+def test_touch(out):
+    """Touching a window focuses and raises it, as a click does, and the
+    application gets the touch"""
+    o, fifo = start_hardware(out, "touch")
+    procs = []
+
+    def touch(*commands):
+        for c in commands:
+            with open(fifo, "w") as f:
+                f.write(c + "\n")
+            time.sleep(0.1)
+        time.sleep(0.2)
+
+    def start(name, *args):
+        with open(os.path.join(o, name), "w") as f:
+            procs.append(subprocess.Popen(
+                ["env", "WAYLAND_DEBUG=1", os.path.join(HERE, "run.sh"), o,
+                 *args], stdout=f, stderr=f))
+        wait_windows(o, len(procs))
+
+    def got(name, event):
+        return len(re.findall(r"wl_touch[#@]\d+\.%s\(" % event,
+                              open(os.path.join(o, name)).read()))
+
+    def win(title):
+        return [w for w in windows(o) if w["title"] == title][0]
+
+    try:
+        # the screen is there before the applications ask for a touchscreen
+        touch("touch 0 1270 600", "lift 0")
+        start("one", "foot", "-T", "one", "sleep", "1000")
+        start("two", "foot", "-T", "two", "sleep", "1000")
+        if len(windows(o)) != 2:
+            check("foot maps", False)
+            return
+        a, b = win("one"), win("two")
+        # one under two, beside it by its titlebar's height and 100 pixels
+        x, y = title_point(b)
+        touch("touch 0 %d %d" % (x, y), "drag 0 %d %d" % (x + 50, y + 50),
+              "drag 0 %d %d" % (x + 100, y + 60), "lift 0")
+        moved = win("two")
+        check("a finger drags a window by its titlebar",
+              (moved["x"] - b["x"], moved["y"] - b["y"]) == (100, 60),
+              (b, moved))
+        a, b = win("one"), win("two")
+        px = max(a["x"], b["x"]) + 60
+        py = max(a["y"], b["y"]) + 60
+        only_a = (a["x"] + 20, a["y"] + a["height"] // 2) \
+            if a["x"] < b["x"] else \
+            (a["x"] + a["width"] - 20, a["y"] + a["height"] // 2)
+        n, m = got("one", "down"), got("two", "down")
+        touch("touch 0 %d %d" % only_a)
+        check("touching a window focuses it", win("one")["focused"])
+        check("and the application gets the touch",
+              got("one", "down") == n + 1, got("one", "down") - n)
+        touch("touch 1 %d %d" % (only_a[0], only_a[1] + 30), "lift 1",
+              "drag 0 %d %d" % (only_a[0], only_a[1] + 10), "lift 0")
+        check("and the second finger, moving and lifting",
+              got("one", "down") == n + 2 and got("one", "up") == n + 2 and
+              got("one", "motion") > 0,
+              [got("one", e) for e in ("down", "up", "motion")])
+        touch("touch 0 %d %d" % (px, py), "lift 0")
+        check("and raises it", got("one", "down") == n + 3 and
+              got("two", "down") == m, (got("one", "down") - n,
+                                         got("two", "down") - m))
+
+        # an application's own titlebar
+        start("gtk", sys.executable, os.path.join(HERE, "gtk4-window.py"),
+              "gtk")
+        g = win("gtk")
+        x, y = g["x"] + 120, g["y"] + 20
+        touch("touch 0 %d %d" % (x, y), "drag 0 %d %d" % (x + 30, y + 30),
+              "drag 0 %d %d" % (x + 60, y + 40))
+        touch("drag 0 %d %d" % (x + 80, y + 50), "lift 0")
+        now = win("gtk")
+        check("a finger drags a window by its own titlebar",
+              now["x"] > g["x"] and now["y"] > g["y"], (g, now))
+        touch("touch 0 %d %d" % (now["x"] + 100, now["y"] + 150), "lift 0")
+        again = win("gtk")
+        check("and lets it go", (again["x"], again["y"]) ==
+              (now["x"], now["y"]), (now, again))
+
+        # an open menu closes, and the desktop works like with a click
+        inp(o, "move", 1270, 600, "click", "right", "sleep", 200)
+        touch("touch 0 5 5", "lift 0")
+        n = got("gtk", "down")
+        touch("touch 0 %d %d" % (now["x"] + 100, now["y"] + 150), "lift 0")
+        check("a touch closes owlbox's menu", got("gtk", "down") == n + 1,
+              got("gtk", "down") - n)
+    finally:
+        for p in procs:
+            p.terminate()
+            p.wait(timeout=5)
+        stop_hardware(o)
+
+
 def test_idle(out):
     """<owlbox><idle>: the monitors turn off, lock, and wake on input"""
     rc = os.path.join(out, "rc.xml")
@@ -2046,6 +2142,7 @@ TESTS = [
     test_lock_keyboard,
     test_failed_frames,
     test_gpu_reset,
+    test_touch,
     test_idle,
     test_idle_dbus,
     test_panels,

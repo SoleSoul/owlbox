@@ -21,8 +21,11 @@
 #include <fcntl.h>
 #include <glib.h>
 #include <glib-unix.h>
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <wlr/backend.h>
+#include <wlr/interfaces/wlr_touch.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_scene.h>
 
@@ -46,12 +49,46 @@ bool __wrap_wlr_scene_output_commit(struct wlr_scene_output *output,
 
 /* ---- what hardware does, asked for in the FIFO OWLBOX_TEST_HARDWARE ----
 
-     lose-renderer      the GPU is reset */
+     lose-renderer      the GPU is reset
+     touch ID X Y       a finger touches the (one, 1280x720) screen
+     drag ID X Y        it moves
+     lift ID            it leaves */
+
+static struct wlr_touch touchscreen;
+static const struct wlr_touch_impl touchscreen_impl = { "test-touchscreen" };
+
+static void touch(const gchar *what, gint id, gint x, gint y)
+{
+    if (!touchscreen.impl) {
+        wlr_touch_init(&touchscreen, &touchscreen_impl, "test-touchscreen");
+        wl_signal_emit_mutable(&server.backend->events.new_input,
+                               &touchscreen.base);
+    }
+    if (!strcmp(what, "touch")) {
+        struct wlr_touch_down_event ev = {
+            &touchscreen, server_now_msec(), id, x / 1280., y / 720. };
+        wl_signal_emit_mutable(&touchscreen.events.down, &ev);
+    } else if (!strcmp(what, "drag")) {
+        struct wlr_touch_motion_event ev = {
+            &touchscreen, server_now_msec(), id, x / 1280., y / 720. };
+        wl_signal_emit_mutable(&touchscreen.events.motion, &ev);
+    } else {
+        struct wlr_touch_up_event ev = {
+            &touchscreen, server_now_msec(), id };
+        wl_signal_emit_mutable(&touchscreen.events.up, &ev);
+    }
+    wl_signal_emit_mutable(&touchscreen.events.frame, NULL);
+}
 
 static void command(const gchar *line)
 {
+    gchar what[16];
+    gint id, x = 0, y = 0;
+
     if (!strcmp(line, "lose-renderer"))
         wl_signal_emit_mutable(&server.renderer->events.lost, NULL);
+    else if (sscanf(line, "%15s %d %d %d", what, &id, &x, &y) >= 2)
+        touch(what, id, x, y);
 }
 
 static gboolean read_commands(gint fd, GIOCondition cond, gpointer data)

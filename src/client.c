@@ -3753,7 +3753,9 @@ void client_request_moveresize(ObClient *self, guint32 corner)
     gint x, y;
 
     if (!self->frame || moveresize_in_progress) return;
-    if (!seat_pointer_button_held()) return;
+    if (!seat_pointer_button_held() &&
+        !seat_touch_take_press(self->impl->surface(self)))
+        return;
     screen_pointer_pos(&x, &y);
     moveresize_start(self, x, y, seat_pointer_held_button(), corner);
     /* the client asked for it with its press, which is owlbox's now */
