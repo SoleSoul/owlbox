@@ -1051,7 +1051,10 @@ void screen_update_areas(void)
     if (screen_num_monitors != old_num_monitors) {
         if (desktop_popup)
             desktop_popup_free(old_num_monitors);
-        desktop_popup_new();
+        /* owlbox: the new configuration's monitors are set up before
+           screen_startup, which makes them then */
+        if (ob_state() != OB_STATE_RECONFIGURING)
+            desktop_popup_new();
     }
 
     /* set up the user-specified margins */
