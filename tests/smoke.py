@@ -418,6 +418,29 @@ def test_ipc_stuck(out):
     s.close()
 
 
+def test_open_files(out):
+    """Owlbox may open as many files as the system lets it, what it launches
+    has the usual limit"""
+    o = os.path.join(out, "open-files")
+    os.mkdir(o)
+    subprocess.run(["sh", "-c", 'ulimit -Sn 1000 && exec "$@"', "sh",
+                    os.path.join(HERE, "headless.sh"), o],
+                   env=dict(os.environ, OWLBOX=OWLBOX), check=True)
+    try:
+        path = os.path.join(o, "limit")
+        action(o, '<action name="Execute"><command>sh -c "ulimit -Sn &gt; '
+               '%s"</command></action>' % path)
+        time.sleep(0.5)
+        pid = open(os.path.join(o, "pid")).read().strip()
+        own = [l.split()[3:5] for l in open("/proc/%s/limits" % pid)
+               if l.startswith("Max open files")][0]
+        check("owlbox has the most open files", own[0] == own[1], own)
+        check("what it launches has the usual limit",
+              lines(path) == ["1000"], lines(path))
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), o])
+
+
 def test_busy_client(out):
     """An application that is busy while the pointer moves over it gets the
     events later, and isn't disconnected"""
@@ -2017,6 +2040,7 @@ TESTS = [
     test_scale,
     test_window_capture,
     test_ipc_stuck,
+    test_open_files,
     test_busy_client,
     test_lock,
     test_lock_keyboard,

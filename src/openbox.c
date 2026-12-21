@@ -56,9 +56,11 @@
 
 #include <errno.h>
 #include <locale.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #include <glib-unix.h>
 #include <gio/gio.h>
@@ -209,6 +211,31 @@ static gboolean sends_command(gint argc, gchar **argv)
     return FALSE;
 }
 
+static struct rlimit nofile_limit;
+
+static void restore_nofile_limit(void)
+{
+    setrlimit(RLIMIT_NOFILE, &nofile_limit);
+}
+
+/* owlbox: Every window's buffers are open files here, and the usual limit is
+   1024. What owlbox launches gets the usual limit back: programs that use
+   select() can't have more. */
+static void raise_nofile_limit(void)
+{
+    struct rlimit all;
+
+    if (getrlimit(RLIMIT_NOFILE, &nofile_limit) != 0) return;
+    all = nofile_limit;
+    all.rlim_cur = all.rlim_max;
+    if (setrlimit(RLIMIT_NOFILE, &all) != 0) {
+        g_message("Unable to raise the limit of open files: %s",
+                  g_strerror(errno));
+        return;
+    }
+    pthread_atfork(NULL, NULL, restore_nofile_limit);
+}
+
 gint main(gint argc, gchar **argv)
 {
     gchar *program_name;
@@ -238,6 +265,8 @@ gint main(gint argc, gchar **argv)
 
     /* unset this so we don't pass it on unknowingly */
     g_unsetenv("DESKTOP_STARTUP_ID");
+
+    raise_nofile_limit();
 
     ob_main_loop = g_main_loop_new(NULL, FALSE);
 
