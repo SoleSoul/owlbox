@@ -424,6 +424,7 @@ def test_lock_keyboard(out):
 
     try:
         check_lock_menu(o, start, lock)
+        check_lock_launcher(o, start, lock)
     finally:
         subprocess.run([os.path.join(HERE, "stop.sh"), o])
         for p in procs:
@@ -455,6 +456,26 @@ def check_lock_menu(o, start, lock):
     inp(o, "key", "b", "sleep", 300)
     check("and the window gets them after unlocking", "key b" in lines(app),
           lines(app))
+
+
+def check_lock_launcher(o, start, lock):
+    """Something that takes the keyboard starts while the screen is locked"""
+    if not shutil.which("slurp"):
+        print("skip a launcher under the lock: no slurp")
+        return
+    locker = lock("locker-launcher")
+    start("launcher", "sh", "-c", "slurp; echo closed")
+    time.sleep(1)
+    launcher = os.path.join(o, "launcher")
+    inp(o, "key", "a", "key", "Escape", "sleep", 500)
+    check("the locker keeps the keyboard when a launcher starts",
+          "key 30" in lines(locker) and not lines(launcher),
+          (lines(locker), lines(launcher)))
+    inp(o, "key", "Escape", "sleep", 500)
+    check("and the launcher gets it after unlocking",
+          lines(launcher) == ["closed"], lines(launcher))
+    w = windows(o)
+    check("then the window has the focus again", w and w[0]["focused"], w)
 
 
 def check_animation(o, flag, log):

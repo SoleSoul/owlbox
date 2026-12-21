@@ -345,6 +345,11 @@ static void send_keyboard_enter(struct wlr_surface *surface)
 {
     struct wlr_keyboard *kb = wlr_seat_get_keyboard(server.seat);
 
+    /* only the lock screen has the keyboard while locked, unlocking gives it
+       to what should have it then */
+    if (seat.locked && !layers_surface_is_lock(surface))
+        return;
+
     if (!surface) {
         wlr_seat_keyboard_notify_clear_focus(server.seat);
         return;
@@ -407,10 +412,6 @@ void seat_focus_surface(struct wlr_surface *surface)
 {
     ObClient *c;
 
-    if (seat.locked && surface == NULL) {
-        /* the lock screen keeps the keyboard */
-        return;
-    }
     seat.override_focus = surface;
     if (surface) {
         send_keyboard_enter(surface);
@@ -2082,14 +2083,9 @@ void seat_set_locked(gboolean locked)
         wlr_seat_keyboard_notify_clear_focus(server.seat);
         wlr_seat_pointer_notify_clear_focus(server.seat);
         tablet_tools_leave();
-        seat.override_focus = NULL;
     } else {
-        ObClient *c = seat.focus;
-        seat.override_focus = NULL;
-        if (c && c->managed)
-            send_keyboard_enter(c->impl->surface(c));
-        else
-            send_keyboard_enter(NULL);
+        /* back to the launcher or such that has it, or the focused window */
+        seat_focus_surface(seat.override_focus);
         seat_rebase_pointer();
     }
 }
