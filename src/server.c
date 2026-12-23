@@ -160,11 +160,12 @@ static void recreate_renderer(void *data)
 
     recreate_idle = NULL;
     if (!(renderer = wlr_renderer_autocreate(server.backend))) {
-        g_message("Unable to create a renderer after the GPU was reset");
+        ob_log_message("Unable to create a renderer after the GPU was reset");
         return;
     }
     if (!(allocator = wlr_allocator_autocreate(server.backend, renderer))) {
-        g_message("Unable to create an allocator after the GPU was reset");
+        ob_log_message("Unable to create an allocator after the GPU was "
+                       "reset");
         wlr_renderer_destroy(renderer);
         return;
     }
@@ -184,7 +185,8 @@ static void recreate_renderer(void *data)
 
     wl_list_for_each(o, &server.outputs, link)
         output_damage_all(o->wlr_output);
-    ob_debug("Made a new renderer after the GPU was reset");
+    /* always in the log, it is rare and tells why windows flashed */
+    ob_log_message("Made a new renderer after the GPU was reset");
 }
 
 static void handle_renderer_lost(struct wl_listener *l, void *data)

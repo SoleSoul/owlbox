@@ -235,6 +235,20 @@ Openbox actions or list windows, desktops and monitors as JSON.
 
 ## Troubleshooting
 
+### The lock screen does not take the password
+
+Switch to a text console with `Ctrl+Alt+F3`, log in, and unlock from there:
+
+    pkill -USR1 -x swaylock
+
+Your applications keep running. Return to the session with
+`Ctrl+Alt+F1`, or the number of its console. If the screen is black because
+the locker crashed, only a new locker can unlock it, as the protocol
+requires. Start one first, with the display's name from
+`ls $XDG_RUNTIME_DIR/wayland-*`:
+
+    WAYLAND_DISPLAY=wayland-0 swaylock -f
+
 ### Screen sharing shows nothing
 
 Make sure [WirePlumber](https://wiki.archlinux.org/title/WirePlumber) is
