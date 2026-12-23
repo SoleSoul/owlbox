@@ -595,6 +595,12 @@ void output_init(void)
     wl_signal_add(&server.output_power->events.set_mode, &power_set_mode);
 }
 
+void output_backend_gone(void)
+{
+    wl_list_remove(&new_output.link);
+    wl_list_init(&new_output.link);
+}
+
 void output_finish(void)
 {
     wl_list_remove(&new_output.link);

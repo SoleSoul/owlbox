@@ -34,6 +34,8 @@ struct wlr_tablet_v2_tablet;
 struct wlr_tablet_v2_tablet_tool;
 
 void seat_init(void);
+/*! The backend is being destroyed, stop listening to it */
+void seat_backend_gone(void);
 void seat_finish(void);
 
 /*! Apply the keyboard, pointer and cursor settings from the config */

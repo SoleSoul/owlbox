@@ -75,6 +75,9 @@ ObServer server;
 static struct wlr_linux_dmabuf_v1 *linux_dmabuf = NULL;
 static struct wl_listener renderer_lost;
 static struct wl_event_source *recreate_idle = NULL;
+static struct wl_listener backend_destroy;
+static gboolean is_nested = FALSE;
+static gboolean is_session = FALSE;
 
 /* ---- the glib main loop drives the wayland event loop ---- */
 
@@ -232,6 +235,42 @@ static bool filter_global(const struct wl_client *client,
     return true;
 }
 
+static void find_drm(struct wlr_backend *backend, void *data)
+{
+    if (wlr_backend_is_drm(backend))
+        *(gboolean*)data = TRUE;
+}
+
+static void find_nested(struct wlr_backend *backend, void *data)
+{
+    if (wlr_backend_is_wl(backend) || wlr_backend_is_x11(backend))
+        *(gboolean*)data = TRUE;
+}
+
+gboolean server_is_nested(void)
+{
+    return is_nested;
+}
+
+gboolean server_is_session(void)
+{
+    return is_session;
+}
+
+/* wlroots destroys the backend by itself when what it runs on is gone: the
+   compositor that a nested owlbox is a window of, or the session's seat.
+   There is nothing left to show anything on, as when Openbox loses its X
+   server. */
+static void handle_backend_destroy(struct wl_listener *l, void *data)
+{
+    ob_log_message("The display that owlbox runs on is gone, exiting");
+    wl_list_remove(&backend_destroy.link);
+    seat_backend_gone();
+    output_backend_gone();
+    server.backend = NULL;
+    ob_exit(1);
+}
+
 void server_init(void)
 {
     gint i;
@@ -250,6 +289,11 @@ void server_init(void)
     server.backend = wlr_backend_autocreate(server.loop, &server.session);
     if (!server.backend)
         ob_exit_with_error("Unable to create the wlroots backend.");
+    /* wlroots makes a multi backend, with the others in it */
+    wlr_multi_for_each_backend(server.backend, find_nested, &is_nested);
+    wlr_multi_for_each_backend(server.backend, find_drm, &is_session);
+    backend_destroy.notify = handle_backend_destroy;
+    wl_signal_add(&server.backend->events.destroy, &backend_destroy);
 
     server.renderer = wlr_renderer_autocreate(server.backend);
     if (!server.renderer)
@@ -372,38 +416,6 @@ void server_init(void)
     wl_display_set_global_filter(server.display, filter_global, security);
 }
 
-static void find_drm(struct wlr_backend *backend, void *data)
-{
-    if (wlr_backend_is_drm(backend))
-        *(gboolean*)data = TRUE;
-}
-
-static void find_nested(struct wlr_backend *backend, void *data)
-{
-    if (wlr_backend_is_wl(backend) || wlr_backend_is_x11(backend))
-        *(gboolean*)data = TRUE;
-}
-
-gboolean server_is_nested(void)
-{
-    gboolean nested = FALSE;
-    if (wlr_backend_is_multi(server.backend))
-        wlr_multi_for_each_backend(server.backend, find_nested, &nested);
-    else
-        find_nested(server.backend, &nested);
-    return nested;
-}
-
-gboolean server_is_session(void)
-{
-    gboolean drm = FALSE;
-    if (wlr_backend_is_multi(server.backend))
-        wlr_multi_for_each_backend(server.backend, find_drm, &drm);
-    else
-        drm = wlr_backend_is_drm(server.backend);
-    return drm;
-}
-
 void server_start(void)
 {
     server.socket = wl_display_add_socket_auto(server.display);
@@ -447,6 +459,9 @@ void server_finish(void)
     wl_list_remove(&renderer_lost.link);
     wlr_allocator_destroy(server.allocator);
     wlr_renderer_destroy(server.renderer);
-    wlr_backend_destroy(server.backend);
+    if (server.backend) {
+        wl_list_remove(&backend_destroy.link);
+        wlr_backend_destroy(server.backend);
+    }
     wl_display_destroy(server.display);
 }

@@ -2293,6 +2293,12 @@ void seat_init(void)
     seat_update_capabilities();
 }
 
+void seat_backend_gone(void)
+{
+    wl_list_remove(&seat.new_input.link);
+    wl_list_init(&seat.new_input.link);
+}
+
 void seat_finish(void)
 {
     ObKeyboard *kb, *next;

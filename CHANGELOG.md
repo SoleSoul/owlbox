@@ -13,7 +13,6 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Changed
 
-- Desktop Report recognizes the Strata file manager, and the guide lists it.
 - Screenshots go to the clipboard only. Click the notification, or its Save
   button if it shows one, to save one in `Pictures/Screenshots`.
 - Print Screen chooses an area, and Shift+Print Screen takes the whole screen,
@@ -27,19 +26,17 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 - Locking the screen ends what was going on: a window being dragged stuck to
   the pointer after unlocking, and the key that locked the screen repeated
   without end the next time you typed it.
-- An application that is busy isn't closed by moving the mouse over it.
+- New windows opened by a click open in front, such as Thunar's preferences,
+  or a folder that a browser opens in a file manager already running. A
+  notification center opened from a panel by tapping Super stays open.
 - Owlbox goes on after the GPU was reset, where the screen froze.
+- A busy application isn't closed by moving the mouse over it, and a stuck
+  program or very many open windows can't freeze the session.
 - A window with a size in the application rules opens at that size, where it
   showed at its own size first.
 - Touching a window focuses and raises it, and a finger can drag it by a
   titlebar that the application draws.
-- A program that stops reading from Owlbox's control socket doesn't freeze the
-  session, and very many open windows don't run into the limit of open files.
-- New windows opened by a click open in front: an application's second
-  window (Thunar's preferences), and a folder a browser opens in a file
-  manager that already has a window.
-- A notification center opened from a panel while tapping Super shows the
-  panels stays open, and the launcher goes away.
+- An Owlbox in a window of another desktop doesn't crash when that one ends.
 
 ## 0.12.0 (2026-12-17)
 

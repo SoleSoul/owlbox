@@ -728,6 +728,41 @@ def stop_hardware(o):
           not OWLBOX_ERRORS.search(text), o)
 
 
+def test_nested_exit(out):
+    """An owlbox in a window of another exits cleanly when that one ends"""
+    o, inner = os.path.join(out, "outer"), os.path.join(out, "inner")
+    os.mkdir(o)
+    os.mkdir(inner)
+    rc = os.path.join(out, "rc.xml")
+    subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
+                    rc], check=True)
+    env = dict(os.environ, WLR_RENDERER="pixman", XDG_CACHE_HOME=inner,
+               WAYLAND_DISPLAY=open(os.path.join(o, "display")).read().strip())
+    for name in ("OWLBOX_SOCK", "DISPLAY", "WLR_BACKENDS"):
+        env.pop(name, None)
+    log = os.path.join(inner, "owlbox.log")
+    with open(log, "w") as f:
+        p = subprocess.Popen([os.path.join(BUILD, "owlbox"), "--debug",
+                              "--no-autostart", "--config-file", rc],
+                             env=env, stdout=f, stderr=f)
+    try:
+        mapped = wait_windows(o, 1)
+        time.sleep(0.5)
+    finally:
+        subprocess.run([os.path.join(HERE, "stop.sh"), o])
+    try:
+        code = p.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        code = "still running"
+    text = open(log, errors="replace").read()
+    check("a nested owlbox exits cleanly when its display goes away",
+          mapped and code == 1 and "is gone, exiting" in text and
+          "CRITICAL" not in text and "Sanitizer" not in text,
+          (code, text[-600:]))
+
+
 def test_gpu_reset(out):
     """The screen, and the windows that are shared, are drawn again after
     the GPU was reset"""
@@ -2190,6 +2225,7 @@ TESTS = [
     test_lock,
     test_lock_keyboard,
     test_failed_frames,
+    test_nested_exit,
     test_gpu_reset,
     test_touch,
     test_idle,

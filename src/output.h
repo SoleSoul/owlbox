@@ -61,6 +61,8 @@ struct _ObOutput {
 };
 
 void output_init(void);
+/*! The backend is being destroyed, stop listening to it */
+void output_backend_gone(void);
 void output_finish(void);
 
 /*! The number of monitors */
