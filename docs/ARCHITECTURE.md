@@ -193,6 +193,9 @@ at the size it chooses. So `client_configure()` (client.c):
    `client_configure`), anchored at the edges that weren't being moved,
    since the client may have chosen another size
 
+A new xdg-shell window is told the size that the application rules give it in
+its first configure, before it draws (`client_get_settings_size()`).
+
 X clients get their real root position with each configure, frame gravity
 included (`client_root_position`), so their popups open in the right place.
 

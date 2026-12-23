@@ -1952,6 +1952,40 @@ def test_openbox_placement(out):
         wait_windows(out, n)
 
 
+def test_rule_size(out):
+    """A window with a size in the application rules is drawn at that size
+    from the start"""
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    with open(rc, "w") as f:
+        f.write(orig.replace("<applications>", """<applications>
+  <application class="rule-size"><size><width>640</width>
+    <height>50%</height></size></application>"""))
+    time.sleep(1.5)  # reloaded on change
+    log = os.path.join(out, "rule-size.log")
+    try:
+        with open(log, "w") as f:
+            p = subprocess.Popen(
+                ["env", "WAYLAND_DEBUG=1", os.path.join(HERE, "run.sh"), out,
+                 "foot", "-a", "rule-size", "-o", "resize-by-cells=no",
+                 "sleep", "1000"], stdout=f, stderr=f)
+        w = wait_windows(out, 1)
+        time.sleep(0.5)
+        sizes = re.findall(r"xdg_toplevel[#@]\d+\.configure\((\d+), (\d+)",
+                           open(log).read())
+        check("a rule's size is in the first configure, and stays",
+              w and set(sizes) == {("640", str(w[0]["height"]))} and
+              w[0]["width"] == 640 and 300 < w[0]["height"] <= 360,
+              (sizes, w))
+        p.terminate()
+        p.wait(timeout=5)
+        wait_windows(out, 0)
+    finally:
+        with open(rc, "w") as f:
+            f.write(orig)
+        time.sleep(1.5)
+
+
 def test_modifier_taps(out):
     """A tap of two modifiers (Ctrl+Super) runs in either order, and not
     with another key in between"""
@@ -2176,6 +2210,7 @@ TESTS = [
     test_share_menu_press,
     test_openbox,
     test_openbox_placement,
+    test_rule_size,
     test_modifier_taps,
     test_layout_switch,
     test_ime,

@@ -526,7 +526,7 @@ static void handle_commit(struct wl_listener *l, void *data)
     ObClient *c = x->client;
 
     if (base->initial_commit) {
-        gint bw, bh;
+        gint bw, bh, w, h;
 
         /* the client gets to choose its size, but let it know how much
            space there is */
@@ -542,7 +542,10 @@ static void handle_commit(struct wl_listener *l, void *data)
                 WLR_XDG_TOPLEVEL_WM_CAPABILITIES_FULLSCREEN |
                 WLR_XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE);
         decoration_set_mode(x);
-        wlr_xdg_toplevel_set_size(x->toplevel, 0, 0);
+        /* a size from the application rules is given now, so that the window
+           doesn't show at its own size first (0 lets the client choose) */
+        client_get_settings_size(c, &w, &h);
+        wlr_xdg_toplevel_set_size(x->toplevel, w, h);
 
         /* GTK 3 has dialogs without a parent (X's transient for the
            group), and gives them its focused window as the parent when

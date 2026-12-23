@@ -22,6 +22,10 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   the focus themselves. The lock screen's bugs of 2026-12 came from their
   combinations. Have one function in seat.c find the owner from the state,
   and test the combinations.
+- **Windows that start maximized or fullscreen** draw at their own size first,
+  and then at the full one. Give them the state and size in the first
+  configure too, as labwc does. The size to restore isn't known then: the
+  client has to choose it when it is unmaximized.
 - **A wallpaper picker** in Owlbox Settings, showing it with swaybg.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
   other GPUs.

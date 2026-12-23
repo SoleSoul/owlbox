@@ -418,6 +418,9 @@ ObClient* client_new(const ObClientImpl *impl, gpointer impl_data,
                      struct wlr_scene_tree *surface_tree);
 /*! Free a client that was never managed, or after it was unmanaged */
 void client_free(ObClient *self);
+/*! The size that the application rules give the window, before it is managed
+  (0 where they give none) */
+void client_get_settings_size(ObClient *self, gint *w, gint *h);
 /*! Manages a client which is mapping */
 void client_manage(ObClient *self);
 /*! Unmanages all managed windows */

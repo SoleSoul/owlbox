@@ -29,6 +29,8 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
   without end the next time you typed it.
 - An application that is busy isn't closed by moving the mouse over it.
 - Owlbox goes on after the GPU was reset, where the screen froze.
+- A window with a size in the application rules opens at that size, where it
+  showed at its own size first.
 - Touching a window focuses and raises it, and a finger can drag it by a
   titlebar that the application draws.
 - A program that stops reading from Owlbox's control socket doesn't freeze the

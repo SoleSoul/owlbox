@@ -770,9 +770,9 @@ static gboolean client_can_steal_focus(ObClient *self,
     return steal;
 }
 
-/*! Returns a new structure containing the per-app settings for this client.
-  The returned structure needs to be freed with g_free. */
-static ObAppSettings *client_get_settings_state(ObClient *self)
+/*! owlbox: the first half of client_get_settings_state(), the settings of the
+  rules that match the window, without giving them to it */
+static ObAppSettings *client_match_settings(ObClient *self)
 {
     ObAppSettings *settings;
     GSList *it;
@@ -824,6 +824,30 @@ static ObAppSettings *client_get_settings_state(ObClient *self)
             config_app_settings_copy_non_defaults(app, settings);
         }
     }
+    return settings;
+}
+
+void client_get_settings_size(ObClient *self, gint *w, gint *h)
+{
+    ObAppSettings *settings;
+
+    g_assert(!self->managed);
+
+    /* what the rules match against, client_manage() gets it again */
+    client_get_type_and_transientness(self);
+    client_get_session_ids(self);
+    client_update_title(self);
+
+    settings = client_match_settings(self);
+    place_settings_size(self, w, h, settings);
+    g_slice_free(ObAppSettings, settings);
+}
+
+/*! Returns a new structure containing the per-app settings for this client.
+  The returned structure needs to be freed with g_free. */
+static ObAppSettings *client_get_settings_state(ObClient *self)
+{
+    ObAppSettings *settings = client_match_settings(self);
 
     if (settings->shade != -1)
         self->shaded = !!settings->shade;
