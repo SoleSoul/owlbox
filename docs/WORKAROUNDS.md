@@ -120,8 +120,8 @@ around in the user's own setup (2026-10-21):
 
 - **Not recognised as a wlroots compositor.** It uses its `wlroots-bridge`
   (screencopy, virtual keyboard and pointer, foreign-toplevel, all of which
-  Owlbox offers) only when `SWAYSOCK`, `HYPRLAND_INSTANCE_SIGNATURE` or
-  `NIRI_SOCKET` is set. Otherwise it types through XWayland, which reaches
+  Owlbox offers) only when `SWAYSOCK`, `HYPRLAND_INSTANCE_SIGNATURE`,
+  `NIRI_SOCKET` or `UMBRIEL_SOCKET` is set. Otherwise it types through XWayland, which reaches
   only X applications, and takes screenshots through the portal, which asks
   every time.
   - **Workaround:** a copy of `com.anthropic.Claude.desktop` in
@@ -133,18 +133,15 @@ around in the user's own setup (2026-10-21):
 - **Screenshots fail on NVIDIA.** wlroots offers screencopy in the
   renderer's preferred read format, which with NVIDIA's driver is
   `BGR888`; `wlroots-bridge` reports "unsupported screencopy pixel format
-  Bgr888" and the app falls back to the portal. The same happens on Sway
+  Bgr888" and the app falls back to the portal. The same happens on labwc
   with NVIDIA.
   - **Workaround:** in `~/.config/owlbox/environment`,
     `export COWORK_SCREENSHOT_CMD='grim -g "{X},{Y} {W}x{H}" {FILE}'`;
     grim reads any format.
   - **Real fix:** `wlroots-bridge` converts the 24-bit formats.
-- **To report:** the first at
-  https://github.com/patrickjaja/claude-desktop-extra/issues (`_isWlroots()`
-  in `js/cu_linux_executor.js`), the second at
-  https://github.com/patrickjaja/wlroots-bridge/issues (`src/capture.rs`).
-  Both still there on 2026-12-09. Not reported
-  yet.
+- **Reported** (2026-12-24): the first as
+  https://github.com/patrickjaja/claude-desktop-extra/issues/400, the second
+  as https://github.com/patrickjaja/wlroots-bridge/issues/4.
 
 ## Not worked around yet
 
