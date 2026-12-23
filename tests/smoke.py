@@ -737,7 +737,11 @@ def test_nested_exit(out):
     subprocess.run([os.path.join(HERE, "headless.sh"), o, "--config-file",
                     rc], check=True)
     env = dict(os.environ, WLR_RENDERER="pixman", XDG_CACHE_HOME=inner,
-               WAYLAND_DISPLAY=open(os.path.join(o, "display")).read().strip())
+               WAYLAND_DISPLAY=open(os.path.join(o, "display")).read().strip(),
+               # the source tree's themes, as in headless.sh
+               XDG_DATA_DIRS=os.path.join(os.path.dirname(HERE), "data") +
+               ":" + (os.environ.get("XDG_DATA_DIRS") or
+                      "/usr/local/share:/usr/share"))
     for name in ("OWLBOX_SOCK", "DISPLAY", "WLR_BACKENDS"):
         env.pop(name, None)
     log = os.path.join(inner, "owlbox.log")
