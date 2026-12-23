@@ -92,6 +92,7 @@ static void client_change_wm_state(ObClient *self);
 static void client_apply_startup_state(ObClient *self,
                                        gint x, gint y, gint w, gint h);
 static ObAppSettings *client_get_settings_state(ObClient *self);
+static void client_free_properties(ObClient *self);
 static void client_update_transient_tree(ObClient *self,
                                          ObClient* oldparent,
                                          ObClient *newparent);
@@ -302,6 +303,18 @@ void client_manage(ObClient *self)
 
     /* where the frame was placed is where the window was originally */
     place = self->area;
+
+    /* owlbox: a window that was told to start maximized or fullscreen hasn't
+       told its own size.  Give it one that stands in for it, until
+       client_configure() asks for its own */
+    if (self->natural_guess.width || self->natural_guess.height) {
+        Rect *a = screen_area(self->desktop, screen_monitor_current(), NULL);
+        if (settings->width_num) self->natural_guess.width = 0;
+        if (settings->height_num) self->natural_guess.height = 0;
+        if (self->natural_guess.width) place.width = a->width * 2 / 3;
+        if (self->natural_guess.height) place.height = a->height * 2 / 3;
+        g_slice_free(Rect, a);
+    }
 
     ob_debug("Going to try activate new window? %s",
              try_activate ? "yes" : "no");
@@ -576,15 +589,7 @@ void client_unmanage(ObClient *self)
     g_slist_free(self->transients);
     g_slist_free(self->parents);
     g_free(self->startup_id);
-    g_free(self->title);
-    g_free(self->icon_title);
-    g_free(self->original_title);
-    g_free(self->name);
-    g_free(self->class);
-    g_free(self->role);
-    g_free(self->group_name);
-    g_free(self->group_class);
-    g_free(self->client_machine);
+    client_free_properties(self);
     {
         const ObClientImpl *impl = self->impl;
         gpointer impl_data = self->impl_data;
@@ -770,6 +775,19 @@ static gboolean client_can_steal_focus(ObClient *self,
     return steal;
 }
 
+static void client_free_properties(ObClient *self)
+{
+    g_clear_pointer(&self->title, g_free);
+    g_clear_pointer(&self->icon_title, g_free);
+    g_clear_pointer(&self->original_title, g_free);
+    g_clear_pointer(&self->name, g_free);
+    g_clear_pointer(&self->class, g_free);
+    g_clear_pointer(&self->role, g_free);
+    g_clear_pointer(&self->group_name, g_free);
+    g_clear_pointer(&self->group_class, g_free);
+    g_clear_pointer(&self->client_machine, g_free);
+}
+
 /*! owlbox: the first half of client_get_settings_state(), the settings of the
   rules that match the window, without giving them to it */
 static ObAppSettings *client_match_settings(ObClient *self)
@@ -827,20 +845,60 @@ static ObAppSettings *client_match_settings(ObClient *self)
     return settings;
 }
 
-void client_get_settings_size(ObClient *self, gint *w, gint *h)
+void client_get_initial_state(ObClient *self, gint *w, gint *h)
 {
     ObAppSettings *settings;
+    ObClient *parent;
+    Rect *monitor;
 
     g_assert(!self->managed);
 
-    /* what the rules match against, client_manage() gets it again */
-    client_get_type_and_transientness(self);
-    client_get_session_ids(self);
-    client_update_title(self);
+    /* what the window asked for, and what the rules match against.
+       client_manage() gets it all again */
+    self->max_horz = self->max_vert = self->fullscreen = self->iconic = FALSE;
+    client_get_all(self, FALSE);
 
     settings = client_match_settings(self);
-    place_settings_size(self, w, h, settings);
+    if (settings->decor != -1)
+        self->undecorated = !settings->decor;
+    if (settings->max_vert != -1)
+        self->max_vert = !!settings->max_vert;
+    if (settings->max_horz != -1)
+        self->max_horz = !!settings->max_horz;
+    if (settings->fullscreen != -1)
+        self->fullscreen = !!settings->fullscreen;
+    client_setup_decor_and_functions(self, FALSE);
+
+    /* it isn't in the transient tree yet, where placing it finds these */
+    parent = self->impl->get_parent ? self->impl->get_parent(self) : NULL;
+    if (parent && settings->monitor < 1 &&
+        settings->monitor_type == OB_PLACE_MONITOR_ANY)
+        settings->monitor = client_monitor(parent) + 1;
+
+    monitor = place_settings_size(self, w, h, settings);
+    if (self->max_horz || self->max_vert || self->fullscreen) {
+        gint x = monitor->x, y = monitor->y;
+        gint fw = monitor->width, fh = monitor->height, l;
+
+        /* the size inside of the decorations it will have */
+        self->desktop = screen_desktop;
+        self->frame = frame_new(self);
+        client_try_configure(self, &x, &y, &fw, &fh, &l, &l, FALSE);
+        frame_free(self->frame);
+        self->frame = NULL;
+        if (self->max_horz || self->fullscreen) *w = fw;
+        if (self->max_vert || self->fullscreen) *h = fh;
+    }
+    g_slice_free(Rect, monitor);
     g_slice_free(ObAppSettings, settings);
+
+    if (self->impl->change_state)
+        self->impl->change_state(self);
+
+    /* start from nothing in client_manage() */
+    self->max_horz = self->max_vert = self->fullscreen = self->iconic =
+        self->undecorated = FALSE;
+    client_free_properties(self);
 }
 
 /*! Returns a new structure containing the per-app settings for this client.
@@ -1965,6 +2023,10 @@ static void client_apply_startup_state(ObClient *self,
     client_try_configure(self, &x, &y, &w, &h, &l, &l, FALSE);
     ob_debug("placed window %s at %d, %d with size %d x %d",
              self->title, x, y, w, h);
+    /* owlbox: the size as it was adjusted, to recognize it later */
+    if (self->natural_guess.width) self->natural_guess.width = w;
+    if (self->natural_guess.height) self->natural_guess.height = h;
+
     /* save the area, and make it where it should be for the premax stuff */
     oldarea = self->area;
     RECT_SET(self->area, x, y, w, h);
@@ -2269,6 +2331,10 @@ static gboolean configure_timeout(gpointer data)
 
     ob_debug("Client %s did not draw at its new size in time", self->title);
     self->configure_timeout = 0;
+    if (self->configure_pending && self->natural_asked)
+        /* where it goes depends on the size it chooses, leave it where it is
+           until it has */
+        self->pending_area = self->pending_old_area;
     if (self->configure_pending)
         client_committed(self, self->committed_size.width,
                          self->committed_size.height);
@@ -2329,6 +2395,7 @@ void client_configure(ObClient *self, gint x, gint y, gint w, gint h,
     gboolean send_resize_client;
     gint logicalw, logicalh;
     gint rx, ry;
+    gboolean ask_w, ask_h;
 
     /* only one resize can be in flight at a time, the newest request waits
        for it to finish */
@@ -2339,6 +2406,13 @@ void client_configure(ObClient *self, gint x, gint y, gint w, gint h,
         self->configure_queued = TRUE;
         return;
     }
+
+    /* going back to the size that stands in for the window's own */
+    ask_w = self->natural_guess.width && w == self->natural_guess.width &&
+        !self->max_horz && !self->fullscreen;
+    ask_h = self->natural_guess.height && h == self->natural_guess.height &&
+        !self->max_vert && !self->fullscreen;
+    self->natural_asked = FALSE;
 
     /* find the new x, y, width, and height (and logical size) */
     client_try_configure(self, &x, &y, &w, &h, &logicalw, &logicalh, user);
@@ -2360,9 +2434,11 @@ void client_configure(ObClient *self, gint x, gint y, gint w, gint h,
        Wayland client resizes when it draws, so ask it to and show the
        frame at the new size when it has done so. */
     client_root_position(self, x, y, &rx, &ry);
-    if (resized && send_resize_client && self->frame->visible &&
-        self->impl->configure(self, rx, ry, w, h))
+    if (resized && send_resize_client &&
+        (self->frame->visible || ask_w || ask_h) &&
+        self->impl->configure(self, rx, ry, ask_w ? 0 : w, ask_h ? 0 : h))
     {
+        self->natural_asked = ask_w || ask_h;
         RECT_SET(self->pending_area, x, y, w, h);
         self->pending_old_area = self->area;
         self->pending_user = user;
@@ -2379,6 +2455,80 @@ void client_configure(ObClient *self, gint x, gint y, gint w, gint h,
     client_apply_configure(self, x, y, w, h, user, final);
 }
 
+/*! owlbox: The client drew at the size it chose for itself, after it started
+  maximized or fullscreen.  Place it as a new window is placed, now that its
+  size is known. */
+static void client_natural_size(ObClient *self, gint w, gint h)
+{
+    Size guess = self->natural_guess;
+    Rect place = self->configure_pending ? self->pending_area : self->area;
+    Rect *a;
+    gboolean ask_w, ask_h;
+
+    /* what it was asked for */
+    ask_w = guess.width && !self->max_horz;
+    ask_h = guess.height && !self->max_vert;
+    self->natural_asked = FALSE;
+    if (ask_w) self->natural_guess.width = 0;
+    if (ask_h) self->natural_guess.height = 0;
+
+    /* some don't have a size of their own, and keep the one they were told */
+    place.width = w;
+    place.height = h;
+    if ((!ask_w || w == self->area.width) &&
+        (!ask_h || h == self->area.height))
+    {
+        if (ask_w) place.width = guess.width;
+        if (ask_h) place.height = guess.height;
+    }
+
+    /* fit it inside of the monitor where it is now, as client_manage() does */
+    a = screen_area(self->desktop, client_monitor(self), NULL);
+    place.width = MIN(place.width, a->width - self->frame->size.left -
+                      self->frame->size.right);
+    place.height = MIN(place.height, a->height - self->frame->size.top -
+                       self->frame->size.bottom);
+    g_slice_free(Rect, a);
+
+    if (moveresize_natural_size(self, &place))
+        /* the pointer that drags it decides where it goes */;
+    else if (!self->max_horz && !self->max_vert) {
+        ObAppSettings *settings = client_match_settings(self);
+
+        settings->monitor_type = OB_PLACE_MONITOR_ANY;
+        settings->monitor = client_monitor(self) + 1;
+        place_client(self, TRUE, &place, settings);
+        client_find_onscreen(self, &place.x, &place.y,
+                             place.width, place.height, FALSE);
+        g_slice_free(ObAppSettings, settings);
+    }
+
+    /* a newer request was made with the size that stood in for it */
+    if (self->configure_queued) {
+        if (self->queued_area.width == guess.width)
+            self->queued_area.width = place.width;
+        if (self->queued_area.height == guess.height)
+            self->queued_area.height = place.height;
+    }
+
+    if (place.width == w && place.height == h && self->configure_pending) {
+        self->pending_area = self->pending_old_area = place;
+        client_finish_configure(self, w, h);
+    } else {
+        self->configure_pending = FALSE;
+        if (self->configure_timeout) {
+            g_source_remove(self->configure_timeout);
+            self->configure_timeout = 0;
+        }
+        if (self->configure_queued) {
+            place = self->queued_area;
+            self->configure_queued = FALSE;
+        }
+        client_configure(self, place.x, place.y, place.width, place.height,
+                         FALSE, TRUE, FALSE);
+    }
+}
+
 void client_committed(ObClient *self, gint width, gint height)
 {
     self->committed_size.width = width;
@@ -2387,7 +2537,9 @@ void client_committed(ObClient *self, gint width, gint height)
     if (!self->managed || !self->frame)
         return;
 
-    if (self->configure_pending) {
+    if (self->natural_asked && self->impl->configure_done(self, width, height))
+        client_natural_size(self, width, height);
+    else if (self->configure_pending) {
         if (self->impl->configure_done(self, width, height) ||
             !self->configure_timeout)
             client_finish_configure(self, width, height);
@@ -2543,6 +2695,11 @@ void client_fullscreen(ObClient *self, gboolean fs)
         w = self->pre_fullscreen_area.width;
         h = self->pre_fullscreen_area.height;
         RECT_SET(self->pre_fullscreen_area, 0, 0, 0, 0);
+
+        /* owlbox: tell the client that it's maximized again, it draws (and
+           remembers its size) accordingly */
+        if (self->max_horz || self->max_vert)
+            client_change_state(self);
     }
 
     ob_debug("Window %s going fullscreen (%d)",

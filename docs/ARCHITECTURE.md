@@ -193,8 +193,13 @@ at the size it chooses. So `client_configure()` (client.c):
    `client_configure`), anchored at the edges that weren't being moved,
    since the client may have chosen another size
 
-A new xdg-shell window is told the size that the application rules give it in
-its first configure, before it draws (`client_get_settings_size()`).
+A new xdg-shell window is told its state (maximized, fullscreen) and size in
+its first configure, before it draws, from what it asked for and the
+application rules (`client_get_initial_state()`). A window that starts
+maximized or fullscreen so never told its own size: `natural_guess` stands in
+for it, and when the window goes back to that size, `client_configure()` asks
+the client to choose (a size of 0) and `client_natural_size()` places the window
+when it has drawn.
 
 X clients get their real root position with each configure, frame gravity
 included (`client_root_position`), so their popups open in the right place.

@@ -111,6 +111,8 @@ static GHashTable *capture_trees = NULL;
 
 #define XDG(c) ((ObXdgToplevel*)(c)->impl_data)
 
+static void send_initial_state(ObXdgToplevel *x);
+
 /* ---- decorations ---- */
 
 static gboolean kde_wants_server(struct wlr_surface *surface)
@@ -133,7 +135,9 @@ static gboolean wants_server_decorations(ObXdgToplevel *x)
     if (config_decoration_policy == OB_DECORATION_POLICY_CLIENT)
         return FALSE;
     if (x->decoration)
-        return x->decoration->current.mode !=
+        /* it hasn't answered yet before its window is there */
+        return (x->client->managed ? x->decoration->current.mode :
+                x->decoration->scheduled_mode) !=
             WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
     return kde_wants_server(x->toplevel->base->surface);
 }
@@ -175,6 +179,7 @@ static void decoration_handle_request_mode(struct wl_listener *l, void *data)
 {
     ObXdgToplevel *x = wl_container_of(l, x, decoration_request_mode);
     decoration_set_mode(x);
+    send_initial_state(x);
 }
 
 static void decoration_handle_destroy(struct wl_listener *l, void *data)
@@ -201,6 +206,7 @@ static void handle_new_decoration(struct wl_listener *l, void *data)
     x->decoration_destroy.notify = decoration_handle_destroy;
     wl_signal_add(&deco->events.destroy, &x->decoration_destroy);
     decoration_set_mode(x);
+    send_initial_state(x);
 }
 
 static void kde_decoration_mode(struct wl_listener *l, void *data)
@@ -519,6 +525,18 @@ static void usable_bounds(gint *w, gint *h)
     g_slice_free(Rect, a);
 }
 
+/*! Tells the client the state and size that its window starts with, so that it
+  draws that first.  Again when something about it changes before it draws. */
+static void send_initial_state(ObXdgToplevel *x)
+{
+    gint w, h;
+
+    if (x->client->managed || !x->toplevel->base->initialized) return;
+
+    client_get_initial_state(x->client, &w, &h);
+    wlr_xdg_toplevel_set_size(x->toplevel, w, h);
+}
+
 static void handle_commit(struct wl_listener *l, void *data)
 {
     ObXdgToplevel *x = wl_container_of(l, x, commit);
@@ -526,7 +544,7 @@ static void handle_commit(struct wl_listener *l, void *data)
     ObClient *c = x->client;
 
     if (base->initial_commit) {
-        gint bw, bh, w, h;
+        gint bw, bh;
 
         /* the client gets to choose its size, but let it know how much
            space there is */
@@ -542,10 +560,7 @@ static void handle_commit(struct wl_listener *l, void *data)
                 WLR_XDG_TOPLEVEL_WM_CAPABILITIES_FULLSCREEN |
                 WLR_XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE);
         decoration_set_mode(x);
-        /* a size from the application rules is given now, so that the window
-           doesn't show at its own size first (0 lets the client choose) */
-        client_get_settings_size(c, &w, &h);
-        wlr_xdg_toplevel_set_size(x->toplevel, w, h);
+        send_initial_state(x);
 
         /* GTK 3 has dialogs without a parent (X's transient for the
            group), and gives them its focused window as the parent when
@@ -587,6 +602,7 @@ static void handle_map(struct wl_listener *l, void *data)
 {
     ObXdgToplevel *x = wl_container_of(l, x, map);
     struct wlr_xdg_toplevel_state *s = &x->toplevel->current;
+    guint32 tiled;
 
     x->min_w = s->min_width;
     x->min_h = s->min_height;
@@ -595,6 +611,11 @@ static void handle_map(struct wl_listener *l, void *data)
 
     x->client->committed_size.width = x->toplevel->base->geometry.width;
     x->client->committed_size.height = x->toplevel->base->geometry.height;
+    /* it drew at the size that it was told, not at its own */
+    tiled = s->maximized || s->fullscreen ? ~0u : s->tiled;
+    SIZE_SET(x->client->natural_guess,
+             (tiled & WLR_EDGE_LEFT) && (tiled & WLR_EDGE_RIGHT),
+             (tiled & WLR_EDGE_TOP) && (tiled & WLR_EDGE_BOTTOM));
     if (ob_state() == OB_STATE_RUNNING)
         client_manage(x->client);
 }
@@ -657,7 +678,7 @@ static void handle_request_maximize(struct wl_listener *l, void *data)
     if (x->client->managed)
         client_request_maximize(x->client, x->toplevel->requested.maximized);
     else
-        wlr_xdg_surface_schedule_configure(x->toplevel->base);
+        send_initial_state(x);
 }
 
 static void handle_request_fullscreen(struct wl_listener *l, void *data)
@@ -668,7 +689,7 @@ static void handle_request_fullscreen(struct wl_listener *l, void *data)
         client_request_fullscreen(x->client,
                                   x->toplevel->requested.fullscreen);
     else
-        wlr_xdg_surface_schedule_configure(x->toplevel->base);
+        send_initial_state(x);
 }
 
 static void handle_request_minimize(struct wl_listener *l, void *data)

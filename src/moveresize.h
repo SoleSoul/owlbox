@@ -19,6 +19,8 @@
 #ifndef __moveresize_h
 #define __moveresize_h
 
+#include "geom.h"
+
 #include <glib.h>
 
 #include "event.h"
@@ -62,6 +64,11 @@ gboolean moveresize_event(ObEvent *e);
 
 /*! Is the client being resized interactively */
 gboolean moveresize_resizing(struct _ObClient *c);
+
+/*! owlbox: The client chose its own size while it is dragged out of being
+  maximized.  Goes on with that size, and changes the area to where it is under
+  the pointer.  Returns FALSE when it isn't being moved. */
+gboolean moveresize_natural_size(struct _ObClient *c, Rect *area);
 
 /*! The moveresize corner for resizing from the given wlr_edges */
 guint32 moveresize_corner_from_edges(guint32 edges);

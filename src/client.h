@@ -167,6 +167,13 @@ struct _ObClient
     gboolean frame_max_horz, frame_max_vert, frame_shaded;
     /*! The size of the buffer the client last committed */
     Size committed_size;
+    /*! A window that starts maximized or fullscreen is told that size before
+      it draws, and its own isn't known.  This is the size that stands in for
+      it, 0 when its own is known.  Set to anything else before it is managed,
+      and client_manage() chooses it. */
+    Size natural_guess;
+    /*! The client was asked to choose its own size, and hasn't drawn yet */
+    gboolean natural_asked;
 
     gboolean managed;
 
@@ -418,9 +425,10 @@ ObClient* client_new(const ObClientImpl *impl, gpointer impl_data,
                      struct wlr_scene_tree *surface_tree);
 /*! Free a client that was never managed, or after it was unmanaged */
 void client_free(ObClient *self);
-/*! The size that the application rules give the window, before it is managed
-  (0 where they give none) */
-void client_get_settings_size(ObClient *self, gint *w, gint *h);
+/*! Before the window is managed, tells the client the states that it asked
+  for or that the application rules give it, and gives the size to draw at
+  (0 where the client chooses) */
+void client_get_initial_state(ObClient *self, gint *w, gint *h);
 /*! Manages a client which is mapping */
 void client_manage(ObClient *self);
 /*! Unmanages all managed windows */

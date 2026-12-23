@@ -50,9 +50,10 @@ gboolean place_client(struct _ObClient *client,
                       gboolean client_to_be_foregrounded,
                       Rect* client_area, struct _ObAppSettings *settings);
 
-/*! owlbox: The size that the settings give the window, before it is managed.
-  0 where they don't give one. */
-void place_settings_size(struct _ObClient *client, gint *w, gint *h,
-                         struct _ObAppSettings *settings);
+/*! owlbox: The size that the settings give the window, before it is managed,
+  0 where they don't give one.  Returns the area of the monitor it will be
+  placed on, to be freed. */
+Rect* place_settings_size(struct _ObClient *client, gint *w, gint *h,
+                          struct _ObAppSettings *settings);
 
 #endif

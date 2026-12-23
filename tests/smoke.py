@@ -2025,6 +2025,130 @@ def test_rule_size(out):
         time.sleep(1.5)
 
 
+def test_start_states(out):
+    """A window that starts maximized or fullscreen, by itself or by a rule,
+    is drawn like that from the start, and chooses its own size later"""
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+    with open(rc, "w") as f:
+        f.write(orig.replace("<applications>", """<applications>
+  <application class="rule-max"><maximized>yes</maximized></application>"""))
+    time.sleep(1.5)  # reloaded on change
+    screen = outputs(out)[0]
+
+    def start(*args):
+        log = os.path.join(out, "start-states.log")
+        with open(log, "w") as f:
+            p = subprocess.Popen(
+                ["env", "WAYLAND_DEBUG=1", os.path.join(HERE, "run.sh"), out,
+                 *args], stdout=f, stderr=f)
+        w = wait_windows(out, 1)
+        time.sleep(0.5)
+        # the sizes of its configures, and whether it was told the state
+        states = re.findall(
+            r"xdg_toplevel[#@]\d+\.configure\((\d+), (\d+), array\[(\d+)\]",
+            open(log).read())
+        return p, windows(out)[0] if w else None, \
+            {(int(w), int(h), n != "0") for w, h, n in states}
+
+    def stop(p):
+        p.terminate()
+        p.wait(timeout=5)
+        wait_windows(out, 0)
+
+    def own_size(w):
+        """400x300, in the middle"""
+        return not w["maximized"] and not w["fullscreen"] and \
+            (w["width"], w["height"]) == (400, 300) and \
+            abs(w["x"] + w["frame"][0] + 200 - screen["width"] / 2) <= 2
+
+    foot = ["foot", "-w", "400x300", "-o", "resize-by-cells=no"]
+    sleep = ["sleep", "1000"]
+    toggle = '<action name="Toggle%s"/>'
+    try:
+        for name, args, state in (
+                ("maximized", foot + ["-m"] + sleep, "maximized"),
+                ("maximized by a rule", foot + ["-a", "rule-max"] + sleep,
+                 "maximized"),
+                ("fullscreen", foot + ["-F"] + sleep, "fullscreen"),
+                ("maximized with its own titlebar",
+                 [os.path.join(HERE, "gtk4-window.py"), "gtk4", "maximized"],
+                 "maximized")):
+            p, w, sizes = start(*args)
+            check("a window that starts %s is told so before it draws" % name,
+                  w and w[state] and
+                  sizes == {(w["width"], w["height"], True)}, (sizes, w))
+            action(out, toggle % (
+                "Maximize" if state == "maximized" else "Fullscreen"))
+            time.sleep(0.5)
+            w = windows(out)[0]
+            check("and restored, it chooses its size", own_size(w), w)
+            stop(p)
+
+        # out of fullscreen, a maximized window is told it's maximized again
+        p, w, _ = start(*foot, "-m", *sleep)
+        for state in ("Fullscreen", "Fullscreen"):
+            action(out, toggle % state)
+            time.sleep(0.5)
+        full = windows(out)[0]
+        action(out, toggle % "Maximize")
+        time.sleep(0.5)
+        w = windows(out)[0]
+        check("maximized, fullscreen and back, it has its size",
+              full["maximized"] and own_size(w), (full, w))
+        stop(p)
+
+        # one as high as the screen keeps the width it chose
+        p, w, _ = start(*foot, "-m", *sleep)
+        high = w["height"]
+        stop(p)
+        p, w, _ = start("foot", "-w", "400x%d" % high, "-o",
+                        "resize-by-cells=no", "-m", *sleep)
+        action(out, toggle % "Maximize")
+        time.sleep(0.5)
+        w = windows(out)[0]
+        check("one as high as the screen has its width, and fits",
+              w["width"] == 400 and high - 10 < w["height"] <= high,
+              (high, w))
+        stop(p)
+
+        # one that is busy when it's restored answers later
+        p, w, _ = start(*foot, "-m", *sleep)
+        os.kill(p.pid, signal.SIGSTOP)  # foot, run.sh execs it
+        action(out, toggle % "Maximize")
+        time.sleep(0.6)
+        busy = windows(out)[0]
+        os.kill(p.pid, signal.SIGCONT)
+        time.sleep(0.5)
+        w = windows(out)[0]
+        check("busy when restored, it has its size when it draws",
+              busy["x"] <= 0 and own_size(w), (busy, w))
+        stop(p)
+
+        # out of being maximized with the mouse, and through a snap
+        p, w, _ = start(*foot, "-m", *sleep)
+        inp(out, "move", 300, 8, "down", "left", "drag", 400, 200, "sleep",
+            300, "drag", 420, 220, "sleep", 200, "up", "left", "sleep", 300)
+        w = windows(out)[0]
+        check("dragged, it has its size under the pointer",
+              (w["width"], w["height"]) == (400, 300) and
+              w["x"] < 420 < w["x"] + 400 and w["y"] <= 220 < w["y"] + 26, w)
+        stop(p)
+        p, w, _ = start(*foot, "-m", *sleep)
+        inp(out, "key", "super+Left", "sleep", 500)
+        w = windows(out)[0]
+        snapped = w["x"] == 0 and w["width"] < screen["width"] / 2
+        inp(out, "key", "super+Down", "sleep", 500)
+        w = windows(out)[0]
+        check("snapped and unsnapped, it has its size",
+              snapped and own_size(w), (snapped, w))
+        stop(p)
+    finally:
+        with open(rc, "w") as f:
+            f.write(orig)
+        time.sleep(1.5)
+
+
 def test_modifier_taps(out):
     """A tap of two modifiers (Ctrl+Super) runs in either order, and not
     with another key in between"""
@@ -2251,6 +2375,7 @@ TESTS = [
     test_openbox,
     test_openbox_placement,
     test_rule_size,
+    test_start_states,
     test_modifier_taps,
     test_layout_switch,
     test_ime,

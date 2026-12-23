@@ -336,6 +336,26 @@ gboolean moveresize_resizing(ObClient *c)
     return moveresize_in_progress && moveresize_client == c && !moving;
 }
 
+gboolean moveresize_natural_size(ObClient *c, Rect *area)
+{
+    gint px, py;
+
+    if (!moveresize_in_progress || moveresize_client != c || !moving)
+        return FALSE;
+
+    /* keep the pointer at the same place across the window */
+    screen_pointer_pos(&px, &py);
+    cur_x = px - (gint)((gint64)(px - cur_x) * area->width / MAX(cur_w, 1));
+    cur_w = area->width;
+    cur_h = area->height;
+    start_x = px;
+    start_y = py;
+    start_cx = cur_x;
+    start_cy = cur_y;
+    RECT_SET(*area, cur_x, cur_y, cur_w, cur_h);
+    return TRUE;
+}
+
 guint32 moveresize_corner_from_edges(guint32 edges)
 {
     switch (edges) {

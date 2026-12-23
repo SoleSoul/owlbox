@@ -101,6 +101,7 @@ static gboolean snap_area(guint edges, guint monitor, guint desktop,
 void snap_client(ObClient *c, guint edges, guint monitor)
 {
     Rect r;
+    Size guess;
 
     if (!c->frame || !(c->functions & OB_CLIENT_FUNC_MOVE) ||
         !(c->functions & OB_CLIENT_FUNC_RESIZE))
@@ -139,10 +140,14 @@ void snap_client(ObClient *c, guint edges, guint monitor)
         }
     }
 
+    /* its own size isn't needed yet, if it isn't known */
+    guess = c->natural_guess;
+    SIZE_SET(c->natural_guess, 0, 0);
     if (c->max_horz || c->max_vert)
         client_maximize(c, FALSE, 0);
     if (c->fullscreen)
         client_fullscreen(c, FALSE);
+    c->natural_guess = guess;
 
     c->snap_edges = edges;
 

@@ -2,6 +2,15 @@
 
 Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
+## Unreleased
+
+### Fixed
+
+- A window that starts maximized or fullscreen, by itself or by a rule, is
+  drawn like that from the start, where it showed at another size first.
+- An application is told that its window is maximized again when it leaves
+  fullscreen.
+
 ## 0.13.0 (2026-12-24)
 
 ### New

@@ -586,18 +586,16 @@ static gboolean should_set_client_position(ObClient *client,
     return TRUE;
 }
 
-void place_settings_size(ObClient *client, gint *w, gint *h,
-                         ObAppSettings *settings)
+Rect* place_settings_size(ObClient *client, gint *w, gint *h,
+                          ObAppSettings *settings)
 {
     Rect *monitor_area;
 
-    *w = *h = 0;
-    if (!settings->width_num && !settings->height_num) return;
-
     /* a new window usually gets the focus */
     monitor_area = choose_monitor(client, TRUE, settings);
+    *w = *h = 0;
     place_per_app_setting_size(client, monitor_area, w, h, settings);
-    g_slice_free(Rect, monitor_area);
+    return monitor_area;
 }
 
 gboolean place_client(ObClient *client, gboolean client_to_be_foregrounded,

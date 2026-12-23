@@ -2,7 +2,7 @@
 """A GTK 4 window with its own titlebar (client-side decorations), for the
 smoke test. A right click in it opens a menu, and it prints the keys it gets.
 
-    tests/gtk4-window.py TITLE
+    tests/gtk4-window.py TITLE [maximized]
 """
 import sys
 
@@ -23,6 +23,8 @@ loop = GLib.MainLoop()
 window = Gtk.Window(title=sys.argv[1] if len(sys.argv) > 1 else "gtk4")
 window.set_titlebar(Gtk.HeaderBar())
 window.set_default_size(400, 300)
+if "maximized" in sys.argv[2:]:
+    window.maximize()
 window.connect("close-request", lambda w: loop.quit() or False)
 content = Gtk.Box()
 window.set_child(content)
