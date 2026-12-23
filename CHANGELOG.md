@@ -13,6 +13,7 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Changed
 
+- Desktop Report recognizes the Strata file manager, and the guide lists it.
 - Screenshots go to the clipboard only. Click the notification, or its Save
   button if it shows one, to save one in `Pictures/Screenshots`.
 - Print Screen chooses an area, and Shift+Print Screen takes the whole screen,

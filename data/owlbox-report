@@ -89,6 +89,17 @@ daemon() {      # the same, but one that runs before one that doesn't
     done
     cmd "$@"
 }
+file_manager() {
+    cmd thunar pcmanfm-qt pcmanfm nautilus dolphin nemo caja | grep . && return
+    # other programs have a strata command too
+    IFS=:
+    for d in ${XDG_DATA_HOME:-$HOME/.local/share} \
+             ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        [ -e "$d/applications/io.github.lgse.Strata.desktop" ] &&
+            echo strata && break
+    done
+    unset IFS
+}
 exists() {      # whether any of these files is there
     for f; do [ -e "$f" ] && return; done
     return 1
@@ -196,8 +207,7 @@ need essential "Wallpaper" "A picture on the desktop" \
 need essential "Notifications" "Messages from applications" \
     mako "swaync, dunst" notifications
 need essential "File manager" "Opens your folders, on Super+E" \
-    thunar "pcmanfm-qt, nautilus" cmd thunar pcmanfm-qt pcmanfm nautilus \
-    dolphin nemo caja
+    thunar "pcmanfm-qt, nautilus" file_manager
 need essential "Screen locker" "Locks when you're away" \
     swaylock "gtklock" cmd swaylock gtklock
 need essential "Password prompts" "For administrator actions" \

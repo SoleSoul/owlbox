@@ -1319,6 +1319,21 @@ def test_report(out):
           "0 of 18 ready, 18 missing" in r.stdout and
           "fuzzel" in r.stdout and not r.stderr, r.stdout + r.stderr)
 
+    # Strata's command is also another program's, its desktop entry is not
+    only = os.path.join(out, "only-strata")
+    apps = os.path.join(only, "applications")
+    os.makedirs(apps)
+    for c in ("sh", "env", "realpath", "dirname", "tr", "grep", "sed",
+              "find", "awk", "cat"):
+        os.symlink(shutil.which(c), os.path.join(only, c))
+    env = dict(os.environ, PATH=only, XDG_DATA_HOME=only, XDG_DATA_DIRS=only)
+    before = run(out, report, env=env).stdout
+    open(os.path.join(apps, "io.github.lgse.Strata.desktop"), "w").close()
+    after = run(out, report, env=env).stdout
+    check("the report knows Strata by its desktop entry",
+          "thunar" in before and "strata" not in before and
+          "strata" in after and "thunar" not in after, before + after)
+
     # run by owlbox, as from the menu, so that it can reach it
     def launch(command, path, home):
         action(out, '<action name="Execute"><command>env -u TERMINAL '

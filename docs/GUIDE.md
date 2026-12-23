@@ -183,7 +183,7 @@ your own are renamed to `NAME.before-owlbox`, never overwritten.
 | Firmware updates | `fwupd`, `gnome-firmware` | | Updates the firmware of the computer and devices from the [LVFS](https://fwupd.org/). Enable `fwupd-refresh.timer` to check for new firmware every day; `fwupdmgr` does the same on the command line. See [fwupd](https://wiki.archlinux.org/title/Fwupd). |
 | Night light | `wlsunset` | `gammastep` | |
 | Monitor profiles | `kanshi` | `wdisplays` | Use *Displays* in Owlbox Settings to arrange monitors. *kanshi* switches between setups automatically. |
-| File manager | `thunar` | `pcmanfm-qt`, `nautilus` | Super+E opens the home folder with the default one. |
+| File manager | `thunar` | `strata-bin` (AUR), `pcmanfm-qt`, `nautilus` | Super+E opens the home folder with the default one. *Open Terminal Here* in Thunar uses the terminal chosen in Xfce's *Default Applications* and needs `xfce4-settings`; Strata uses the one chosen in Owlbox Settings when `xdg-terminal-exec` is installed. |
 | Screen sharing | `xdg-desktop-portal-wlr`, `pipewire`, `wireplumber` | | Owlbox shows its own menu to choose a monitor or a window. *WirePlumber* is needed even when [PulseAudio](https://wiki.archlinux.org/title/PulseAudio) handles the sound. |
 | Other portals (file choosers) | `xdg-desktop-portal-gtk` | | |
 | Keyring | `gnome-keyring`, `seahorse` | | *seahorse* shows and edits the passwords and keys. See [GNOME/Keyring](https://wiki.archlinux.org/title/GNOME/Keyring). |
