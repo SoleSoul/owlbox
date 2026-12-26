@@ -24,6 +24,9 @@ allows: frames are always shown whole (see [ROADMAP.md](ROADMAP.md)).
 Left out: color-management and color-representation, drm-lease,
 transient-seat and xdg-toplevel-tag.
 
+Planned: picture-in-picture (xx-pip-v1), which wlroots doesn't have (see
+[ROADMAP.md](ROADMAP.md)).
+
 ## X applications (ICCCM and EWMH)
 
 X applications run in Xwayland, whose window manager is wlroots' xwm.

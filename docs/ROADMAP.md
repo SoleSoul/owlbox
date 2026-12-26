@@ -22,6 +22,14 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   the focus themselves. The lock screen's bugs of 2026-12 came from their
   combinations. Have one function in seat.c find the owner from the state,
   and test the combinations.
+- **Picture-in-picture windows** (Google Meet's, videos) in the bottom right
+  corner, above the others and on all desktops, as under X. A Wayland
+  application marks them with `xx-pip-v1` (KWin has it, Chrome is due to in 162),
+  or with its successor
+  [xdg-pip](https://gitlab.freedesktop.org/wayland/wayland-protocols/-/merge_requests/132),
+  still in review. Without it they are ordinary windows, which Owlbox
+  doesn't guess about. wlroots has to allow the new xdg_surface role first:
+  up to 0.20 it knows only toplevels and popups.
 - **A wallpaper picker** in Owlbox Settings, showing it with swaybg.
 - **Test more hardware**: multiple monitors, hotplug, suspend and resume,
   other GPUs.
