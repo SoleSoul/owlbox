@@ -6,6 +6,10 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Fixed
 
+- A window that opens by itself no longer takes the focus while you type or
+  click in another one, or right after you went to another window or desktop,
+  like Google Meet's floating window. Owlbox shows that it wants attention.
+- X applications can open a window without it taking the focus.
 - A window that starts maximized or fullscreen, by itself or by a rule, is
   drawn like that from the start, where it showed at another size first.
 - An application is told that its window is maximized again when it leaves

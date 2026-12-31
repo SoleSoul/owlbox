@@ -27,6 +27,7 @@
 #include "event.h"
 #include "icons.h"
 #include "xdg.h"
+#include "seat.h"
 #include "capture.h"
 #include "debug.h"
 
@@ -432,14 +433,12 @@ static void handle_activation_request(struct wl_listener *l, void *data)
     }
     if (!c || !c->managed) return;
 
-    /* a token made from user input in the focused window is like a user
-       request, otherwise the window can only ask for attention */
-    user = ev->token->seat && ev->token->surface &&
-        focus_client && client_from_surface(ev->token->surface) ==
-        focus_client;
-    if (!ev->token->surface && ev->token->seat)
-        /* made by a launcher (owlbox itself, or a panel) */
-        user = TRUE;
+    /* a token made from the last thing the user did (in the focused window,
+       a panel, or owlbox itself) is like a user request, otherwise the
+       window can only ask for attention */
+    user = la && la->time &&
+        (!event_last_user_time || la->time == event_last_user_time ||
+         !event_time_after(event_last_user_time, la->time));
 
     client_activate(c, TRUE, FALSE, TRUE, TRUE, user);
 }
@@ -452,13 +451,14 @@ static void launch_destroy(struct wl_listener *l, void *data)
     g_free(la);
 }
 
-/* a launch asked for now, on the current desktop */
-static void launch_new(struct wlr_xdg_activation_token_v1 *token)
+/* a launch asked for at a time, on the current desktop */
+static void launch_new(struct wlr_xdg_activation_token_v1 *token,
+                       guint32 time)
 {
     ObLaunch *la = g_new0(ObLaunch, 1);
 
     la->token = token;
-    la->time = event_time();
+    la->time = time;
     la->desktop = screen_desktop;
     token->data = la;
     la->destroy.notify = launch_destroy;
@@ -477,7 +477,7 @@ const gchar* toplevel_launch_token(const gchar *app_id)
     if (app_id)
         token->app_id = g_strdup(app_id);
 
-    launch_new(token);
+    launch_new(token, event_time());
     return wlr_xdg_activation_token_v1_get_name(token);
 }
 
@@ -488,11 +488,12 @@ static void handle_new_token(struct wl_listener *l, void *data)
     struct wlr_xdg_activation_token_v1 *token = data;
 
     /* made from the user's input: wlroots checked that the serial is from
-       an event given to the application, and that its surface has the
-       focus.  Without one, the launch has no time, as in X a launch
-       without a timestamp */
+       an event given to the application, and that its surface (if it gave
+       one) has the focus.  The launch is from when that event was, which can
+       be long ago, as the timestamp in X's startup id.  Without a serial,
+       the launch has no time, as in X a launch without a timestamp */
     if (token->seat)
-        launch_new(token);
+        launch_new(token, seat_serial_time(token->serial));
 }
 
 /* the launch a new window comes from, as sn_app_started finds it: by its

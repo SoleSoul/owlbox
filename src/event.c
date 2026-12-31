@@ -397,11 +397,8 @@ void event_pointer_enter(ObClient *client, gboolean motion)
     }
 }
 
-gboolean event_key(ObEvent *e)
+static gboolean event_process_key(ObEvent *e)
 {
-    event_curtime = e->time;
-    event_sourcetime = 0;
-
     /* owlbox's own dialogs get the keys when they are focused */
     if (focus_client && focus_client->prompt && !grab_on_keyboard() &&
         e->type == OB_EVENT_KEY_PRESS)
@@ -413,6 +410,18 @@ gboolean event_key(ObEvent *e)
     return event_handle_user_input(NULL, e);
 }
 
+gboolean event_key(ObEvent *e)
+{
+    gboolean used;
+
+    event_curtime = event_sourcetime = e->time;
+    used = event_process_key(e);
+    /* if something happens and it's not from an event, then we don't know
+       the time, so clear it here until the next event is handled */
+    event_curtime = event_sourcetime = 0;
+    return used;
+}
+
 static ObPrompt* event_prompt(ObEvent *e)
 {
     if (e->node && e->node->owner && WINDOW_IS_PROMPT(e->node->owner))
@@ -420,13 +429,8 @@ static ObPrompt* event_prompt(ObEvent *e)
     return NULL;
 }
 
-gboolean event_pointer(ObEvent *e)
+static gboolean event_process_pointer(ObEvent *e)
 {
-    gboolean used;
-
-    event_curtime = e->time;
-    event_sourcetime = 0;
-
     /* Openbox's event_hack_mods(), the bindings don't include the buttons
        held (a release has its own button in the state) or the lock keys */
     e->state = obt_keyboard_only_modmasks(e->state);
@@ -456,7 +460,16 @@ gboolean event_pointer(ObEvent *e)
         return FALSE;
     }
 
-    used = event_handle_user_input(e->client, e);
+    return event_handle_user_input(e->client, e);
+}
+
+gboolean event_pointer(ObEvent *e)
+{
+    gboolean used;
+
+    event_curtime = event_sourcetime = e->time;
+    used = event_process_pointer(e);
+    event_curtime = event_sourcetime = 0;
     return used;
 }
 
@@ -917,6 +930,14 @@ void event_reset_time(void)
 void event_update_user_time(void)
 {
     event_last_user_time = event_time();
+}
+
+void event_client_user_time(ObClient *client, guint32 time)
+{
+    if (client && client == focus_client &&
+        (!event_last_user_time ||
+         event_time_after(time, event_last_user_time)))
+        event_last_user_time = time;
 }
 
 void event_reset_user_time(void)

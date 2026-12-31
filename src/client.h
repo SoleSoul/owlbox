@@ -91,6 +91,9 @@ struct _ObClientImpl
     /*! The client's startup notification id (_NET_STARTUP_ID), newly
       allocated, or NULL; may be NULL */
     gchar* (*get_startup_id)(ObClient *self);
+    /*! When the user last used the window (_NET_WM_USER_TIME), FALSE when it
+      doesn't tell */
+    gboolean (*get_user_time)(ObClient *self, guint32 *time);
     /*! Get a desktop requested by the client, returns FALSE if none */
     gboolean (*get_desktop)(ObClient *self, guint *desktop);
     /*! Fill in the strut, may be NULL */

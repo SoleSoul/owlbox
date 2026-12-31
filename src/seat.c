@@ -138,6 +138,9 @@ static struct {
       press_serial_next - 1: a client's request with one was made with a
       click */
     guint32 press_serials[8];
+    /* when the serials given to clients were, the last ones (a ring) */
+    struct { guint32 serial, time; } serial_times[64];
+    guint serial_times_num, serial_times_next;
     guint press_serial_next;
     /*! A press held back for the client until mouse.c says to replay it */
     gboolean replay_pending;
@@ -347,6 +350,35 @@ void seat_update_cursor(void)
 
 /* ---- keyboard focus ---- */
 
+/* remember when the last serial was given to a client */
+static void add_serial_time(guint32 time)
+{
+    guint i = seat.serial_times_next;
+
+    seat.serial_times[i].serial = wl_display_get_serial(server.display);
+    seat.serial_times[i].time = time;
+    seat.serial_times_next = (i + 1) % G_N_ELEMENTS(seat.serial_times);
+    seat.serial_times_num = MIN(seat.serial_times_num + 1,
+                                G_N_ELEMENTS(seat.serial_times));
+}
+
+guint32 seat_serial_time(guint32 serial)
+{
+    guint i, n = G_N_ELEMENTS(seat.serial_times);
+    guint32 time = 0;
+
+    /* from the newest to the oldest. a serial that isn't here is from
+       after the one before it, or as old as the oldest one at least */
+    for (i = 1; i <= seat.serial_times_num; ++i) {
+        guint at = (seat.serial_times_next + n - i) % n;
+
+        time = seat.serial_times[at].time;
+        /* serials wrap around */
+        if ((gint32)(serial - seat.serial_times[at].serial) >= 0) break;
+    }
+    return time;
+}
+
 static void send_keyboard_enter(struct wlr_surface *surface)
 {
     struct wlr_keyboard *kb = wlr_seat_get_keyboard(server.seat);
@@ -365,6 +397,7 @@ static void send_keyboard_enter(struct wlr_surface *surface)
                                        kb->num_keycodes, &kb->modifiers);
     else
         wlr_seat_keyboard_notify_enter(server.seat, surface, NULL, 0, NULL);
+    add_serial_time(event_time());
 }
 
 static void update_shortcuts_inhibit(void)
@@ -618,7 +651,11 @@ static void keyboard_handle_key(struct wl_listener *listener, void *data)
         wlr_seat_set_keyboard(server.seat, kb->wlr_keyboard);
         wlr_seat_keyboard_notify_key(server.seat, ev->time_msec,
                                      ev->keycode, ev->state);
+        add_serial_time(ev->time_msec);
     }
+    /* the input method's keys are the user's too */
+    if (!used && press && !seat.locked && !seat.override_focus)
+        event_client_user_time(seat.focus, ev->time_msec);
 }
 
 static void keyboard_handle_modifiers(struct wl_listener *listener,
@@ -1132,8 +1169,8 @@ gboolean seat_serial_is_press(guint32 serial)
     return FALSE;
 }
 
-static void notify_button(guint32 time, guint32 button,
-                          enum wl_pointer_button_state state)
+static void send_button(guint32 time, guint32 button,
+                        enum wl_pointer_button_state state)
 {
     gboolean press = state == WL_POINTER_BUTTON_STATE_PRESSED;
     guint32 serial;
@@ -1170,6 +1207,15 @@ static void notify_button(guint32 time, guint32 button,
     serial = wlr_seat_pointer_notify_button(server.seat, time, button, state);
     if (press)
         add_press_serial(serial);
+}
+
+static void notify_button(guint32 time, guint32 button,
+                          enum wl_pointer_button_state state)
+{
+    send_button(time, button, state);
+    add_serial_time(time);
+    if (state == WL_POINTER_BUTTON_STATE_PRESSED)
+        event_client_user_time(seat.press_client, time);
 }
 
 static void pointer_update(guint32 time, gboolean motion)
@@ -1792,6 +1838,7 @@ static void handle_touch_down(struct wl_listener *l, void *data)
     {
         add_press_serial(wlr_seat_touch_notify_down(
             server.seat, surface, ev->time_msec, ev->touch_id, sx, sy));
+        add_serial_time(ev->time_msec);
         return;
     }
     if (touch_emulating_id >= 0) return;
@@ -1855,6 +1902,7 @@ static void handle_touch_up(struct wl_listener *l, void *data)
         return;
     }
     wlr_seat_touch_notify_up(server.seat, ev->time_msec, ev->touch_id);
+    add_serial_time(ev->time_msec);
 }
 
 static void handle_touch_motion(struct wl_listener *l, void *data)

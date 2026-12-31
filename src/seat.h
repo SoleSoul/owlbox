@@ -63,6 +63,10 @@ guint seat_pointer_held_button(void);
 /*! Is @serial that of a button press sent to a client (recently): a
   client's request with it was made with a click */
 gboolean seat_serial_is_press(guint32 serial);
+/*! When the event (a key, a button, a touch, the keyboard's focus) with this
+  serial was given to a client.  For one from long ago, a time that is later
+  than it was but before the events since.  0 if there were none */
+guint32 seat_serial_time(guint32 serial);
 /*! The client gives the press it holds to owlbox, to be moved or resized
   (xdg_toplevel.move and resize, _NET_WM_MOVERESIZE) or for its window
   menu (xdg_toplevel.show_window_menu) */

@@ -97,6 +97,13 @@ void focus_set_client(ObClient *client)
     /* when focus is moved to a new window, the last_user_time timestamp would
        no longer be valid, as it applies for the focused window */
     event_reset_user_time();
+    /* owlbox: when the user moved it there (and not a window that closed),
+       that is the last thing they did.  A window that opens because the one
+       they left was hidden, from something they did there before, doesn't
+       take the focus back.  X applications ask for that with a
+       _NET_WM_USER_TIME of 0 */
+    if (client != NULL && event_source_time() != 0)
+        event_update_user_time();
 }
 
 static ObClient* focus_fallback_target(gboolean allow_refocus,

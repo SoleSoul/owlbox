@@ -268,7 +268,9 @@ void client_manage(ObClient *self)
     /* tell startup notification that this app started */
     launch_time = toplevel_activation_time(self);
 
-    user_time = event_time();
+    if (!self->impl->get_user_time ||
+        !self->impl->get_user_time(self, &user_time))
+        user_time = event_time();
 
     /* do this after we have a frame.. it uses the frame to help determine the
        WM_STATE to apply. */

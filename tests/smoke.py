@@ -1788,6 +1788,107 @@ def test_focus_stealing(out):
         wait_windows(out, len(before_ids))
 
 
+def test_focus_stealing_moved(out):
+    """A window that opens from something the user did before they went to
+    another window doesn't take the focus from that one"""
+    opener = os.path.join(HERE, "gtk4-opener.py")
+    fifo = os.path.join(out, "late")
+    os.mkfifo(fifo)
+    before_ids = {w["id"] for w in windows(out)}
+    n = len(before_ids)
+    procs = []
+
+    def open_late(number):
+        """Have the opener open its window number number"""
+        n = len(windows(out))
+        with open(fifo, "w") as f:
+            f.write("\n")
+        return [w for w in wait_windows(out, n + 1)
+                if w["title"] == "late %d" % number]
+
+    try:
+        p, term = open_foot(out, n + 1)
+        procs.append(p)
+        procs.append(subprocess.Popen(
+            [os.path.join(HERE, "run.sh"), out, sys.executable, opener,
+             "late", "--late", fifo],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        w = [w for w in wait_windows(out, n + 2) if w["title"] == "late"]
+        if not term or not w:
+            check("foot and a GTK 4 window map", False, windows(out))
+            return
+        w = w[0]
+        click = ("move", w["x"] + w["width"] // 2, w["y"] + w["height"] // 2,
+                 "click", "left", "sleep", 300)
+        to_term = ("move", *title_point(term), "click", "left")
+
+        inp(out, *click)
+        new = open_late(2)
+        check("a window an application opens from its last click takes the "
+              "focus", new and new[0]["focused"], new)
+
+        inp(out, *click, *to_term, "sleep", 100)
+        new = open_late(3)
+        check("but not once the user went to another window",
+              new and not new[0]["focused"] and
+              window(out, term["id"])["focused"], windows(out))
+
+        inp(out, *to_term, "sleep", 1300, "type", "abc")
+        new = open_late(4)
+        check("nor while the user types there",
+              new and not new[0]["focused"] and
+              window(out, term["id"])["focused"], windows(out))
+
+        # foot alone on the second desktop, going there focuses it
+        inp(out, "key", "shift+alt+Right", "sleep", 300, "key", "super+F1",
+            "sleep", 300)
+        inp(out, *click, "key", "super+F2", "sleep", 100)
+        new = open_late(5)
+        check("nor after going to another desktop",
+              new and not new[0]["focused"] and
+              window(out, term["id"])["focused"], windows(out))
+        inp(out, "key", "super+F1", "sleep", 200)
+    finally:
+        for p in procs:
+            p.terminate()
+        wait_windows(out, n)
+
+
+def test_focus_x11_user_time(out):
+    """An X window whose _NET_WM_USER_TIME is 0 doesn't want the focus as it
+    opens"""
+    n = len(windows(out))
+    script = """
+import gi, sys
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+for title, focus in (("wants focus", True), ("no focus", False)):
+    w = Gtk.Window(title=title, focus_on_map=focus)
+    w.set_default_size(200, 100)
+    w.show()
+    while Gtk.events_pending(): Gtk.main_iteration()
+Gtk.main()
+"""
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+    except (ImportError, ValueError):
+        print("skip X's _NET_WM_USER_TIME (no GTK 3)")
+        return
+    p = subprocess.Popen([os.path.join(HERE, "run.sh"), out, sys.executable,
+                          "-c", script],
+                         env=dict(os.environ, GDK_BACKEND="x11"),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        w = {w["title"]: w for w in wait_windows(out, n + 2, 15)}
+        check("an X window that doesn't want the focus doesn't get it",
+              "no focus" in w and not w["no focus"]["focused"] and
+              w.get("wants focus", {}).get("focused"), w)
+    finally:
+        p.terminate()
+        wait_windows(out, n)
+
+
 def test_share_menu_press(out):
     """A grab that begins while a window holds a button waits for the
     release, which goes to the window (Wayland's implicit grab): Chrome asks
@@ -2371,6 +2472,8 @@ TESTS = [
     test_client_move,
     test_client_window_menu,
     test_focus_stealing,
+    test_focus_stealing_moved,
+    test_focus_x11_user_time,
     test_share_menu_press,
     test_openbox,
     test_openbox_placement,

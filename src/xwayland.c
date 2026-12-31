@@ -112,6 +112,7 @@ static struct wl_listener ready;
 static GHashTable *windows = NULL;
 /*! The _NET_WM_PING atom, which wlroots doesn't share */
 static xcb_atom_t net_wm_ping = XCB_ATOM_NONE;
+static xcb_atom_t net_wm_user_time = XCB_ATOM_NONE;
 
 #define XW(c) ((ObXwSurface*)(c)->impl_data)
 
@@ -236,6 +237,27 @@ static void xw_get_class(ObClient *self)
     self->name = g_strdup(xs->instance ? xs->instance : "");
     self->class = g_strdup(xs->class ? xs->class : "");
     self->role = g_strdup(xs->role ? xs->role : "");
+}
+
+/* wlroots doesn't read this one */
+static gboolean xw_get_user_time(ObClient *self, guint32 *time)
+{
+    xcb_connection_t *conn;
+    xcb_get_property_reply_t *r;
+    gboolean ret = FALSE;
+
+    if (!net_wm_user_time) return FALSE;
+    conn = wlr_xwayland_get_xwm_connection(server.xwayland);
+    r = xcb_get_property_reply(
+        conn, xcb_get_property(conn, 0, XW(self)->xs->window_id,
+                               net_wm_user_time, XCB_ATOM_CARDINAL, 0, 1),
+        NULL);
+    if (r && r->format == 32 && xcb_get_property_value_length(r) >= 4) {
+        *time = *(guint32*)xcb_get_property_value(r);
+        ret = TRUE;
+    }
+    free(r);
+    return ret;
 }
 
 static gchar* xw_get_startup_id(ObClient *self)
@@ -441,6 +463,7 @@ static const ObClientImpl xwayland_client_impl = {
     .get_state = xw_get_state,
     .get_class = xw_get_class,
     .get_startup_id = xw_get_startup_id,
+    .get_user_time = xw_get_user_time,
     .get_title = xw_get_title,
     .get_parent = xw_get_parent,
     .get_desktop = xw_get_desktop,
@@ -1131,6 +1154,12 @@ static void handle_ready(struct wl_listener *l, void *data)
             conn, xcb_intern_atom(conn, 0, 12, "_NET_WM_PING"), NULL);
         if (r) {
             net_wm_ping = r->atom;
+            free(r);
+        }
+        r = xcb_intern_atom_reply(
+            conn, xcb_intern_atom(conn, 0, 17, "_NET_WM_USER_TIME"), NULL);
+        if (r) {
+            net_wm_user_time = r->atom;
             free(r);
         }
     }

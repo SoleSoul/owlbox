@@ -38,7 +38,8 @@ Owlbox handles what xwm passes on:
 - EWMH: _NET_WM_WINDOW_TYPE, _NET_WM_STATE (maximized, fullscreen, shaded,
   above, below, hidden, skip taskbar and pager, demands attention),
   _NET_ACTIVE_WINDOW, _NET_WM_STRUT_PARTIAL, _NET_WORKAREA, _NET_WM_ICON,
-  _NET_WM_PING, _NET_STARTUP_ID, and the Motif hints for decorations.
+  _NET_WM_PING, _NET_STARTUP_ID, _NET_WM_USER_TIME (0, no focus when the
+  window opens), and the Motif hints for decorations.
 
 Missing: the desktops (_NET_WM_DESKTOP, _NET_NUMBER_OF_DESKTOPS), which X
 pagers and taskbars need and xwm doesn't pass on. _NET_WM_STATE_STICKY is
@@ -53,7 +54,7 @@ ignored, as in Openbox.
 | Desktop Application Autostart | `~/.config/autostart` and the system's, for `XDG_CURRENT_DESKTOP=owlbox` |
 | Icon Theme | window, menu and Alt-Tab icons, from the GTK icon theme |
 | Cursor themes | `XCURSOR_THEME` and `XCURSOR_SIZE` for applications, cursor-shape for the rest |
-| Startup notification | an xdg-activation token in `XDG_ACTIVATION_TOKEN` and `DESKTOP_STARTUP_ID`, or one an application made from the user's input; windows that give it back as they open (xdg-activation before they are mapped, X's `_NET_STARTUP_ID`) open focused on their desktop |
+| Startup notification | an xdg-activation token in `XDG_ACTIVATION_TOKEN` and `DESKTOP_STARTUP_ID`, or one an application made from the user's input; windows that give it back as they open (xdg-activation before they are mapped, X's `_NET_STARTUP_ID`) open focused on their desktop, unless the user did something in another window since the token's key or click |
 | Desktop Menu | not followed: the applications menu goes by the desktop entries' main category, without `applications.menu` files |
 | Idle inhibition | `org.freedesktop.ScreenSaver` (Inhibit, UnInhibit, SimulateUserActivity, GetActive, Lock, ActiveChanged) on the session bus |
 | xdg-desktop-portal | `owlbox-portals.conf`: xdg-desktop-portal-wlr for Screenshot and ScreenCast, xdg-desktop-portal-gtk for the rest (its Inhibit uses Owlbox's ScreenSaver) |

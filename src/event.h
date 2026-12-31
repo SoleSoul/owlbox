@@ -169,6 +169,10 @@ guint32 event_source_time(void);
 */
 void event_update_user_time(void);
 
+/*! The user pressed a key or a button in the client.  X applications tell
+  this with _NET_WM_USER_TIME, here owlbox sees it itself. */
+void event_client_user_time(struct _ObClient *client, guint32 time);
+
 /*! Reset the timestamp for when the user has last used the focused window. */
 void event_reset_user_time(void);
 
