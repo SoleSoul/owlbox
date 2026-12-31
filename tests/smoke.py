@@ -1903,10 +1903,15 @@ def test_share_menu_press(out):
     chooser = None
     try:
         # the press goes to foot, the menu opens while it's held
+        pressed = os.path.join(out, "pressed")
+        open(pressed, "w").close()
         press = subprocess.Popen([os.path.join(HERE, "run.sh"), out, INPUT,
-                                  "down", "left", "sleep", "1500",
-                                  "up", "left"])
-        time.sleep(0.5)
+                                  "down", "left", "run",
+                                  "echo pressed > " + pressed,
+                                  "sleep", "1500", "up", "left"])
+        if not wait_line(pressed, "pressed"):
+            check("the window is pressed", False)
+            return
         chooser = subprocess.Popen([os.path.join(HERE, "run.sh"), out, OWLBOX,
                                     "--choose-share"],
                                    stdin=subprocess.DEVNULL,
