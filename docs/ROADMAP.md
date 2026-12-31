@@ -75,3 +75,35 @@ What is done is in [CHANGELOG.md](../CHANGELOG.md).
   build on those distributions in CI, so that it stays easy to package;
   or also packaging files, with a deb and an rpm for each release of a
   distribution, built before tagging and attached to the GitHub release
+
+## Ideas, undecided
+
+What other compositors have and Owlbox doesn't, to look through when choosing
+what to improve. Nothing here is planned or ruled out. Color management, HDR
+output and VR headsets (drm-lease) are left out for now, see
+[DECISIONS.md](DECISIONS.md).
+
+- **Monitors:** adaptive sync only while a window is fullscreen, keeping the
+  mode the monitor already has at start (no blank screen), virtual monitors
+  (for a remote screen), and focusing or moving windows to the monitor in a
+  direction or by name (`MoveResizeTo` has next, previous and a number).
+- **Snapping:** regions defined in rc.xml, for layouts beyond halves and
+  quarters, and a gap at the edges of the screen for the move actions.
+- **Touchscreens and tablets:** tying one to a monitor, a tablet's active
+  area, rotation and pressure range, a relative (mouse-like) pen, and actions
+  for a tablet's buttons.
+- **Mouse and touchpad:** scroll speed, choosing the button for scrolling
+  with a button held, custom acceleration curves, three-finger drag, and
+  hiding the pointer when idle.
+- **Keyboard:** a layout for each window, and key bindings that work while
+  the screen is locked (volume, media) or while an application takes all the
+  shortcuts (a virtual machine).
+- **Accessibility:** a screen magnifier.
+- **Translations:** the strings from Openbox are still marked for them
+  (`src/gettext.h`), so Openbox's could be reused.
+- **Security:** choosing which privileged protocols applications may use
+  (screen capture, virtual input). Owlbox only keeps them from sandboxed
+  applications.
+- **Window rules:** matching by the sandbox's application, ignoring an
+  application's requests for focus, and fixing a window in place.
+- **Turning off the middle-click clipboard** (the primary selection).
