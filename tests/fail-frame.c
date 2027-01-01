@@ -21,10 +21,13 @@
 #include <fcntl.h>
 #include <glib.h>
 #include <glib-unix.h>
+#include <libinput.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 #include <wlr/backend.h>
+#include <wlr/backend/libinput.h>
+#include <wlr/interfaces/wlr_pointer.h>
 #include <wlr/interfaces/wlr_touch.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_scene.h>
@@ -52,7 +55,9 @@ bool __wrap_wlr_scene_output_commit(struct wlr_scene_output *output,
      lose-renderer      the GPU is reset
      touch ID X Y       a finger touches the (one, 1280x720) screen
      drag ID X Y        it moves
-     lift ID            it leaves */
+     lift ID            it leaves
+     touchpad           a touchpad is plugged in. What Owlbox sets on it is
+                        written in the log */
 
 static struct wlr_touch touchscreen;
 static const struct wlr_touch_impl touchscreen_impl = { "test-touchscreen" };
@@ -80,6 +85,77 @@ static void touch(const gchar *what, gint id, gint x, gint y)
     wl_signal_emit_mutable(&touchscreen.events.frame, NULL);
 }
 
+static struct wlr_pointer touchpad;
+static const struct wlr_pointer_impl touchpad_impl = { "test-touchpad" };
+/* only its address is used, by the functions below */
+static gchar touchpad_handle;
+#define IS_TOUCHPAD(ld) ((gpointer)(ld) == (gpointer)&touchpad_handle)
+
+bool __real_wlr_input_device_is_libinput(struct wlr_input_device *dev);
+bool __wrap_wlr_input_device_is_libinput(struct wlr_input_device *dev)
+{
+    return dev == &touchpad.base || __real_wlr_input_device_is_libinput(dev);
+}
+
+struct libinput_device* __real_wlr_libinput_get_device_handle(
+    struct wlr_input_device *dev);
+struct libinput_device* __wrap_wlr_libinput_get_device_handle(
+    struct wlr_input_device *dev)
+{
+    return dev == &touchpad.base ? (gpointer)&touchpad_handle :
+        __real_wlr_libinput_get_device_handle(dev);
+}
+
+int __real_libinput_device_config_tap_get_finger_count(
+    struct libinput_device *ld);
+int __wrap_libinput_device_config_tap_get_finger_count(
+    struct libinput_device *ld)
+{
+    return IS_TOUCHPAD(ld) ? 3 :
+        __real_libinput_device_config_tap_get_finger_count(ld);
+}
+
+int __real_libinput_device_config_scroll_has_natural_scroll(
+    struct libinput_device *ld);
+int __wrap_libinput_device_config_scroll_has_natural_scroll(
+    struct libinput_device *ld)
+{
+    return IS_TOUCHPAD(ld) ||
+        __real_libinput_device_config_scroll_has_natural_scroll(ld);
+}
+
+enum libinput_config_status __real_libinput_device_config_tap_set_enabled(
+    struct libinput_device *ld, enum libinput_config_tap_state enable);
+enum libinput_config_status __wrap_libinput_device_config_tap_set_enabled(
+    struct libinput_device *ld, enum libinput_config_tap_state enable)
+{
+    if (!IS_TOUCHPAD(ld))
+        return __real_libinput_device_config_tap_set_enabled(ld, enable);
+    g_printerr("Test touchpad: tap %d\n", enable);
+    return LIBINPUT_CONFIG_STATUS_SUCCESS;
+}
+
+enum libinput_config_status
+__real_libinput_device_config_scroll_set_natural_scroll_enabled(
+    struct libinput_device *ld, int enable);
+enum libinput_config_status
+__wrap_libinput_device_config_scroll_set_natural_scroll_enabled(
+    struct libinput_device *ld, int enable)
+{
+    if (!IS_TOUCHPAD(ld))
+        return __real_libinput_device_config_scroll_set_natural_scroll_enabled(
+            ld, enable);
+    g_printerr("Test touchpad: natural scroll %d\n", enable);
+    return LIBINPUT_CONFIG_STATUS_SUCCESS;
+}
+
+static void plug_touchpad(void)
+{
+    if (touchpad.impl) return;
+    wlr_pointer_init(&touchpad, &touchpad_impl, "test-touchpad");
+    wl_signal_emit_mutable(&server.backend->events.new_input, &touchpad.base);
+}
+
 static void command(const gchar *line)
 {
     gchar what[16];
@@ -87,6 +163,8 @@ static void command(const gchar *line)
 
     if (!strcmp(line, "lose-renderer"))
         wl_signal_emit_mutable(&server.renderer->events.lost, NULL);
+    else if (!strcmp(line, "touchpad"))
+        plug_touchpad();
     else if (sscanf(line, "%15s %d %d %d", what, &id, &x, &y) >= 2)
         touch(what, id, x, y);
 }

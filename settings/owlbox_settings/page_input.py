@@ -205,6 +205,7 @@ class InputPages:
                        self.spin("mouse/doubleClickTime", 100, 1500, 500, 50)))
 
         box.append(section(_("Touchpad")))
+        # the defaults are those of libinput_config_for() in src/seat.c
         box.append(row(_("Tap to click"),
                        self.switch(self.libinput_path("touchpad", "tap"), True)))
         box.append(row(_("Natural scrolling"),

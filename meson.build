@@ -263,7 +263,15 @@ executable('owlbox-test-render', 'tests/fail-frame.c',
     objects: owlbox.extract_all_objects(recursive: false),
     dependencies: owlbox_deps,
     include_directories: include_directories('src'),
-    link_args: ['-Wl,--wrap=wlr_scene_output_commit'],
+    link_args: [
+        '-Wl,--wrap=wlr_scene_output_commit',
+        '-Wl,--wrap=wlr_input_device_is_libinput',
+        '-Wl,--wrap=wlr_libinput_get_device_handle',
+        '-Wl,--wrap=libinput_device_config_tap_get_finger_count',
+        '-Wl,--wrap=libinput_device_config_tap_set_enabled',
+        '-Wl,--wrap=libinput_device_config_scroll_has_natural_scroll',
+        '-Wl,--wrap=libinput_device_config_scroll_set_natural_scroll_enabled',
+    ],
     install: false)
 
 # the test tool for sending synthetic input

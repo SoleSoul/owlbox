@@ -843,7 +843,8 @@
     <!-- Settings for input devices.  match is "touchpad", "pointer", "*"
          or a pattern for the device's name (* and ? wildcards); every
          device that matches gets the settings, later ones win.  Settings
-         left out keep libinput's default for the device.
+         left out keep libinput's default for the device, except that
+         touchpads tap to click and scroll naturally.
     <device match="touchpad">
       <tap>yes</tap>
       <naturalScroll>yes</naturalScroll>

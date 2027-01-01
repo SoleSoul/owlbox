@@ -811,6 +811,52 @@ def test_gpu_reset(out):
         stop_hardware(o)
 
 
+def test_touchpad(out):
+    """A touchpad taps and scrolls naturally unless rc.xml says otherwise,
+    and every <device> that matches applies"""
+    o, fifo = start_hardware(out, "touchpad")
+    rc = os.path.join(out, "rc.xml")
+    orig = open(rc).read()
+
+    def settings():
+        """the last of each that Owlbox set"""
+        return dict(re.findall(r"Test touchpad: (.*) (\d)$", open(
+            os.path.join(o, "owlbox.log"), errors="replace").read(), re.M))
+
+    def reload(devices):
+        with open(rc, "w") as f:
+            f.write(orig.replace("<libinput>", "<libinput>" + devices, 1))
+        run(o, OWLBOX, "--reconfigure", timeout=5)
+        time.sleep(1)
+        return settings()
+
+    try:
+        with open(fifo, "w") as f:
+            f.write("touchpad\n")
+        time.sleep(0.5)
+        got = settings()
+        check("a touchpad taps and scrolls naturally by default",
+              got == {"tap": "1", "natural scroll": "1"}, got)
+        got = reload('<device match="touchpad"><naturalScroll>no'
+                     '</naturalScroll></device>')
+        check("rc.xml turns natural scrolling off",
+              got == {"tap": "1", "natural scroll": "0"}, got)
+        got = reload('<device match="pointer"><naturalScroll>no'
+                     '</naturalScroll></device>')
+        check("the mouse's setting isn't the touchpad's",
+              got == {"tap": "1", "natural scroll": "1"}, got)
+        got = reload('<device match="*"><naturalScroll>no</naturalScroll>'
+                     '<tap>yes</tap></device>'
+                     '<device match="touchpad"><tap>no</tap></device>')
+        check("every device that matches applies, the later ones override",
+              got == {"tap": "0", "natural scroll": "0"}, got)
+    finally:
+        with open(rc, "w") as f:
+            f.write(orig)
+        stop_hardware(o)
+        time.sleep(1)
+
+
 def test_touch(out):
     """Touching a window focuses and raises it, as a click does, and the
     application gets the touch"""
@@ -2461,6 +2507,7 @@ TESTS = [
     test_failed_frames,
     test_nested_exit,
     test_gpu_reset,
+    test_touchpad,
     test_touch,
     test_idle,
     test_idle_dbus,

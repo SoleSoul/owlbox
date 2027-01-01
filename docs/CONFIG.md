@@ -79,7 +79,8 @@ pressed, so Alt+Shift+Tab still works. Other options, and AltGr after Alt in
 `match` is `touchpad`, `pointer`, `*`, or a pattern (with `*` and `?`) for
 the device's name. Every `<device>` that matches a device applies, and later
 ones override earlier ones. Settings that are left out keep libinput's
-default.
+default, except that touchpads tap to click and scroll naturally (the content
+follows the fingers).
 
 ```xml
   <outputs>

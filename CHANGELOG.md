@@ -4,8 +4,15 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ## Unreleased
 
+### Changed
+
+- Touchpads scroll naturally (the content follows the fingers) unless set
+  otherwise, as Owlbox Settings already showed.
+
 ### Fixed
 
+- Every `<device>` in rc.xml that matches an input device applies to it,
+  where only the last one did.
 - A window that opens by itself no longer takes the focus while you type or
   click in another one, or right after you went to another window or desktop,
   like Google Meet's floating window. Owlbox shows that it wants attention.

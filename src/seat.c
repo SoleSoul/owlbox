@@ -786,41 +786,59 @@ static void new_keyboard(struct wlr_keyboard *wlr_keyboard, gboolean virtual)
 
 /* ---- libinput settings ---- */
 
-static ObLibinputConfig* libinput_config_for(struct wlr_input_device *dev,
-                                             struct libinput_device *ld)
+/*! The settings for a device: every <device> that matches applies, in order,
+  and the later ones override the earlier ones */
+static ObLibinputConfig libinput_config_for(struct wlr_input_device *dev,
+                                            struct libinput_device *ld)
 {
     GSList *it;
     gboolean touchpad =
         libinput_device_config_tap_get_finger_count(ld) > 0;
-    ObLibinputConfig *found = NULL;
+    /* -1 leaves libinput's default. Tapping to click and natural scrolling
+       are what people expect from touchpads, libinput leaves them off.
+       Owlbox Settings shows these defaults (page_input.py) */
+    ObLibinputConfig c = {
+        .tap = touchpad ? 1 : -1, .natural_scroll = touchpad ? 1 : -1,
+        .left_handed = -1, .middle_emulation = -1,
+        .disable_while_typing = -1, .drag = -1, .drag_lock = -1,
+        .accel_speed = NAN, .accel_profile = -1, .scroll_method = -1,
+        .click_method = -1, .tap_button_map = -1, .send_events = -1,
+    };
 
-    /* the last match wins, so general settings can come first */
     for (it = config_libinput; it; it = g_slist_next(it)) {
         ObLibinputConfig *lc = it->data;
-        if (!lc->match || !strcmp(lc->match, "*") ||
-            (!strcmp(lc->match, "touchpad") && touchpad) ||
-            (!strcmp(lc->match, "pointer") && !touchpad) ||
-            (dev->name && g_pattern_match_simple(lc->match, dev->name)))
-            found = lc;
+        if (!(!lc->match || !strcmp(lc->match, "*") ||
+              (!strcmp(lc->match, "touchpad") && touchpad) ||
+              (!strcmp(lc->match, "pointer") && !touchpad) ||
+              (dev->name && g_pattern_match_simple(lc->match, dev->name))))
+            continue;
+#define SET(field) if (lc->field >= 0) c.field = lc->field
+        SET(tap);
+        SET(natural_scroll);
+        SET(left_handed);
+        SET(middle_emulation);
+        SET(disable_while_typing);
+        SET(drag);
+        SET(drag_lock);
+        SET(accel_profile);
+        SET(scroll_method);
+        SET(click_method);
+        SET(tap_button_map);
+        SET(send_events);
+#undef SET
+        if (!isnan(lc->accel_speed)) c.accel_speed = lc->accel_speed;
     }
-    return found;
+    return c;
 }
 
 static void configure_libinput(struct wlr_input_device *dev)
 {
     struct libinput_device *ld;
-    ObLibinputConfig *lc;
+    ObLibinputConfig config, *lc = &config;
 
     if (!wlr_input_device_is_libinput(dev)) return;
     ld = wlr_libinput_get_device_handle(dev);
-
-    /* tap to click is what people expect from touchpads, libinput leaves
-       it off */
-    if (libinput_device_config_tap_get_finger_count(ld) > 0)
-        libinput_device_config_tap_set_enabled(ld,
-                                               LIBINPUT_CONFIG_TAP_ENABLED);
-
-    if (!(lc = libinput_config_for(dev, ld))) return;
+    config = libinput_config_for(dev, ld);
 
     if (lc->tap >= 0 && libinput_device_config_tap_get_finger_count(ld))
         libinput_device_config_tap_set_enabled(ld, lc->tap ?
