@@ -17,6 +17,8 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 - Owlbox's Fuzzel configuration isn't too large on small, sharp screens. To
   update yours, run `owlbox-report --configs fuzzel`.
+- Owlbox's Waybar dock disappears when there are no windows, where an empty
+  pill stayed. To update yours, run `owlbox-report --configs waybar`.
 - Every `<device>` in rc.xml that matches an input device applies to it,
   where only the last one did.
 - A window that opens by itself no longer takes the focus while you type or

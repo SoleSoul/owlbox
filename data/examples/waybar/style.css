@@ -104,6 +104,12 @@ window#waybar.bottom {
     margin-bottom: 6px;
 }
 
+/* no windows, no pill */
+#taskbar.empty {
+    background: transparent;
+    border-color: transparent;
+}
+
 #taskbar button {
     padding: 4px 6px;
     margin: 0 2px;
