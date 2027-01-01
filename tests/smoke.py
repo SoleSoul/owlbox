@@ -1909,7 +1909,9 @@ def test_focus_stealing_moved(out):
         check("nor after going to another desktop",
               new and not new[0]["focused"] and
               window(out, term["id"])["focused"], windows(out))
-        inp(out, "key", "super+F1", "sleep", 200)
+        # until the desktop's popup (popupTime) is gone: it's in the middle of
+        # the screen, where the next tests click
+        inp(out, "key", "super+F1", "sleep", 1200)
     finally:
         for p in procs:
             p.terminate()
@@ -1955,9 +1957,7 @@ def test_share_menu_press(out):
     """A grab that begins while a window holds a button waits for the
     release, which goes to the window (Wayland's implicit grab): Chrome asks
     for the share menu when its tab is pressed"""
-    foot_log = os.path.join(out, "share-foot.log")
-    with open(foot_log, "w") as f:
-        p, w = open_foot(out, 1, log=f)
+    p, w = open_foot(out, 1)
     if not w:
         check("foot maps", False)
         p.terminate()
@@ -1965,21 +1965,6 @@ def test_share_menu_press(out):
     x, y = w["x"] + w["width"] // 2, w["y"] + w["height"] // 2
     inp(out, "move", x, y)
     chooser = None
-
-    def details():
-        """It fails now and then in CI only: what the window and Owlbox saw"""
-        buttons = [line.strip() for line in open(foot_log, errors="replace")
-                   if "wl_pointer" in line and ".button(" in line]
-        log = [line.strip() for line in
-               open(os.path.join(out, "owlbox.log"), errors="replace")
-               if "wlroots" not in line]
-        # with the pointer, in what CI uploads
-        run(out, "grim", "-c", os.path.join(out, "share-menu-press.png"))
-        return {"exit": chooser.poll(), "pointer": (x, y), "opened": w,
-                "windows": windows(out), "foot's buttons": buttons,
-                "desktops": desktops(out),
-                "log": log[-15:]}
-
     try:
         # the press goes to foot, the menu opens while it's held
         pressed = os.path.join(out, "pressed")
@@ -1998,8 +1983,7 @@ def test_share_menu_press(out):
         press.wait(timeout=10)
         time.sleep(0.5)
         check("the release of a window's press doesn't close a menu",
-              chooser.poll() is None, None if chooser.poll() is None
-              else details())
+              chooser.poll() is None)
         # the menu is under the pointer: "Entire screen: HEADLESS-1" is the
         # entry below the first header
         inp(out, "move", x + 40, y + 38, "click", "left")
