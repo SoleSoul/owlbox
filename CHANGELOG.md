@@ -13,6 +13,8 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 ### Fixed
 
+- Owlbox's Fuzzel configuration isn't too large on small, sharp screens. To
+  update yours, run `owlbox-report --configs fuzzel`.
 - Every `<device>` in rc.xml that matches an input device applies to it,
   where only the last one did.
 - A window that opens by itself no longer takes the focus while you type or
