@@ -41,7 +41,9 @@ jobs:
           dbus-uuidgen --ensure=/etc/machine-id
           dbus-run-session -- tests/smoke.py --keep
 
+      # the next steps run even if it failed, they test other things
       - name: Settings test
+        if: ${{ !cancelled() }}
         run: |
           export XDG_RUNTIME_DIR=$(mktemp -d)
           chmod 700 "$XDG_RUNTIME_DIR"
@@ -51,6 +53,7 @@ jobs:
       # because Openbox's pixel code shifts into the sign bit, which GCC
       # and clang define
       - name: Smoke test with AddressSanitizer and UBSan
+        if: ${{ !cancelled() }}
         run: |
           meson setup build-asan -Db_sanitize=address,undefined \
             -Db_lundef=false -Dc_args=-fno-sanitize=shift-base
@@ -58,3 +61,14 @@ jobs:
           export XDG_RUNTIME_DIR=$(mktemp -d)
           chmod 700 "$XDG_RUNTIME_DIR"
           OWLBOX_BUILD=build-asan dbus-run-session -- tests/smoke.py --keep
+
+      # the logs and the screenshots
+      - name: Keep the smoke tests' output
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-output
+          path: |
+            /tmp/owlbox-smoke-*/**/*.log
+            /tmp/owlbox-smoke-*/**/*.png
+          retention-days: 14

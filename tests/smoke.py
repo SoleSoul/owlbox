@@ -1973,8 +1973,11 @@ def test_share_menu_press(out):
         log = [line.strip() for line in
                open(os.path.join(out, "owlbox.log"), errors="replace")
                if "wlroots" not in line]
+        # with the pointer, in what CI uploads
+        run(out, "grim", "-c", os.path.join(out, "share-menu-press.png"))
         return {"exit": chooser.poll(), "pointer": (x, y), "opened": w,
                 "windows": windows(out), "foot's buttons": buttons,
+                "desktops": desktops(out),
                 "log": log[-15:]}
 
     try:
