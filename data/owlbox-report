@@ -12,7 +12,8 @@
 #
 # --new reports as if nothing was installed.  The menu's Desktop Report runs
 # this, so it needs only a shell and the usual commands.  The programs are
-# the ones docs/GUIDE.md recommends: keep the two in step.
+# the ones docs/GUIDE.md recommends and the packages' optional dependencies
+# (tools/optdepends.py): the smoke test checks that they agree.
 
 self=$(realpath "$0")
 
@@ -42,7 +43,7 @@ case $1 in
         exit 1 ;;
     foot|*/foot)
         # large enough for the whole report; others scroll it
-        exec $terminal --title="Desktop Report" --window-size-chars=88x50 \
+        exec $terminal --title="Desktop Report" --window-size-chars=88x51 \
             --override=pad=20x16 "$self" --wait "$@" ;;
     esac
     exec owlbox-terminal -e "$self" --wait "$@" ;;
@@ -216,6 +217,8 @@ need extra "Screenshots" "The Print Screen key" "grim slurp" "" shots
 need extra "Clipboard" "Copies the screenshots" wl-clipboard "" cmd wl-copy
 need extra "Keep copied text" "After its program closes" \
     wl-clip-persist "" cmd wl-clip-persist
+need extra "Owlbox's messages" "Volume, brightness, screenshots" \
+    libnotify "" cmd notify-send
 need extra "Volume keys" "And Settings' Sound page" libpulse "" cmd pactl
 need extra "Media keys" "Play, pause and skip" playerctl "" cmd playerctl
 need extra "Brightness keys" "ddcutil: external monitors" \

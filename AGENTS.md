@@ -109,6 +109,9 @@ Keep each document short and current:
   it on the ArchWiki, convert it to wiki markup (`{{Pkg}}`, `{{AUR}}`,
   `{{ic}}`, `[[links]]`); the last wiki-markup draft and how to publish it
   are in `git show cf7e61f:dist/archwiki/`.
+- What the Desktop Report checks is also in docs/GUIDE.md and
+  `tools/optdepends.py`, which writes the AUR packages' optional
+  dependencies. The smoke test checks that the three agree.
 
 ## Building
 
@@ -312,6 +315,7 @@ When the user asks for a new version, do the whole release:
    lines joined, as GitHub shows each line break.
 6. Update the AUR `owlbox` package. Its clone and steps are on the user's
    machine in `~/ai/AUR` (see its AGENTS.md); pushing needs the user's SSH
-   key unlocked. `owlbox-git` needs nothing.
+   key unlocked. Run `tools/optdepends.py PKGBUILD` on both packages'
+   PKGBUILDs. `owlbox-git` needs a push only when that changes its own.
 
 A pushed tag never moves: late fixes go in the next version.

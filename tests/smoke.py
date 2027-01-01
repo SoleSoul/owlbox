@@ -1401,8 +1401,24 @@ def test_report(out):
     report = os.path.join(data, "owlbox-report")
     r = run(out, report, "--new", env=dict(os.environ, PATH=path))
     check("the report names what a new install lacks",
-          "0 of 18 ready, 18 missing" in r.stdout and
+          "0 of 19 ready, 19 missing" in r.stdout and
           "fuzzel" in r.stdout and not r.stderr, r.stdout + r.stderr)
+
+    # the packages in its commands to install them
+    commands = re.findall(r"first choices.*:\n((?: {6}.*\n)+)", r.stdout)
+    reported = set(" ".join(commands).replace("sudo pacman -S --needed", "")
+                   .replace("\\", "").split())
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import optdepends
+    packaged = {p for p, text in optdepends.OPTDEPENDS}
+    check("the packages' optional dependencies (tools/optdepends.py) are "
+          "what the report recommends",
+          len(commands) == 2 and
+          reported == packaged - optdepends.NOT_REPORTED,
+          reported ^ (packaged - optdepends.NOT_REPORTED))
+    guide = open(os.path.join(ROOT, "docs", "GUIDE.md")).read()
+    lacks = [p for p in reported | packaged if "`%s`" % p not in guide]
+    check("and docs/GUIDE.md has them all", not lacks, lacks)
 
     # Strata's command is also another program's, its desktop entry is not
     only = os.path.join(out, "only-strata")
