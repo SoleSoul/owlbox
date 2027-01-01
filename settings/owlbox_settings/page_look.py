@@ -67,26 +67,26 @@ class LookPages:
 
     def page_appearance(self):
         scroll, box = page_box()
-        box.append(section(_("Size")))
-        box.append(row(_("Size of Owlbox"), self.scale_dropdown(),
+        sec = section(box, _("Size"))
+        sec.append(row(_("Size of Owlbox"), self.scale_dropdown(),
                        _("Window frames, menus and popups.  Applications "
                          "keep their size, the Displays page scales "
                          "everything.")))
 
-        box.append(section(_("Title bar")))
+        sec = section(box, _("Title bar"))
         layout = Gtk.Entry(text=self.rc.get("theme/titleLayout", "NLIMC"))
         layout.connect("changed", lambda w: self.set("theme/titleLayout",
                                                      w.get_text().upper()))
-        box.append(row(_("Buttons"), layout,
+        sec.append(row(_("Buttons"), layout,
                        _("N icon, L title, I iconify, M maximize, C close, "
                          "S roll up, D all desktops, in their order.  "
                          "Applications drawing their own title bar follow "
                          "(see Application Style).")))
 
-        box.append(section(_("Desktop")))
+        sec = section(box, _("Desktop"))
         own = self.own_themes_row()
         if own:
-            box.append(own)
+            sec.append(own)
         color = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog())
         rgba = Gdk.RGBA()
         if not rgba.parse(self.rc.get("owlbox/background", "#303030")):
@@ -96,16 +96,16 @@ class LookPages:
             "owlbox/background", "#%02x%02x%02x" % (
                 int(w.get_rgba().red * 255), int(w.get_rgba().green * 255),
                 int(w.get_rgba().blue * 255))))
-        box.append(row(_("Background color"), color,
+        sec.append(row(_("Background color"), color,
                        _("Shown where no wallpaper program (like swaybg) "
                          "draws")))
 
-        box.append(section(_("Fonts")))
-        box.append(row(_("Window titles"),
+        sec = section(box, _("Fonts"))
+        sec.append(row(_("Window titles"),
                        self.font_button(("ActiveWindow", "InactiveWindow"))))
-        box.append(row(_("Menus"), self.font_button(("MenuItem",))))
-        box.append(row(_("Menu titles"), self.font_button(("MenuHeader",))))
-        box.append(row(_("Popups (Alt-Tab, desktop names)"),
+        sec.append(row(_("Menus"), self.font_button(("MenuItem",))))
+        sec.append(row(_("Menu titles"), self.font_button(("MenuHeader",))))
+        sec.append(row(_("Popups (Alt-Tab, desktop names)"),
                        self.font_button(("ActiveOnScreenDisplay",
                                          "InactiveOnScreenDisplay"))))
         return scroll
@@ -124,38 +124,38 @@ class LookPages:
                                "only applications running on X follow these "
                                "settings."), css="error"))
 
-        box.append(section(_("Style")))
-        box.append(row(_("GTK theme"), self.desktop_dropdown(
+        sec = section(box, _("Style"))
+        sec.append(row(_("GTK theme"), self.desktop_dropdown(
             "gtk-theme", [(t, t) for t in desktop.gtk_themes()]),
             _("GTK 3 applications.  GTK 4 applications made with libadwaita "
               "have their own look, and follow the preference below.")))
-        box.append(row(_("Light or dark"), self.desktop_dropdown(
+        sec.append(row(_("Light or dark"), self.desktop_dropdown(
             "color-scheme", [("default", _("As the application likes")),
                              ("prefer-dark", _("Dark")),
                              ("prefer-light", _("Light"))]),
             _("The preference of applications that have both")))
 
-        box.append(section(_("Icons and cursor")))
-        box.append(row(_("Icon theme"), self.desktop_dropdown(
+        sec = section(box, _("Icons and cursor"))
+        sec.append(row(_("Icon theme"), self.desktop_dropdown(
             "icon-theme", [(t, t) for t in icon_themes()])))
-        box.append(row(_("Cursor theme"), self.desktop_dropdown(
+        sec.append(row(_("Cursor theme"), self.desktop_dropdown(
             "cursor-theme", [(t, t) for t in cursor_themes()])))
         size = Gtk.SpinButton.new_with_range(16, 96, 8)
         size.set_value(self.desktop.get("cursor-size") or 24)
         size.connect("value-changed", lambda w: self.desktop_set(
             "cursor-size", int(w.get_value())))
-        box.append(row(_("Cursor size"), size))
+        sec.append(row(_("Cursor size"), size))
 
-        box.append(section(_("Fonts")))
-        box.append(row(_("Interface"), self.desktop_font("font-name")))
-        box.append(row(_("Monospace"),
+        sec = section(box, _("Fonts"))
+        sec.append(row(_("Interface"), self.desktop_font("font-name")))
+        sec.append(row(_("Monospace"),
                        self.desktop_font("monospace-font-name"),
                        _("Terminals and code")))
 
-        box.append(section(_("Title bars drawn by applications")))
+        sec = section(box, _("Title bars drawn by applications"))
         follow = Gtk.Switch(active=desktop.titlebars_follow())
         follow.connect("notify::active", self.on_titlebars_follow)
-        box.append(row(_("Like Owlbox's title bars"), follow,
+        sec.append(row(_("Like Owlbox's title bars"), follow,
                        _("GTK 4 and libadwaita applications draw their own "
                          "title bar.  This gives it Owlbox's buttons, on the "
                          "same sides, and what double, middle and right "
@@ -166,10 +166,10 @@ class LookPages:
                          "leaves them as they are.")))
         self.titlebar_values = label("", css="dim-label")
         self.titlebar_values.set_selectable(True)
-        box.append(self.titlebar_values)
+        sec.append(self.titlebar_values)
 
-        box.append(section(_("Qt applications")))
-        box.append(self.qt_row())
+        sec = section(box, _("Qt applications"))
+        sec.append(self.qt_row())
         return scroll
 
     def sync_titlebars(self, rc=None):

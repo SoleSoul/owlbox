@@ -112,16 +112,21 @@ class Sidebar(Gtk.Box):
             title = row.title.casefold()
             terms = [word for word in words if word not in title]
             if not terms:
-                self.add_result(row, None)
+                self.add_result(row)
                 continue
+            section = None      # the heading above the setting
             for target in settings(self.stack.get_child_by_name(name)):
+                heading = target.has_css_class("heading")
+                if heading:
+                    section = target.get_text()
                 text = target.get_text().casefold()
                 if all(term in text for term in terms):
-                    matches.append((row, target))
-        for row, target in matches:
-            self.add_result(row, target)
+                    matches.append((row, target,
+                                    None if heading else section))
+        for match in matches:
+            self.add_result(*match)
 
-    def add_result(self, page, target):
+    def add_result(self, page, target=None, section=None):
         row = Gtk.ListBoxRow()
         row.page_name = page.page_name
         row.target = target
@@ -134,7 +139,9 @@ class Sidebar(Gtk.Box):
                                  wrap=True, lines=2,
                                  ellipsize=Pango.EllipsizeMode.END))
             row.set_tooltip_text(text)
-        page_label = Gtk.Label(label=page.title, xalign=0)
+        place = "%s › %s" % (page.title, section) if section else page.title
+        page_label = Gtk.Label(label=place, xalign=0, max_width_chars=20,
+                               wrap=True)
         if target:
             page_label.add_css_class("dim-label")
             page_label.add_css_class("caption")

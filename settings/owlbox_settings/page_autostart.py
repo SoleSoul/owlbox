@@ -16,7 +16,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import autostart, services  # noqa: E402
-from .widgets import label, section, page_box  # noqa: E402
+from .widgets import heading, label, page_box  # noqa: E402
 
 
 class AutostartPages:
@@ -26,7 +26,7 @@ class AutostartPages:
 
     def page_autostart(self):
         scroll, box = page_box()
-        box.append(section(_("Programs to start")))
+        box.append(heading(_("Programs to start")))
         box.append(label(_("These run when Owlbox starts (from %s).")
                          % autostart.user_path().replace(
                              os.path.expanduser("~"), "~", 1),
@@ -50,14 +50,14 @@ class AutostartPages:
         add_box.append(add)
         box.append(add_box)
 
-        box.append(section(_("Applications")))
+        box.append(heading(_("Applications")))
         box.append(label(_("Applications set to start when you log in "
                            "(in ~/.config/autostart, or for all users)."),
                          css="dim-label"))
         self.xdg_list = self.boxed_list()
         box.append(self.xdg_list)
 
-        box.append(section(_("Services")))
+        box.append(heading(_("Services")))
         box.append(label(_("Programs that start with the session and stop "
                            "when it ends, like a panel (systemd user "
                            "services)."), css="dim-label"))
@@ -72,7 +72,7 @@ class AutostartPages:
         box.append(more)
 
         if os.path.isfile(autostart.openbox_path()):
-            box.append(section(_("From Openbox")))
+            box.append(heading(_("From Openbox")))
             box.append(label(_("Your Openbox autostart has these. Programs "
                                "made for X are marked with what to use "
                                "instead."), css="dim-label"))

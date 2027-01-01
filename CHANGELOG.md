@@ -8,6 +8,8 @@ Owlbox was called Owbox until 0.9.0. The older entries use the new name.
 
 - Touchpads scroll naturally (the content follows the fingers) unless set
   otherwise, as Owlbox Settings already showed.
+- Owlbox Settings frames each section's settings, and its search results name
+  the section.
 - Desktop Report also checks for *libnotify*, which shows the volume and
   brightness.
 

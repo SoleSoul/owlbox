@@ -20,7 +20,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
-from .widgets import label, page_box  # noqa: E402
+from .widgets import card, label, page_box  # noqa: E402
 
 # (title, what it's for, [(command, package)], only when this is installed)
 # The first program installed is offered, else the first is named.
@@ -78,16 +78,17 @@ class OtherPages:
         intro.set_margin_top(12)
         intro.set_margin_bottom(6)
         box.append(intro)
+        sec = card()
+        box.append(sec)
         for title, text, programs, needs in OTHER_SETTINGS:
             if needs and not shutil.which(needs):
                 continue
-            box.append(self.other_row(title, text, programs))
+            sec.append(self.other_row(title, text, programs))
         return scroll
 
     def other_row(self, title, text, programs):
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        row.set_margin_top(6)
-        row.set_margin_bottom(6)
+        row.add_css_class("owlbox-row")
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         texts.set_hexpand(True)
         texts.append(label(title))

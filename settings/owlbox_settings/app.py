@@ -377,6 +377,22 @@ class SettingsApp(Gtk.Application):
         style.load_from_data(b"""
             .owlbox-pages > row { min-height: 32px; padding: 0 10px; }
             .owlbox-hint { opacity: 0.8; }
+            .owlbox-row { padding: 6px 0; }
+            /* only a hint of a frame, in light and dark: a tint of the
+               text's color */
+            .owlbox-card, .boxed-list {
+                background-color: alpha(currentColor, 0.035);
+                border: none;
+                border-radius: 9px;
+            }
+            .owlbox-card { padding: 4px 0; }
+            .owlbox-card > * { padding: 6px 12px; }
+            /* lines only between the items of a list */
+            .boxed-list > row { border-bottom: none; padding: 2px 6px; }
+            .boxed-list > row > label { padding: 6px; }
+            .boxed-list > row:not(:first-child) {
+                border-top: 1px solid alpha(currentColor, 0.05);
+            }
             .owlbox-themes > flowboxchild {
                 border: 2px solid transparent;
                 border-radius: 9px;

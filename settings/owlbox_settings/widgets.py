@@ -29,8 +29,7 @@ def row(title, widget, subtitle=None):
     """A settings row: the title (and a hint) on the left, the control on
     the right"""
     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-    box.set_margin_top(6)
-    box.set_margin_bottom(6)
+    box.add_css_class("owlbox-row")
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     texts.set_hexpand(True)
     texts.set_valign(Gtk.Align.CENTER)
@@ -48,11 +47,31 @@ def row(title, widget, subtitle=None):
     return box
 
 
-def section(title):
+def heading(title):
     lab = label(title, css="heading")
     lab.set_margin_top(18)
     lab.set_margin_bottom(6)
     return lab
+
+
+def card():
+    """A faint frame around the rows that belong together"""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.add_css_class("owlbox-card")
+    return box
+
+
+def section(box, title, intro=None):
+    """Add a section to a page: its heading, a text about it, and the card
+    its rows go in, which is returned"""
+    box.append(heading(title))
+    if intro:
+        lab = label(intro, css="dim-label")
+        lab.set_margin_bottom(6)
+        box.append(lab)
+    rows = card()
+    box.append(rows)
+    return rows
 
 
 def page_box():

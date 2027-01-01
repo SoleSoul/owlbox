@@ -29,17 +29,17 @@ class WindowsPages:
 
     def page_windows(self):
         scroll, box = page_box()
-        box.append(section(_("Focus")))
+        sec = section(box, _("Focus"))
         focus = Gtk.DropDown.new_from_strings([_("Click to focus"),
                                                _("Focus follows the mouse")])
         focus.set_selected(1 if self.rc.get_bool("focus/followMouse") else 0)
-        box.append(row(_("Focus windows by"), focus))
+        sec.append(row(_("Focus windows by"), focus))
         raise_ = self.switch("focus/raiseOnFocus", False)
         delay = self.spin("focus/focusDelay", 0, 2000, 200, 50)
         raise_row = row(_("Raise windows when they get focus"), raise_)
         delay_row = row(_("Delay before focusing (ms)"), delay)
-        box.append(raise_row)
-        box.append(delay_row)
+        sec.append(raise_row)
+        sec.append(delay_row)
 
         def on_focus(w, p):
             follow = w.get_selected() == 1
@@ -49,10 +49,10 @@ class WindowsPages:
         focus.connect("notify::selected", on_focus)
         raise_row.set_sensitive(focus.get_selected() == 1)
         delay_row.set_sensitive(focus.get_selected() == 1)
-        box.append(row(_("Focus new windows"),
+        sec.append(row(_("Focus new windows"),
                        self.switch("focus/focusNew", True)))
 
-        box.append(section(_("Placement")))
+        sec = section(box, _("Placement"))
         # Openbox's <placement><policy>, and how owlbox does its 'Smart'
         place = Gtk.DropDown.new_from_strings([_("In the middle"),
                                                _("Where there is room"),
@@ -63,10 +63,10 @@ class WindowsPages:
             place.set_selected(1)
         else:
             place.set_selected(0)
-        box.append(row(_("Place new windows"), place))
+        sec.append(row(_("Place new windows"), place))
         center_row = row(_("Center in the free area"),
                          self.switch("placement/center", True))
-        box.append(center_row)
+        sec.append(center_row)
 
         def on_place(w, p):
             i = w.get_selected()
@@ -77,7 +77,7 @@ class WindowsPages:
             center_row.set_sensitive(i == 1)
         place.connect("notify::selected", on_place)
         center_row.set_sensitive(place.get_selected() == 1)
-        box.append(row(_("Open new windows on"), self.dropdown(
+        sec.append(row(_("Open new windows on"), self.dropdown(
             "placement/monitor",
             [("Current", _("The monitor in use")),
              ("Mouse", _("The monitor with the mouse")),
@@ -86,7 +86,7 @@ class WindowsPages:
              ("Any", _("Any monitor"))],
             "Current")))
 
-        box.append(section(_("Snapping")))
+        sec = section(box, _("Snapping"))
         snap = Gtk.Switch(active=(self.rc.find("owlbox/snapping") is None or
                                   self.rc.find("owlbox/snapping").get(
                                       "enabled", "yes").lower() in
@@ -101,29 +101,29 @@ class WindowsPages:
                 en.text = "yes" if w.get_active() else "no"
             self.changed()
         snap.connect("notify::active", on_snap)
-        box.append(row(_("Snap windows dropped at the screen's edges"), snap,
+        sec.append(row(_("Snap windows dropped at the screen's edges"), snap,
                        _("The sides fill half the screen, the corners a "
                          "quarter")))
-        box.append(row(_("Dropping at the top maximizes"),
+        sec.append(row(_("Dropping at the top maximizes"),
                        self.switch("owlbox/snapping/topMaximize", True)))
-        box.append(row(_("Show where the window will go"),
+        sec.append(row(_("Show where the window will go"),
                        self.switch("owlbox/snapping/preview", True)))
 
-        box.append(section(_("Decorations")))
-        box.append(row(_("Window frames"), self.dropdown(
+        sec = section(box, _("Decorations"))
+        sec.append(row(_("Window frames"), self.dropdown(
             "owlbox/decorations",
             [("auto", _("Unless the application draws its own")),
              ("server", _("On all windows that allow it")),
              ("client", _("Let applications draw their own"))], "auto"),
             _("Applications like GTK 4 ones draw their own title bar")))
 
-        box.append(section(_("Moving and resizing")))
-        box.append(row(_("Draw window contents while resizing"),
+        sec = section(box, _("Moving and resizing"))
+        sec.append(row(_("Draw window contents while resizing"),
                        self.switch("resize/drawContents", True)))
-        box.append(row(_("Resistance at the screen's edges (pixels)"),
+        sec.append(row(_("Resistance at the screen's edges (pixels)"),
                        self.spin("resistance/screen_edge_strength", 0, 100,
                                  20)))
-        box.append(row(_("Resistance between windows (pixels)"),
+        sec.append(row(_("Resistance between windows (pixels)"),
                        self.spin("resistance/strength", 0, 100, 10)))
         return scroll
 
@@ -140,13 +140,13 @@ class WindowsPages:
         for o in outputs:
             name = o["name"]
             title = " ".join(x for x in (o.get("make"), o.get("model")) if x)
-            box.append(section("%s%s" % (name, " — " + title if title
-                                         else "")))
+            sec = section(box, "%s%s" % (name, " — " + title if title
+                                         else ""))
             base = "owlbox/outputs/output[name=%s]/" % name
 
-            box.append(row(_("On"), self.switch(base + "enabled",
+            sec.append(row(_("On"), self.switch(base + "enabled",
                                                 o["enabled"])))
-            box.append(BrightnessRow(name))
+            sec.append(BrightnessRow(name))
             modes, seen = [], set()
             for m in o.get("modes", []):
                 value = "%dx%d@%.3f" % (m["width"], m["height"],
@@ -170,9 +170,9 @@ class WindowsPages:
                     dd.set_selected(values.index(pick))
                 dd.connect("notify::selected", lambda w, p, b=base, v=values:
                            self.set(b + "mode", v[w.get_selected()]))
-                box.append(row(_("Resolution"), dd))
+                sec.append(row(_("Resolution"), dd))
             scale = self.output_scale(base + "scale", o.get("scale", 1))
-            box.append(row(_("Scale"), scale, _("Bigger text and pictures on "
+            sec.append(row(_("Scale"), scale, _("Bigger text and pictures on "
                                                "high resolution screens")))
             rotations = [("normal", _("None")), ("90", _("90°")),
                          ("180", _("180°")), ("270", _("270°")),
@@ -180,7 +180,7 @@ class WindowsPages:
                          ("flipped-90", _("Mirrored, 90°")),
                          ("flipped-180", _("Mirrored, 180°")),
                          ("flipped-270", _("Mirrored, 270°"))]
-            box.append(row(_("Rotation"), self.dropdown(
+            sec.append(row(_("Rotation"), self.dropdown(
                 base + "transform", rotations, o.get("transform", "normal"))))
 
             pos = Gtk.Box(spacing=6)
@@ -200,7 +200,7 @@ class WindowsPages:
             pos.append(xs)
             pos.append(label("×"))
             pos.append(ys)
-            box.append(row(_("Position"), pos,
+            sec.append(row(_("Position"), pos,
                            _("Where its top left corner is among the "
                              "monitors")))
         self.idle_section(box)
@@ -226,7 +226,7 @@ class WindowsPages:
 
     def idle_section(self, box):
         """<owlbox><idle>: the monitors off when idle, and locking"""
-        box.append(section(_("When idle")))
+        sec = section(box, _("When idle"))
         minutes = ["0", "1", "2", "3", "5", "10", "15", "20", "30", "45",
                    "60"]
         names = [_("Never")] + [_("After %s minutes") % m if m != "1" else
@@ -240,7 +240,7 @@ class WindowsPages:
         dd.set_selected(minutes.index(cur))
         dd.connect("notify::selected", lambda w, p: self.set(
             "owlbox/idle/screenOff", minutes[w.get_selected()]))
-        box.append(row(_("Turn the monitors off"), dd,
+        sec.append(row(_("Turn the monitors off"), dd,
                        _("When there's no input, unless a window asks to "
                          "keep them on (a video)")))
         locker = next((n for n in ("swaylock", "gtklock", "waylock",
@@ -255,20 +255,18 @@ class WindowsPages:
         else:
             note += " " + _("Install a screen locker, like swaylock, to "
                             "lock the screen.")
-        box.append(row(_("Lock the screen"),
+        sec.append(row(_("Lock the screen"),
                        self.switch("owlbox/idle/lock", True), note))
 
     # ---- Desktops ----
 
     def page_desktops(self):
         scroll, box = page_box()
-        box.append(section(_("Desktops")))
+        sec = section(box, _("Desktops"))
         number = Gtk.SpinButton.new_with_range(1, 32, 1)
         number.set_value(self.rc.get_int("desktops/number", 4))
-        box.append(row(_("Number of desktops"), number))
-        box.append(section(_("Names")))
-        names_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        box.append(names_box)
+        sec.append(row(_("Number of desktops"), number))
+        names_box = section(box, _("Names"))
 
         def names():
             e = self.rc.find("desktops/names")

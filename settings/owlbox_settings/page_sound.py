@@ -150,19 +150,19 @@ class SoundPages:
         box.append(self.sound_note)
         self.sound_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(self.sound_box)
-        self.sound_box.append(section(_("Output")))
-        self.sound_out = SoundControls(self, "sink", self.sound_box)
-        self.sound_box.append(section(_("Input")))
-        self.sound_in = SoundControls(self, "source", self.sound_box)
+        self.sound_out = SoundControls(
+            self, "sink", section(self.sound_box, _("Output")))
+        self.sound_in = SoundControls(
+            self, "source", section(self.sound_box, _("Input")))
 
         mixer = next((m for m in ("pavucontrol", "pwvucontrol")
                       if shutil.which(m)), None)
         if mixer:
-            self.sound_box.append(section(_("More")))
+            sec = section(self.sound_box, _("More"))
             button = Gtk.Button(label=_("Open %s") % mixer)
             button.connect("clicked", lambda b: subprocess.Popen(
                 [mixer], start_new_session=True))
-            self.sound_box.append(row(
+            sec.append(row(
                 _("Each application's volume, and the devices' profiles"),
                 button))
 

@@ -84,20 +84,15 @@ class PanelsPages:
     def page_panels(self):
         scroll, box = page_box()
 
-        box.append(section(_("The launcher and panels key")))
-        box.append(label(_("Tap a key to open a launcher, with the panels "
-                           "above the dimmed windows.  Escape, a click "
-                           "elsewhere or picking a window puts them away."),
-                         css="dim-label"))
-        self.panels_key_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(self.panels_key_box)
-
-        box.append(section(_("Panels")))
-        box.append(label(_("Bars along an edge of the screen, with the "
-                           "windows, the desktops, the time and the tray."),
-                         css="dim-label"))
-        self.panel_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(self.panel_box)
+        self.panels_key_box = section(
+            box, _("The launcher and panels key"),
+            _("Tap a key to open a launcher, with the panels above the "
+              "dimmed windows.  Escape, a click elsewhere or picking a "
+              "window puts them away."))
+        self.panel_box = section(
+            box, _("Panels"),
+            _("Bars along an edge of the screen, with the windows, the "
+              "desktops, the time and the tray."))
 
         self.fill_panels()
         self.fill_panel()

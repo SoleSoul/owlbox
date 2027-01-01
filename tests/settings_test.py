@@ -1112,6 +1112,13 @@ def window_main():
         assert win.sidebar.results.get_row_at_index(0) is None
         search.emit("stop-search")
         assert win.sidebar.pages.get_visible()
+        # the mouse and the touchpad both have it: the section tells them apart
+        search.set_text("natural scrolling")
+        places = []
+        while found := win.sidebar.results.get_row_at_index(len(places)):
+            places.append(found.get_child().get_last_child().get_text())
+        assert places == ["Mouse & Touchpad › Mouse",
+                          "Mouse & Touchpad › Touchpad"], places
         search.set_text("SCREEN lock")
         search.emit("activate")
         assert win.stack.get_visible_child_name() == "displays"

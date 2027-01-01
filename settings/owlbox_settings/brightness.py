@@ -46,8 +46,7 @@ class BrightnessRow(Gtk.Box):
     def __init__(self, output):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.output = output
-        self.set_margin_top(6)
-        self.set_margin_bottom(6)
+        self.add_css_class("owlbox-row")
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         texts.set_hexpand(True)
         texts.append(label(_("Brightness")))

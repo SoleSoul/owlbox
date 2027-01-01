@@ -18,7 +18,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import defaultapps  # noqa: E402
-from .widgets import label, page_box  # noqa: E402
+from .widgets import card, label, page_box  # noqa: E402
 
 
 class DefaultRow:
@@ -37,8 +37,7 @@ class DefaultRow:
 
         self.box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
                            spacing=12)
-        self.box.set_margin_top(6)
-        self.box.set_margin_bottom(6)
+        self.box.add_css_class("owlbox-row")
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         texts.set_hexpand(True)
         texts.set_valign(Gtk.Align.CENTER)
@@ -147,11 +146,13 @@ class DefaultsPages:
         intro.set_margin_top(12)
         intro.set_margin_bottom(6)
         box.append(intro)
+        sec = card()
+        box.append(sec)
         rows = []
         for name, title, mime, others in defaultapps.CATEGORIES:
             r = DefaultRow(self, name, title, mime, others)
             rows.append(r)
-            box.append(r.box)
+            sec.append(r.box)
         self.default_rows = rows
 
         # they may have been changed elsewhere since the page was shown

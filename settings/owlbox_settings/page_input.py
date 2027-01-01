@@ -18,7 +18,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 from .keybinds import (ACTIONS, key_label, key_from_event, TAP_KEYS,  # noqa: E402
                        launcher_choices, tap_from_keys)
 from . import xkb  # noqa: E402
-from .widgets import label, row, section, page_box  # noqa: E402
+from .widgets import heading, label, row, section, page_box  # noqa: E402
 
 
 class InputPages:
@@ -29,7 +29,7 @@ class InputPages:
     def page_keyboard(self):
         scroll, box = page_box()
         registry = xkb.Registry()
-        box.append(section(_("Layouts")))
+        box.append(heading(_("Layouts")))
         box.append(label(_("The first layout is the default, the others are "
                            "switched to with the key below."),
                          css="dim-label"))
@@ -97,7 +97,7 @@ class InputPages:
         box.append(add)
         fill()
 
-        box.append(section(_("Switching layouts")))
+        sec = section(box, _("Switching layouts"))
         options = [o.strip() for o in
                    (self.rc.get("owlbox/keyboard/options") or "").split(",")
                    if o.strip()]
@@ -122,15 +122,15 @@ class InputPages:
                 self.rc.unset("owlbox/keyboard/options")
             self.changed()
         dd.connect("notify::selected", on_switch)
-        box.append(row(_("Switch layouts with"), dd))
+        sec.append(row(_("Switch layouts with"), dd))
 
-        box.append(section(_("Typing")))
-        box.append(row(_("Delay before a held key repeats (ms)"),
+        sec = section(box, _("Typing"))
+        sec.append(row(_("Delay before a held key repeats (ms)"),
                        self.spin("owlbox/keyboard/repeatDelay", 100, 2000, 600,
                                  25)))
-        box.append(row(_("Repeats per second"),
+        sec.append(row(_("Repeats per second"),
                        self.spin("owlbox/keyboard/repeatRate", 1, 100, 25)))
-        box.append(row(_("Num Lock on at login"),
+        sec.append(row(_("Num Lock on at login"),
                        self.switch("owlbox/keyboard/numlock", False)))
         return scroll
 
@@ -192,30 +192,32 @@ class InputPages:
 
     def page_mouse(self):
         scroll, box = page_box()
-        box.append(section(_("Mouse")))
-        box.append(row(_("Speed"), self.accel("pointer")))
-        box.append(row(_("Natural scrolling"),
+        sec = section(box, _("Mouse"))
+        sec.append(row(_("Speed"), self.accel("pointer")))
+        sec.append(row(_("Natural scrolling"),
                        self.switch(self.libinput_path("pointer",
                                                       "naturalScroll"), False),
                        _("The content moves with the wheel, like on a phone")))
-        box.append(row(_("Left handed"),
+        sec.append(row(_("Left handed"),
                        self.switch(self.libinput_path("pointer", "leftHanded"),
                                    False)))
-        box.append(row(_("Double click time (ms)"),
+        sec.append(row(_("Double click time (ms)"),
                        self.spin("mouse/doubleClickTime", 100, 1500, 500, 50)))
 
-        box.append(section(_("Touchpad")))
+        sec = section(box, _("Touchpad"))
         # the defaults are those of libinput_config_for() in src/seat.c
-        box.append(row(_("Tap to click"),
+        sec.append(row(_("Tap to click"),
                        self.switch(self.libinput_path("touchpad", "tap"), True)))
-        box.append(row(_("Natural scrolling"),
+        sec.append(row(_("Natural scrolling"),
                        self.switch(self.libinput_path("touchpad",
-                                                      "naturalScroll"), True)))
-        box.append(row(_("Disable while typing"),
+                                                      "naturalScroll"), True),
+                       _("The content moves with the fingers, like on a "
+                         "phone")))
+        sec.append(row(_("Disable while typing"),
                        self.switch(self.libinput_path("touchpad",
                                                       "disableWhileTyping"),
                                    True)))
-        box.append(row(_("Speed"), self.accel("touchpad")))
+        sec.append(row(_("Speed"), self.accel("touchpad")))
         return scroll
 
     # ---- Key bindings ----
